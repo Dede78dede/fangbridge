@@ -1,0 +1,33 @@
+# Bytecode / cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Dati sensibili — MAI nel repository
+*.pickle
+*.token
+*sudo_pass*
+*vault_pass*
+*client_secret*
+*.key
+.env
+.env.*
+secrets.env
+secrets.env.local
+
+# Log
+*.log
+*.jsonl
+
+# Dati runtime
+data/
+*.db
+rag_index.json
+server_health.json
+meta_registry.json
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*~
