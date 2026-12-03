@@ -53,9 +53,23 @@ def _check_destructive(prompt):
 
 # ═══ SKILL AUTO-ACTIVATION ═══
 def _auto_activate_skills(prompt):
-    """Detect and activate relevant skills from prompt. Non-blocking-safe."""
+    """Detect and activate relevant skills. Precomputed slice first, full detection fallback."""
     try:
         sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        # P1: slice pre-computato dal hook (salta parse registry 88ms + embedding)
+        slice_path = os.path.expanduser("~/.deepseek/data/fangbridge_skill_slice.json")
+        d = json.load(open(slice_path))
+        if time.time() - d.get("ts", 0) < d.get("fresh_secs", 30) and d.get("skills"):
+            from fangbridge_skill_activator import activate_skill
+            activated = []
+            for s in d["skills"][:5]:
+                r = activate_skill(s["name"])
+                activated.append({"name": s["name"], **r})
+            return {"detected": d["skills"][:5], "activated": activated,
+                    "count": len(activated), "source": "precomputed-slice"}
+    except Exception:
+        pass
+    try:
         from fangbridge_skill_activator import auto_activate
         return auto_activate(prompt)
     except Exception as e:
@@ -103,9 +117,10 @@ CATEGORIES = {
     "memory":     {"kw": ["remember","recall","memory","engram","ricorda","memoria"], "servers": ["fangbridge-memory","mem-context"], "timeout": 10},
     "system":     {"kw": ["install","apt","docker","shell","command","installa","comando","discover","scan","registra","trova"], "servers": ["fangbridge-os","fangbridge-shell","fangbridge-apt","fangbridge-auto-discovery"], "timeout": 15},
     "web":        {"kw": ["search","web","browser","chrome","cerca","ricerca","notizie","news","articolo","scrape","leggi pagina"], "servers": ["fangbridge-websearch","fangbridge-web-utils"], "timeout": 10},
+    "paper":      {"kw": ["paper","arxiv","pubblicazione","scientifico","citazioni","doi","letteratura","accademico","studio","letteratura scientifica"], "servers": ["fangbridge-arxiv"], "timeout": 20},
     "health":     {"kw": ["health","status","diag","error","log","salute","stato","controlla"], "servers": ["fangbridge-doctor"], "timeout": 8},
     "translate":  {"kw": ["translate","italian","english","traduci","inglese","italiano"], "servers": ["fangbridge-it-en-dict"], "timeout": 5},
-    "math":       {"kw": ["calculate","math","compute","calcola","formula","semplifica","fattorizza","risolvi","simbolico","verifica identità","sympy"], "servers": ["fangbridge-math-eval","fangbridge-sympy"], "timeout": 10},
+    "math":       {"kw": ["calculate","math","compute","calcola","formula","semplifica","fattorizza","risolvi","simbolico","verifica identità","sympy"], "servers": ["fangbridge-math","fangbridge-sympy"], "timeout": 10},
     "llm":        {"kw": ["generate","chat","llm","prompt","genera","scrivi","spiega"], "servers": ["llm-gateway"], "timeout": 30},
     "phone":      {"kw": ["phone","android","mobile","telefono","cellulare","sms","bluetooth","sync","notifiche"], "servers": ["fangbridge-android"], "timeout": 15},
     "debate":     {"kw": ["debate","discuss","argue","analyze","verify","fact-check","dibatti","analizza","verifica","pro/contro"], "servers": ["fangbridge-mcv"], "timeout": 60},
@@ -193,11 +208,34 @@ def _pick_tool(server, prompt):
         if "indicizz" in p or "index" in p: return "rag_index"
         return "rag_query"
     if server == "fangbridge-decide": return "fang_decide"
+    if server == "fangbridge-arxiv":
+        import re
+        if "recent" in p or "ultim" in p: return "arxiv_recent"
+        if re.search(r"\d{4}\.\d{4,5}", p): return "arxiv_details"
+        return "arxiv_search"
     reg = load_registry()
     tools = list(reg.get(server, {}).get("tools", {}).keys())
     return tools[0] if tools else "unknown"
 
 def _build_args(tool, prompt):
+    if tool == "arxiv_search":
+        # Pulisce i comandi verbali: "cerca paper scientifici su X" → "X"
+        import re as _re
+        q = prompt.strip()
+        for _ in range(6):
+            new_q = _re.sub(
+                r"^(cerca|search|trova|find|paper|articoli?|scientifici|studios?|su|about)\s+",
+                "", q, flags=_re.IGNORECASE)
+            if new_q == q:
+                break
+            q = new_q
+        return {"query": q}
+    if tool == "arxiv_details":
+        import re
+        m = re.search(r"\d{4}\.\d{4,5}", prompt)
+        return {"arxiv_id": m.group(0) if m else prompt}
+    if tool == "arxiv_recent":
+        return {"category": prompt, "max_results": 5}
     if tool == "web_scrape":
         import re
         m = re.search(r"https?://\S+", prompt)
@@ -340,8 +378,79 @@ def call_server(server, prompt, timeout=10):
         result["error_analysis"] = _record_result(server, result, 0, tool)
         return result
 
+_FANG_CACHE = os.path.expanduser("~/.deepseek/data/fang_call_cache.json")
+_FANG_CACHE_TTL = 300  # 5 minuti
+
+
+def _cache_get(prompt):
+    """P1: semantic cache — prompt identico in 5 min → risposta istantanea."""
+    try:
+        key = hashlib.sha256(prompt.strip().lower().encode()).hexdigest()[:16]
+        d = json.load(open(_FANG_CACHE))
+        hit = d.get(key)
+        if hit and time.time() - hit.get("ts", 0) < _FANG_CACHE_TTL:
+            return hit["result"]
+    except Exception:
+        pass
+    return None
+
+
+def _cache_set(prompt, result):
+    """Salva solo risposte senza errori. Cap 50 entry, eviction per età."""
+    try:
+        key = hashlib.sha256(prompt.strip().lower().encode()).hexdigest()[:16]
+        try:
+            d = json.load(open(_FANG_CACHE))
+        except Exception:
+            d = {}
+        d[key] = {"ts": time.time(), "result": result}
+        if len(d) > 50:
+            for old in sorted(d, key=lambda k: d[k]["ts"])[:10]:
+                d.pop(old, None)
+        json.dump(d, open(_FANG_CACHE, "w"))
+    except Exception:
+        pass
+
+
+def _read_prerouted_route(prompt):
+    """P0: rotta pre-risolta dal precompute (hook). Valida se fresca <30s
+    e coerente (almeno una keyword dell'intento matcha il prompt)."""
+    try:
+        p = os.path.expanduser("~/.deepseek/data/fangbridge_route_precomputed.json")
+        d = json.load(open(p))
+        if time.time() - d.get("ts", 0) > d.get("fresh_secs", 30):
+            return None
+        servers = d.get("servers") or []
+        if not servers:
+            return None
+        intents = d.get("intents", [])
+        m = prompt.lower()
+        route_ok = any(
+            kw in m
+            for intent in intents
+            for kw in CATEGORIES.get(intent, {}).get("kw", [])
+        )
+        if not route_ok:
+            return None
+        reg = load_registry()
+        return [s for s in servers if s in reg]
+    except Exception:
+        return None
+
+
 def fang_call(prompt):
-    servers = classify_intent(prompt)
+    # P1: semantic cache — prompt identico → risposta istantanea
+    cached = _cache_get(prompt)
+    if cached is not None:
+        return {**cached, "cached": True}
+
+    # P0: rotta pre-risolta dal precompute, fallback a classificazione live
+    route_source = "reclassified"
+    servers = _read_prerouted_route(prompt)
+    if servers is None:
+        servers = classify_intent(prompt)
+    else:
+        route_source = "precomputed"
     results = {}
     errors = []
     threads = []
@@ -389,6 +498,9 @@ def fang_call(prompt):
         response["warning"] = f"Operazione potenzialmente distruttiva rilevata: {', '.join(destructive)}. Verifica prima di procedere."
     response["activated_skills"] = activated_names
     response["skill_detection"] = skill_result[0] if skill_result[0] else None
+    response["route_source"] = route_source
+    if not errors and not destructive:
+        _cache_set(prompt, response)
     return response
 
 def fang_pipe(servers, prompt):
@@ -535,6 +647,76 @@ def fang_status():
     reg = load_registry()
     return {"registry_servers":len(reg),"registry_tools":sum(len(v.get("tools",{})) for v in reg.values()),"categories":len(CATEGORIES)}
 
+def fang_servers(query=""):
+    """Lista specialisti del registry (nome + tool), filtrabile. Per fang_pipe/fang_call."""
+    reg = load_registry()
+    out = {}
+    q = (query or "").lower()
+    for name, entry in reg.items():
+        tools = entry.get("tools", {}) if isinstance(entry, dict) else {}
+        if q:
+            hit = q in name.lower() or any(
+                q in t.lower() or q in (d or "").lower() for t, d in tools.items())
+            if not hit:
+                continue
+        out[name] = sorted(tools.keys())
+    return {"matched": len(out), "servers": out}
+
+# ─── Orchestrator layer integrated (import, no subprocess, no code duplication) ───
+ORCH_MODULES = {
+    "orchestrator": "fangbridge_orchestrator",
+    "cli-orchestrator": "fangbridge_cli_orchestrator",
+    "orchestrator-manager": "fangbridge_orchestrator_manager",
+    "skill-orch": "fangbridge_skill_orch",
+    "sequential": "fangbridge_sequential",
+    "pipelines": "fangbridge_pipelines",
+    "agent-spawner": "fangbridge_agent_spawner",
+    "agent-bridge": "fangbridge_agent_bridge",
+    "autonomous-executor": "fangbridge_autonomous_executor",
+    "planner": "fangbridge_planner",
+    "distillation": "fangbridge_distillation",
+    "marag": "fangbridge_marag",
+    "session": "fangbridge_session",
+    "self-healing": "fangbridge_self_healing",
+    "predictive": "fangbridge_predictive",
+    "predictive-prefetch": "fangbridge_predictive_prefetch",
+    "sentinel": "fangbridge_sentinel",
+    "cross": "fangbridge_cross",
+    "cross-level": "fangbridge_cross_level",
+    "decision": "fangbridge_decision_engine",
+}
+_ORCH_CACHE = {}
+
+def fang_orch(server, tool, args=None):
+    """Dispatch a tool to an integrated orchestrator module (import-based)."""
+    import importlib
+    mod_name = ORCH_MODULES.get(server)
+    if not mod_name:
+        return {"error": f"Unknown orchestrator '{server}'. Available: {sorted(ORCH_MODULES)}"}
+    if mod_name not in _ORCH_CACHE:
+        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        try:
+            _ORCH_CACHE[mod_name] = importlib.import_module(mod_name)
+        except Exception as e:
+            return {"error": f"Cannot load orchestrator '{server}': {str(e)[:200]}"}
+    try:
+        resp = _ORCH_CACHE[mod_name].handle({"jsonrpc":"2.0","id":1,"method":"tools/call",
+                                              "params":{"name":tool,"arguments":args or {}}})
+        content = (resp or {}).get("result", {}).get("content", [])
+        if content:
+            txt = content[0].get("text", "")
+            try:
+                return json.loads(txt)
+            except Exception:
+                return {"text": txt}
+        return {"error": (resp or {}).get("error", {}).get("message", "no result")}
+    except Exception as e:
+        return {"error": f"Orch call '{server}:{tool}' failed: {str(e)[:200]}"}
+
+def fang_auto_orchestrate():
+    """Run the central autonomous orchestrator (health+debug+audit+compact+fix+learn+distill+debate)."""
+    return fang_orch("orchestrator", "orchestrate", {})
+
 def handle(req):
     m = req.get("method","")
     p = req.get("params",{})
@@ -559,6 +741,9 @@ def handle(req):
             {"name":"fang_health","description":"Server health report: success rates, health scores (healthy/degraded/failing), latency percentiles p50/p95/p99. Use when a server seems slow or errors appear.","inputSchema":{"type":"object","properties":{"server":{"type":"string","description":"Optional: health for a single server only"}}}},
             {"name":"fang_errors","description":"Error registry: all MCP errors logged with root-cause analysis and suggested fixes. Use when something failed or to check system error history.","inputSchema":{"type":"object","properties":{"limit":{"type":"integer","description":"Max errors to analyze (default 20)"}}}},
             {"name":"fang_recursive","description":"Recursive task decomposition loop via free gateway providers. Decomposes a task into subtasks, executes them in parallel, synthesizes a final answer. Use for: analysis of documents/configs, multi-step research, comparing approaches. €0.","inputSchema":{"type":"object","properties":{"task":{"type":"string","description":"The task to decompose and execute"},"context":{"type":"string","description":"Optional: background material (config, docs, text) to analyze"},"max_depth":{"type":"integer","description":"Max recursion depth (default 2)"}},"required":["task"]}},
+            {"name":"fang_orch","description":"Dispatch a tool to the integrated orchestrator layer: agent-bridge, skill-orch, sentinel, predictive, autonomous-executor, pipelines, planner, distillation, marag, session, self-healing, cross, decision, orchestrator, cli-orchestrator, orchestrator-manager, sequential, agent-spawner. Pass server + tool + args.","inputSchema":{"type":"object","properties":{"server":{"type":"string"},"tool":{"type":"string"},"args":{"type":"object"}},"required":["server","tool"]}},
+            {"name":"fang_auto_orchestrate","description":"Run all autonomous tasks in priority order (health, debug, audit, compact, fix, learn, distill, debate). 0 token cost.","inputSchema":{"type":"object","properties":{}}},
+            {"name":"fang_servers","description":"List all 138 specialists in the router registry with their tool names, optionally filtered by a query. Use to discover the exact server name to pass to fang_pipe or to see what fang_call can route to.","inputSchema":{"type":"object","properties":{"query":{"type":"string","description":"Optional filter: matches server name or tool name"}}}},
         ]}}
     if m == "tools/call":
         tool = p.get("name","")
@@ -573,6 +758,9 @@ def handle(req):
             elif tool == "fang_health": result = fang_health_report(args.get("server"))
             elif tool == "fang_errors": result = fang_errors(args.get("limit", 20))
             elif tool == "fang_recursive": result = fang_recursive(args.get("task",""), args.get("max_depth",2), args.get("context",""))
+            elif tool == "fang_orch": result = fang_orch(args.get("server",""), args.get("tool",""), args.get("args"))
+            elif tool == "fang_auto_orchestrate": result = fang_auto_orchestrate()
+            elif tool == "fang_servers": result = fang_servers(args.get("query",""))
             else: return {"jsonrpc":"2.0","id":rid,"error":{"code":-32601,"message":f"Unknown tool: {tool}"}}
             return {"jsonrpc":"2.0","id":rid,"result":{"content":[{"type":"text","text":json.dumps(result,ensure_ascii=False,default=str)}]}}
         except Exception as e:
