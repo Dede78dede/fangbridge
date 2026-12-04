@@ -317,6 +317,15 @@ def ram_warning():
     return ""
 
 
+def _canonicalize(i):
+    try:
+        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        from intent_catalog import canonicalize
+        return canonicalize(i)
+    except Exception:
+        return i
+
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -328,7 +337,7 @@ def main():
         sys.exit(0)
 
     t0 = time.time()
-    intents = classify_intents(text)
+    intents = [_canonicalize(i) for i in classify_intents(text)]
     rules = load_rules(intents) if intents else []
     memory = search_memory(text, intents)
     translation = translate(text)

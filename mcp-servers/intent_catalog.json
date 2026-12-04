@@ -1,0 +1,212 @@
+{
+  "version": "1.0",
+  "canonical_categories": [
+    "calendar",
+    "code",
+    "debate",
+    "decide",
+    "drive",
+    "email",
+    "health",
+    "llm",
+    "math",
+    "memory",
+    "paper",
+    "phone",
+    "rag",
+    "security",
+    "system",
+    "tasks",
+    "translate",
+    "web"
+  ],
+  "alias_map": {
+    "arxiv": "paper",
+    "websearch": "web",
+    "document": "drive",
+    "codice": "code"
+  },
+  "category_count": 18,
+  "categories": {
+    "email": {
+      "keywords_sample": [
+        "email",
+        "gmail",
+        "mail",
+        "inbox"
+      ],
+      "server_count": 1,
+      "timeout": 20
+    },
+    "drive": {
+      "keywords_sample": [
+        "drive",
+        "file",
+        "document",
+        "archivio"
+      ],
+      "server_count": 1,
+      "timeout": 20
+    },
+    "calendar": {
+      "keywords_sample": [
+        "calendar",
+        "event",
+        "riunione",
+        "calendario"
+      ],
+      "server_count": 1,
+      "timeout": 20
+    },
+    "tasks": {
+      "keywords_sample": [
+        "task",
+        "todo",
+        "attività",
+        "promemoria"
+      ],
+      "server_count": 2,
+      "timeout": 10
+    },
+    "code": {
+      "keywords_sample": [
+        "code",
+        "function",
+        "python",
+        "bug"
+      ],
+      "server_count": 3,
+      "timeout": 20
+    },
+    "security": {
+      "keywords_sample": [
+        "security",
+        "vuln",
+        "scan",
+        "audit"
+      ],
+      "server_count": 2,
+      "timeout": 20
+    },
+    "memory": {
+      "keywords_sample": [
+        "remember",
+        "recall",
+        "memory",
+        "engram"
+      ],
+      "server_count": 2,
+      "timeout": 10
+    },
+    "system": {
+      "keywords_sample": [
+        "install",
+        "apt",
+        "docker",
+        "shell"
+      ],
+      "server_count": 4,
+      "timeout": 15
+    },
+    "web": {
+      "keywords_sample": [
+        "search",
+        "web",
+        "browser",
+        "chrome"
+      ],
+      "server_count": 2,
+      "timeout": 10
+    },
+    "paper": {
+      "keywords_sample": [
+        "paper",
+        "arxiv",
+        "pubblicazione",
+        "scientifico"
+      ],
+      "server_count": 1,
+      "timeout": 20
+    },
+    "health": {
+      "keywords_sample": [
+        "health",
+        "status",
+        "diag",
+        "error"
+      ],
+      "server_count": 1,
+      "timeout": 8
+    },
+    "translate": {
+      "keywords_sample": [
+        "translate",
+        "italian",
+        "english",
+        "traduci"
+      ],
+      "server_count": 1,
+      "timeout": 5
+    },
+    "math": {
+      "keywords_sample": [
+        "calculate",
+        "math",
+        "compute",
+        "calcola"
+      ],
+      "server_count": 2,
+      "timeout": 10
+    },
+    "llm": {
+      "keywords_sample": [
+        "generate",
+        "chat",
+        "llm",
+        "prompt"
+      ],
+      "server_count": 1,
+      "timeout": 30
+    },
+    "phone": {
+      "keywords_sample": [
+        "phone",
+        "android",
+        "mobile",
+        "telefono"
+      ],
+      "server_count": 1,
+      "timeout": 15
+    },
+    "debate": {
+      "keywords_sample": [
+        "debate",
+        "discuss",
+        "argue",
+        "analyze"
+      ],
+      "server_count": 1,
+      "timeout": 60
+    },
+    "decide": {
+      "keywords_sample": [
+        "decide",
+        "decidi",
+        "scegli",
+        "scelta"
+      ],
+      "server_count": 1,
+      "timeout": 30
+    },
+    "rag": {
+      "keywords_sample": [
+        "cerca nei documenti",
+        "documentazione",
+        "cosa dice la documentazione",
+        "rag"
+      ],
+      "server_count": 1,
+      "timeout": 60
+    }
+  }
+}

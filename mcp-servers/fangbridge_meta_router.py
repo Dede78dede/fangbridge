@@ -142,6 +142,13 @@ CATEGORIES = {
     "rag":        {"kw": ["cerca nei documenti","documentazione","cosa dice la documentazione","rag","trova nei doc","indicizza"], "servers": ["fangbridge-rag"], "timeout": 60},
 }
 
+# F2-05: fonte unica intent catalog (fallback al dict locale se import fallisce)
+try:
+    from intent_catalog import CATEGORIES as _SHARED_CATEGORIES, ALIASES as INTENT_ALIASES
+    CATEGORIES = _SHARED_CATEGORIES
+except Exception:
+    INTENT_ALIASES = {}
+
 def load_registry():
     global _REGISTRY_CACHE, _REGISTRY_CACHE_TIME
     if _REGISTRY_CACHE is not None and (time.time() - _REGISTRY_CACHE_TIME) < 300:
