@@ -1,0 +1,82 @@
+{
+  "document": "operation_risk_model",
+  "generated_at": "2026-12-04T03:53:19Z",
+  "version": "1.0",
+  "risk_classes": {
+    "read": {
+      "side_effects": false,
+      "destructive": false,
+      "default": "allow"
+    },
+    "write": {
+      "side_effects": true,
+      "destructive": false,
+      "default": "policy"
+    },
+    "destructive": {
+      "side_effects": true,
+      "destructive": true,
+      "default": "deny"
+    },
+    "privileged": {
+      "side_effects": true,
+      "destructive": false,
+      "default": "deny"
+    },
+    "external": {
+      "side_effects": true,
+      "destructive": false,
+      "default": "policy"
+    },
+    "unknown": {
+      "side_effects": true,
+      "destructive": true,
+      "default": "deny"
+    }
+  },
+  "destructive_hints": [
+    "rm -rf",
+    "rm ",
+    "format",
+    "drop table",
+    "delete ",
+    "truncate",
+    "shutdown",
+    "reboot",
+    "mkfs",
+    "dd if",
+    "git push --force",
+    "sudo rm",
+    "kill -9",
+    "mv /",
+    "chmod -r",
+    "chmod 777",
+    "docker rm",
+    "fdisk",
+    "wipefs"
+  ],
+  "privileged_hints": [
+    "sudo ",
+    "chown",
+    "chmod",
+    "mount ",
+    "systemctl",
+    "iptables",
+    "ufw ",
+    "passwd",
+    "useradd",
+    "usermod"
+  ],
+  "write_capable_servers": [
+    "fangbridge-shell",
+    "fangbridge-apt",
+    "fangbridge-os",
+    "fangbridge-android"
+  ],
+  "trust_boundary": {
+    "local": "permissive — audit only, no deny (CodeWhale TUI)",
+    "remote": "restrictive — read auto, write policy, destructive/privileged deny (REST/telegram)",
+    "mechanism": "env FANGBRIDGE_TRUST (default local)"
+  },
+  "default_deny_note": "Tool non classificati = unknown = deny (remoto); locale fidato."
+}
