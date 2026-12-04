@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-04T02:48:00Z",
+  "verified_core_count": 9,
+  "core_entrypoints_resolved": true,
+  "engram_resolution": "MCP entrypoint = python bridge (_engram_bridge.py); external executable = /home/linuxbrew/.linuxbrew/bin/engram",
+  "codebase_memory_resolution": "ELF binary /home/utente/.local/bin/codebase-memory-mcp serve (source not in repo)",
+  "specialist_registry_count": 138,
+  "registry_handshake_verified": 137,
+  "registry_handshake_not_probed": 1,
+  "repository_files": 280,
+  "syntax": {
+    "checked": 186,
+    "ok": 186,
+    "fail": 0
+  }
+}

@@ -1,0 +1,1590 @@
+{
+  "generated_at": "2026-12-04T02:43:02Z",
+  "total": 138,
+  "specialists": [
+    {
+      "name": "fangbridge-shell",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_shell.py",
+      "tool_count": 1,
+      "tools": [
+        "fang"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-hands",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_hands_unified.py",
+      "tool_count": 5,
+      "tools": [
+        "hands_delegate",
+        "hands_ensemble",
+        "hands_prefetch",
+        "hands_status",
+        "health_pulse"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-memory",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_memory_rules.py",
+      "tool_count": 3,
+      "tools": [
+        "memory_check_trigger",
+        "memory_priorities",
+        "memory_rules"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-credentials",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_credentials.py",
+      "tool_count": 5,
+      "tools": [
+        "creds_delete",
+        "creds_get",
+        "creds_init",
+        "creds_list",
+        "creds_set"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-agent-bridge",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_agent_bridge.py",
+      "tool_count": 2,
+      "tools": [
+        "agent_for_skill",
+        "agent_list"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-decision",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_decision_engine.py",
+      "tool_count": 3,
+      "tools": [
+        "decision_analyze",
+        "decision_execute",
+        "decision_history"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-ponytail",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_ponytail.py",
+      "tool_count": 1,
+      "tools": [
+        "ponytail_review"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-semantic-cache",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_semantic_cache.py",
+      "tool_count": 3,
+      "tools": [
+        "semantic_cache_get",
+        "semantic_cache_stats",
+        "semantic_cache_store"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-tokenflux",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_tokenflux.py",
+      "tool_count": 1,
+      "tools": [
+        "tokenflux_compress"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-master-index",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_master_index.py",
+      "tool_count": 2,
+      "tools": [
+        "index_build_all",
+        "index_query"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-google",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_google.py",
+      "tool_count": 7,
+      "tools": [
+        "calendar_upcoming",
+        "docs_read",
+        "drive_backup",
+        "drive_list",
+        "gmail_recent",
+        "google_auth_status",
+        "tasks_list"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-websearch",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_websearch.py",
+      "tool_count": 1,
+      "tools": [
+        "ddg_search"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-markitdown",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_markitdown.py",
+      "tool_count": 1,
+      "tools": [
+        "markitdown_convert"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-geocoding",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_geocoding.py",
+      "tool_count": 2,
+      "tools": [
+        "geocode",
+        "reverse_geocode"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-ollama-functions",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_ollama_functions.py",
+      "tool_count": 2,
+      "tools": [
+        "ollama_functions_list",
+        "ollama_functions_register"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-math",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_math_eval.py",
+      "tool_count": 2,
+      "tools": [
+        "math_convert",
+        "math_eval"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-sentinel",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_sentinel.py",
+      "tool_count": 8,
+      "tools": [
+        "sentinel_autoheal",
+        "sentinel_autorestore",
+        "sentinel_autosave",
+        "sentinel_backup",
+        "sentinel_network_recover",
+        "sentinel_report",
+        "sentinel_rollback",
+        "sentinel_scan"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-predictive",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_predictive_prefetch.py",
+      "tool_count": 2,
+      "tools": [
+        "predictive_build",
+        "predictive_next"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-it-en-dict",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_it_en_dict.py",
+      "tool_count": 1,
+      "tools": [
+        "fast_translate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-self-healing",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_self_healing.py",
+      "tool_count": 2,
+      "tools": [
+        "self_healing_run",
+        "self_healing_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-pipelines",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_pipelines.py",
+      "tool_count": 2,
+      "tools": [
+        "pipeline_list",
+        "pipeline_run"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-marag",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_marag.py",
+      "tool_count": 1,
+      "tools": [
+        "marag_pipeline"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-db",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_db.py",
+      "tool_count": 15,
+      "tools": [
+        "db_context_load",
+        "db_context_save",
+        "db_decision_list",
+        "db_decision_write",
+        "db_file_index",
+        "db_file_search",
+        "db_note_list",
+        "db_note_write",
+        "db_rollback_list",
+        "db_rollback_record",
+        "db_snapshot_list",
+        "db_snapshot_write",
+        "db_status",
+        "db_task_list",
+        "db_task_write"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-diag",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_diag.py",
+      "tool_count": 2,
+      "tools": [
+        "fangbridge_diag",
+        "fangbridge_diag_network"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-orchestrator",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_orchestrator.py",
+      "tool_count": 3,
+      "tools": [
+        "auto_distill",
+        "auto_learn",
+        "orchestrate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-codewhale",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_codewhale_bridge.py",
+      "tool_count": 4,
+      "tools": [
+        "codewhale_doctor",
+        "codewhale_exec",
+        "codewhale_models",
+        "codewhale_sessions"
+      ],
+      "handshake": "NOT_PROBED"
+    },
+    {
+      "name": "fangbridge-contract",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_contract.py",
+      "tool_count": 3,
+      "tools": [
+        "list_contracts",
+        "validate_command",
+        "validate_payload"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-code-quality",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_code_quality.py",
+      "tool_count": 4,
+      "tools": [
+        "quality_complexity",
+        "quality_pep8",
+        "quality_score",
+        "quality_smells"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-memory-full",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_memory.py",
+      "tool_count": 11,
+      "tools": [
+        "memory_consolidate",
+        "memory_decay",
+        "memory_dedup",
+        "memory_delete",
+        "memory_linked",
+        "memory_persist",
+        "memory_rate_stats",
+        "memory_retrieve",
+        "memory_search",
+        "memory_stats",
+        "memory_store"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-skill-tracker",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_skill_tracker.py",
+      "tool_count": 4,
+      "tools": [
+        "skill_tracker_load",
+        "skill_tracker_mark_used",
+        "skill_tracker_status",
+        "skill_tracker_unload_used"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-orch-manager",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_orchestrator_manager.py",
+      "tool_count": 6,
+      "tools": [
+        "orch_affinity",
+        "orch_health",
+        "orch_pool",
+        "orch_smart_warm",
+        "orch_stop",
+        "orch_warm"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "mem-context",
+      "path": "/home/utente/.deepseek/mcp-servers/mem_context.py",
+      "tool_count": 3,
+      "tools": [
+        "mem_context",
+        "mem_save",
+        "mem_session_summary"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-doctor",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_doctor.py",
+      "tool_count": 1,
+      "tools": [
+        "doctor"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-chrome-manager",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_chrome_manager.py",
+      "tool_count": 5,
+      "tools": [
+        "chrome_auto",
+        "chrome_kill",
+        "chrome_restore",
+        "chrome_status",
+        "chrome_stop"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-circuit-breaker",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_circuit_breaker.py",
+      "tool_count": 5,
+      "tools": [
+        "breaker_check",
+        "breaker_failure",
+        "breaker_reset",
+        "breaker_status",
+        "breaker_success"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-zero-cost",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_zero_cost.py",
+      "tool_count": 2,
+      "tools": [
+        "zero_cost_status",
+        "zero_cost_toggle"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-doc-converter",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_doc_converter.py",
+      "tool_count": 2,
+      "tools": [
+        "doc_convert",
+        "doc_detect"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-error-boundary",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_error_boundary.py",
+      "tool_count": 3,
+      "tools": [
+        "error_can_proceed",
+        "error_emergency",
+        "error_health"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-debate",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_debate.py",
+      "tool_count": 1,
+      "tools": [
+        "debate_run"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-a2a",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_a2a.py",
+      "tool_count": 5,
+      "tools": [
+        "a2a_call",
+        "a2a_chain",
+        "a2a_route",
+        "a2a_routes",
+        "a2a_stats"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-autonomy",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_autonomy.py",
+      "tool_count": 2,
+      "tools": [
+        "autonomy_check",
+        "autonomy_plan"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-systemops",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_systemops.py",
+      "tool_count": 2,
+      "tools": [
+        "sys_health",
+        "sys_predictive"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "Engram",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_engram_bridge.py",
+      "tool_count": 7,
+      "tools": [
+        "bridge_cache_persist",
+        "bridge_cache_warm",
+        "bridge_full_sync",
+        "engram_bidirectional",
+        "engram_search",
+        "engram_sync",
+        "engram_to_memory"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "claw-dbus",
+      "path": "/home/utente/.deepseek/mcp-servers/claw_dbus.py",
+      "tool_count": 3,
+      "tools": [
+        "dbus_listen",
+        "dbus_send",
+        "dbus_services"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "claw-ssh",
+      "path": "/home/utente/.deepseek/mcp-servers/claw_ssh.py",
+      "tool_count": 4,
+      "tools": [
+        "ssh_download",
+        "ssh_exec",
+        "ssh_health",
+        "ssh_upload"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-agent-spawner",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_agent_spawner.py",
+      "tool_count": 1,
+      "tools": [
+        "agent_spawn_queue"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-autonomous-executor",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_autonomous_executor.py",
+      "tool_count": 2,
+      "tools": [
+        "autonomous_execute",
+        "autonomous_results"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-engram-sync",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_engram_sync.py",
+      "tool_count": 2,
+      "tools": [
+        "daily_digest",
+        "engram_memory_sync"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-hands-proactive",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_hands_proactive.py",
+      "tool_count": 1,
+      "tools": [
+        "health_pulse"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-optimizer",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_optimizer.py",
+      "tool_count": 7,
+      "tools": [
+        "optimizer_budget_predict",
+        "optimizer_cache_stats",
+        "optimizer_context_inject",
+        "optimizer_full_report",
+        "optimizer_latency_stats",
+        "optimizer_os_preload",
+        "optimizer_ram_stats"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-prompt-opt",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_prompt_optimizer.py",
+      "tool_count": 2,
+      "tools": [
+        "prompt_optimize",
+        "prompt_token_count"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-context-offloader",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_context_offloader.py",
+      "tool_count": 3,
+      "tools": [
+        "load_offload",
+        "offload_tool_output",
+        "summarize_offload"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-semantic-router",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_semantic_router.py",
+      "tool_count": 2,
+      "tools": [
+        "classify",
+        "compare"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-writer",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_writer.py",
+      "tool_count": 5,
+      "tools": [
+        "code_edit",
+        "code_generate",
+        "code_jules_status",
+        "code_jules_submit",
+        "code_patch"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-skill-connector",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_skill_connector.py",
+      "tool_count": 3,
+      "tools": [
+        "skill_activate",
+        "skill_connector_status",
+        "skill_deactivate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-skill-orch",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_skill_orch.py",
+      "tool_count": 4,
+      "tools": [
+        "skill_conflict_check",
+        "skill_integrate",
+        "skill_orch_status",
+        "skill_priority_list"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-metacontroller",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_metacontroller.py",
+      "tool_count": 1,
+      "tools": [
+        "metacontroller_decide"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-planner",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_planner.py",
+      "tool_count": 1,
+      "tools": [
+        "planner_plan"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-distillation",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_distillation.py",
+      "tool_count": 1,
+      "tools": [
+        "distill_run"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-epistemic",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_epistemic.py",
+      "tool_count": 3,
+      "tools": [
+        "epistemic_check",
+        "epistemic_effort",
+        "epistemic_guard"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-balance-manager",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_balance_manager.py",
+      "tool_count": 2,
+      "tools": [
+        "balance_force",
+        "balance_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-fireforget",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_fireforget.py",
+      "tool_count": 4,
+      "tools": [
+        "fire_check",
+        "fire_cleanup",
+        "fire_dispatch",
+        "fire_list"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-dynamic-model",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_dynamic_model.py",
+      "tool_count": 3,
+      "tools": [
+        "dynamic_model_call",
+        "dynamic_model_models",
+        "dynamic_model_select"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-edge-mode",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_edge_mode.py",
+      "tool_count": 3,
+      "tools": [
+        "edge_apply",
+        "edge_detect",
+        "edge_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-roma",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_roma.py",
+      "tool_count": 1,
+      "tools": [
+        "roma_run"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-mixture",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_mixture.py",
+      "tool_count": 1,
+      "tools": [
+        "mixture_run"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-apt",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_apt.py",
+      "tool_count": 10,
+      "tools": [
+        "apt_install",
+        "apt_list",
+        "apt_remove",
+        "apt_search",
+        "apt_update",
+        "apt_upgrade_dry_run",
+        "snap_list",
+        "snap_refresh",
+        "sudo_status",
+        "sudo_unlock"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-audit",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_audit.py",
+      "tool_count": 4,
+      "tools": [
+        "audit_query",
+        "audit_record",
+        "audit_stats",
+        "audit_verify"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "sys-core",
+      "path": "/home/utente/.deepseek/mcp-servers/sys_core.py",
+      "tool_count": 8,
+      "tools": [
+        "cron_schedule",
+        "file_batch",
+        "file_watch",
+        "network_diag",
+        "notify_desktop",
+        "process_manage",
+        "shell_safe",
+        "system_info"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-os",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_os.py",
+      "tool_count": 10,
+      "tools": [
+        "os_apparmor_status",
+        "os_backup_trigger",
+        "os_events",
+        "os_history",
+        "os_journalctl",
+        "os_network_status",
+        "os_notify",
+        "os_pro_status",
+        "os_service",
+        "os_ufw_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-session",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_session.py",
+      "tool_count": 3,
+      "tools": [
+        "save_context",
+        "save_observation",
+        "session_end"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-snapshot",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_snapshot.py",
+      "tool_count": 2,
+      "tools": [
+        "snapshot_list",
+        "snapshot_take"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-unified-search",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_unified_search.py",
+      "tool_count": 1,
+      "tools": [
+        "unified_search"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-dbus-bridge",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_dbus_bridge.py",
+      "tool_count": 4,
+      "tools": [
+        "dbus_call",
+        "dbus_emit",
+        "dbus_event",
+        "dbus_property"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-cross",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_cross.py",
+      "tool_count": 5,
+      "tools": [
+        "cross_health",
+        "cross_inject",
+        "cross_of_bridge",
+        "cross_pipeline",
+        "cross_save"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-code",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_code.py",
+      "tool_count": 3,
+      "tools": [
+        "code_compile",
+        "code_index",
+        "code_parse"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-mcp-base",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_mcp_base.py",
+      "tool_count": 2,
+      "tools": [
+        "hello",
+        "ping"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-enhancements",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_enhancements.py",
+      "tool_count": 9,
+      "tools": [
+        "chroma_search",
+        "compress_zstd",
+        "metrics_export",
+        "queue_dequeue",
+        "queue_enqueue",
+        "rule_learn",
+        "rule_match",
+        "safe_exec",
+        "start_webui"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-compose",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_compose.py",
+      "tool_count": 1,
+      "tools": [
+        "compose_patterns"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-codebase-map",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_codebase_map.py",
+      "tool_count": 1,
+      "tools": [
+        "codebase_map_generate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-playbooks",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_playbooks.py",
+      "tool_count": 1,
+      "tools": [
+        "playbook_export_all"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-mega-health",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_mega_health.py",
+      "tool_count": 1,
+      "tools": [
+        "mega_health"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-hcm",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_hcm.py",
+      "tool_count": 1,
+      "tools": [
+        "hcm_compress"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-evo",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_evo.py",
+      "tool_count": 8,
+      "tools": [
+        "evo_cache_stats",
+        "evo_compress_context",
+        "evo_embedding_stats",
+        "evo_full_stats",
+        "evo_mcp_recommend",
+        "evo_process",
+        "evo_router_test",
+        "evo_token_budget"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-unified",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_unified.py",
+      "tool_count": 1,
+      "tools": [
+        "stato"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-policy",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_policy.py",
+      "tool_count": 2,
+      "tools": [
+        "policy_check",
+        "policy_reload"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-export",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_export.py",
+      "tool_count": 2,
+      "tools": [
+        "export_config",
+        "export_memory"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-mcp-generator",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_mcp_generator.py",
+      "tool_count": 3,
+      "tools": [
+        "mcp_generate",
+        "mcp_scaffold",
+        "mcp_validate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "github-backup",
+      "path": "/home/utente/.deepseek/mcp-servers/github_backup.py",
+      "tool_count": 1,
+      "tools": [
+        "backup_config"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "picoclaw-agent",
+      "path": "/home/utente/.deepseek/mcp-servers/picoclaw_agent.py",
+      "tool_count": 2,
+      "tools": [
+        "pico_health",
+        "pico_infer"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "zeroclaw-gateway",
+      "path": "/home/utente/.deepseek/mcp-servers/zeroclaw_gateway.py",
+      "tool_count": 2,
+      "tools": [
+        "zclaw_channels",
+        "zclaw_notify"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-ollama-stream",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_ollama_stream.py",
+      "tool_count": 1,
+      "tools": [
+        "ollama_stream"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-prompt-pruner",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_prompt_pruner.py",
+      "tool_count": 1,
+      "tools": [
+        "prune_prompt"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-cross-level",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_cross_level.py",
+      "tool_count": 3,
+      "tools": [
+        "cross_pipeline",
+        "cross_pipelines",
+        "cross_pulse"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-sequential",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_sequential.py",
+      "tool_count": 2,
+      "tools": [
+        "compact_history",
+        "sequential_run"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-stitch",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_stitch.py",
+      "tool_count": 3,
+      "tools": [
+        "stitch_audit",
+        "stitch_policy_check",
+        "stitch_rules"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-unified-gateway",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_unified_gateway.py",
+      "tool_count": 2,
+      "tools": [
+        "unified_gateway_call",
+        "unified_gateway_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-unified-memory",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_unified_memory.py",
+      "tool_count": 1,
+      "tools": [
+        "unified_memory_search"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-hotreload",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_hotreload.py",
+      "tool_count": 3,
+      "tools": [
+        "hotreload_all",
+        "hotreload_list",
+        "hotreload_server"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-metaorch",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_metaorch.py",
+      "tool_count": 3,
+      "tools": [
+        "get_agent_stats",
+        "get_best_agent",
+        "track_agent_call"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-security-scan",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_security_scan.py",
+      "tool_count": 3,
+      "tools": [
+        "security_audit",
+        "security_secrets",
+        "security_vulns"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-openfang-bridge",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_openfang_bridge.py",
+      "tool_count": 5,
+      "tools": [
+        "of_call",
+        "of_status",
+        "of_workflow",
+        "ubuntu_stats",
+        "unified_pulse"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "llm-gateway",
+      "path": "/home/utente/.deepseek/mcp-servers/llm_gateway.py",
+      "tool_count": 6,
+      "tools": [
+        "llm_gateway_call",
+        "llm_gateway_free_status",
+        "llm_gateway_ranking",
+        "llm_gateway_rate_stats",
+        "llm_gateway_status",
+        "llm_gateway_stream"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-code-agent",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_code_agent.py",
+      "tool_count": 9,
+      "tools": [
+        "code_chunk",
+        "code_find_refs",
+        "code_gate",
+        "code_guard",
+        "code_hotspot",
+        "code_multi_review",
+        "code_review",
+        "code_self_repair",
+        "code_semantic_index"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-consciousness",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_consciousness.py",
+      "tool_count": 4,
+      "tools": [
+        "consciousness_pulse",
+        "consciousness_start",
+        "consciousness_status",
+        "consciousness_stop"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-learned-router",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_learned_router.py",
+      "tool_count": 4,
+      "tools": [
+        "router_ab_test",
+        "router_predict",
+        "router_train",
+        "router_weights"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-ssh-remote",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_ssh_remote.py",
+      "tool_count": 6,
+      "tools": [
+        "ssh_bash",
+        "ssh_grep",
+        "ssh_ls",
+        "ssh_read",
+        "ssh_rm",
+        "ssh_write"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-engram-knowledge",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_engram_knowledge.py",
+      "tool_count": 3,
+      "tools": [
+        "engram_extract_knowledge",
+        "load_session",
+        "save_session"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-pr-automation",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_pr_automation.py",
+      "tool_count": 5,
+      "tools": [
+        "pr_auto_fix",
+        "pr_create",
+        "pr_list",
+        "pr_merge",
+        "pr_review"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-sandbox",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_sandbox.py",
+      "tool_count": 4,
+      "tools": [
+        "sandbox_create",
+        "sandbox_destroy",
+        "sandbox_execute",
+        "sandbox_list"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-plugin-mgr",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_plugin_mgr.py",
+      "tool_count": 3,
+      "tools": [
+        "plugin_call",
+        "plugin_list",
+        "plugin_register"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-telegram-gateway",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_telegram_gateway.py",
+      "tool_count": 3,
+      "tools": [
+        "telegram_poll",
+        "telegram_send",
+        "telegram_setup"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-cli-orchestrator",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_cli_orchestrator.py",
+      "tool_count": 3,
+      "tools": [
+        "cli_detect",
+        "cli_invoke",
+        "cli_orchestrate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-logging",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_logging.py",
+      "tool_count": 3,
+      "tools": [
+        "log_error",
+        "log_get_recent",
+        "log_info"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-auto-debug",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_auto_debug.py",
+      "tool_count": 1,
+      "tools": [
+        "auto_debug"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-meta-router",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_meta_router.py",
+      "tool_count": 9,
+      "tools": [
+        "fang_call",
+        "fang_debate",
+        "fang_errors",
+        "fang_health",
+        "fang_help",
+        "fang_pipe",
+        "fang_recursive",
+        "fang_skills",
+        "fang_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-android",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_android.py",
+      "tool_count": 24,
+      "tools": [
+        "android_apps",
+        "android_devices",
+        "android_mirror",
+        "android_screen",
+        "android_shell",
+        "android_swipe",
+        "android_tap",
+        "android_type",
+        "bluetooth_info",
+        "bluetooth_list",
+        "bluetooth_scan",
+        "phone_backup",
+        "phone_backup_status",
+        "phone_clipboard",
+        "phone_commands",
+        "phone_execute",
+        "phone_lock",
+        "phone_notifications",
+        "phone_ping",
+        "phone_ring",
+        "phone_share",
+        "phone_sms",
+        "sync_folders",
+        "sync_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_auth",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_auth.py",
+      "tool_count": 3,
+      "tools": [
+        "auth_create_jwt",
+        "auth_create_key",
+        "auth_verify"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_auto_audit",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_auto_audit.py",
+      "tool_count": 1,
+      "tools": [
+        "auto_audit"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_auto_discovery",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_auto_discovery.py",
+      "tool_count": 5,
+      "tools": [
+        "discovery_rebuild",
+        "discovery_register",
+        "discovery_register_all",
+        "discovery_scan",
+        "discovery_test"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_embed_onnx",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_embed_onnx.py",
+      "tool_count": 2,
+      "tools": [
+        "compare",
+        "embed"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_embed_wasm",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_embed_wasm.py",
+      "tool_count": 3,
+      "tools": [
+        "compare",
+        "embed",
+        "stats"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_hands_delegate",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_hands_delegate.py",
+      "tool_count": 2,
+      "tools": [
+        "hands_delegate",
+        "hands_e2e_test"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_memory_extractor",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_memory_extractor.py",
+      "tool_count": 2,
+      "tools": [
+        "auto_extract",
+        "cross_cache"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_memory_sync",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_memory_sync.py",
+      "tool_count": 3,
+      "tools": [
+        "sync_publish",
+        "sync_status",
+        "sync_subscribe"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_predictive",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_predictive.py",
+      "tool_count": 6,
+      "tools": [
+        "causal_query",
+        "causal_trace",
+        "predictive_disk",
+        "predictive_logs",
+        "predictive_ram",
+        "predictive_scan"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_rate_limiter",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_rate_limiter.py",
+      "tool_count": 2,
+      "tools": [
+        "rate_check",
+        "rate_stats"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_wikillm",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_wikillm.py",
+      "tool_count": 2,
+      "tools": [
+        "wiki_list",
+        "wiki_search"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge_wikillm_bridge",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_wikillm_bridge.py",
+      "tool_count": 3,
+      "tools": [
+        "wiki_create",
+        "wiki_list",
+        "wiki_search"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "google_cloud",
+      "path": "/home/utente/.deepseek/mcp-servers/google_cloud.py",
+      "tool_count": 14,
+      "tools": [
+        "google_calendar_events",
+        "google_calendar_list",
+        "google_datastore_query",
+        "google_datastore_set",
+        "google_drive_get",
+        "google_drive_list",
+        "google_gmail_get",
+        "google_gmail_list",
+        "google_gmail_profile",
+        "google_search",
+        "google_status",
+        "google_tasks_create",
+        "google_tasks_list",
+        "google_tasks_lists"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "stitch_governance",
+      "path": "/home/utente/.deepseek/mcp-servers/stitch_governance.py",
+      "tool_count": 4,
+      "tools": [
+        "stitch_check_grounding",
+        "stitch_scan_pii",
+        "stitch_status",
+        "stitch_validate"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "telegram_bot",
+      "path": "/home/utente/.deepseek/mcp-servers/telegram_bot.py",
+      "tool_count": 2,
+      "tools": [
+        "telegram_send",
+        "telegram_status"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-decide",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_decide.py",
+      "tool_count": 4,
+      "tools": [
+        "fang_classify",
+        "fang_decide",
+        "fang_score",
+        "fang_verify"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-codegraph",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_codegraph.py",
+      "tool_count": 2,
+      "tools": [
+        "codegraph_build",
+        "codegraph_query"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-web-utils",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_web_utils.py",
+      "tool_count": 3,
+      "tools": [
+        "web_dedup",
+        "web_news",
+        "web_scrape"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-sympy",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_sympy.py",
+      "tool_count": 5,
+      "tools": [
+        "sympy_expand",
+        "sympy_factor",
+        "sympy_simplify",
+        "sympy_solve",
+        "sympy_verify"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-rag",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_rag.py",
+      "tool_count": 2,
+      "tools": [
+        "rag_index",
+        "rag_query"
+      ],
+      "handshake": "OK"
+    },
+    {
+      "name": "fangbridge-arxiv",
+      "path": "/home/utente/.deepseek/mcp-servers/fangbridge_arxiv.py",
+      "tool_count": 3,
+      "tools": [
+        "arxiv_details",
+        "arxiv_recent",
+        "arxiv_search"
+      ],
+      "handshake": "OK"
+    }
+  ]
+}

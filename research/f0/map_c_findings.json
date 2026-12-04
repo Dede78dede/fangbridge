@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-04T02:48:00Z",
+  "hook_bindings": [
+    {
+      "event": "message_submit",
+      "name": "fangbridge-fixa"
+    },
+    {
+      "event": "tool_call_before",
+      "name": "fangbridge-gate"
+    },
+    {
+      "event": "turn_end",
+      "name": "fangbridge-telemetry"
+    },
+    {
+      "event": "on_error",
+      "name": "fangbridge-errorbridge"
+    },
+    {
+      "event": "subagent_spawn",
+      "name": "fangbridge-subagent-spawn"
+    },
+    {
+      "event": "subagent_complete",
+      "name": "fangbridge-subagent-complete"
+    },
+    {
+      "event": "turn_end",
+      "name": "health-refresh"
+    }
+  ],
+  "hook_event_count": 7,
+  "message_submit": "inline, bounded, sqlite timeout=2, no nested subprocess",
+  "health_refresh": "background turn_end, probes enabled cores, records via _health.py",
+  "security_gate": "tool_call_before on exec_shell (fail-closed)"
+}

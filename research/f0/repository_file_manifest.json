@@ -1,0 +1,1126 @@
+{
+  "generated_at": "2026-12-04T02:43:02Z",
+  "total_files": 280,
+  "files": [
+    {
+      "path": ".gitignore",
+      "class": "root_meta"
+    },
+    {
+      "path": "README.md",
+      "class": "root_meta"
+    },
+    {
+      "path": "automations/automations/adb-sync.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/ai-router.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/cleanup-temp.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/connect-all.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/fangbridge-lean.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/fangbridge-lean2.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/gemini-quota.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/health-check.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/phase1-complete.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/phone-full-backup.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/phone-status.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/setup-browser-bot.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/setup-local-model.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/switch-wifi.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/sys-snapshot.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/test-local-model.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/automations/usb-tether-setup.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/deploy_digitalocean.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/fangbridge-integrate.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/fangbridge-services.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/fangbridge-ubuntu-integrate.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/fangbridge2api_start.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/fangbridge_auto_start.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/fangbridge_boot_optimize.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/phaseA-cleanup.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/phaseA-exec.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/phone_chat_launcher.sh",
+      "class": "automation"
+    },
+    {
+      "path": "automations/phone_chat_start.sh",
+      "class": "automation"
+    },
+    {
+      "path": "docs/FangBridge-Code-Review.md",
+      "class": "doc"
+    },
+    {
+      "path": "docs/FangBridge-MCP-Architecture.md",
+      "class": "doc"
+    },
+    {
+      "path": "docs/FangBridge-Playbook.md",
+      "class": "doc"
+    },
+    {
+      "path": "hooks/health_refresh_hook.py",
+      "class": "hook"
+    },
+    {
+      "path": "hooks/message_submit_hook.py",
+      "class": "hook"
+    },
+    {
+      "path": "hooks/post-turn.sh",
+      "class": "hook"
+    },
+    {
+      "path": "hooks/pre-turn.sh",
+      "class": "hook"
+    },
+    {
+      "path": "mcp-servers/audit_stdout.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/auth_google.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/build_secrets.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/check_mcp_paths.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/claw_dbus.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/claw_ssh.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fang_mcp_common.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge2api.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_a2a.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_agent_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_agent_spawner.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_android.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_apt.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_audit.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_auth.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_auto_audit.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_auto_debug.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_auto_discovery.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_autonomous_executor.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_autonomy.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_background_launcher.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_balance_manager.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_briefing_md.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_cache_warmer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_capabilities.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_chrome_manager.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_circuit_breaker.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_cli_orchestrator.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_code.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_code_agent.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_code_quality.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_codebase_map.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_codegraph.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_codewhale_analyst.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_codewhale_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_coherence_checker.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_compose.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_consciousness.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_context_offloader.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_contract.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_contract_v2.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_credentials.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_cross.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_cross_level.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_dashboard.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_db.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_dbus_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_debate.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_decide.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_decision_engine.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_diag.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_distillation.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_doc_converter.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_doctor.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_dynamic_model.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_edge_mode.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_embed_onnx.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_embed_wasm.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_engram_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_engram_knowledge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_engram_sync.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_enhancements.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_epistemic.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_error_analyzer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_error_boundary.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_evo.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_export.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_fireforget.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_gateway_proxy.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_gateway_proxy_v2.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_gateway_proxy_v3.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_geocoding.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_google.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hands.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hands_delegate.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hands_ensemble.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hands_proactive.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hands_unified.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hcm.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_health.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_hotreload.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_it_en_dict.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_learned_router.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_log_analyzer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_logging.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_marag.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_markitdown.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_master_index.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_math_eval.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_mcp_base.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_mcp_diag.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_mcp_generator.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_mcp_logger.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_mega_health.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_memory.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_memory_consolidation.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_memory_extractor.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_memory_rules.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_memory_sync.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_memory_thin.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_meta_router.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_metacontroller.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_metaorch.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_mixture.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_ollama_background.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_ollama_functions.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_ollama_stream.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_openfang_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_optimizer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_orchestrator.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_orchestrator_manager.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_os.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_pipelines.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_planner.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_playbooks.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_plugin_mgr.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_policy.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_ponytail.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_pr_automation.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_precompute.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_predictive.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_predictive_prefetch.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_prompt_optimizer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_prompt_pruner.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_provider_health.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_quota_optimizer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_rag.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_rate_limiter.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_roma.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_router_thin.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_sandbox.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_secrets.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_security_scan.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_self_healing.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_semantic_cache.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_semantic_router.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_sentinel.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_sequential.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_session.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_shell.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_skill_activator.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_skill_connector.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_skill_detector.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_skill_orch.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_skill_registry.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_skill_tracker.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_snapshot.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_ssh_remote.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_stitch.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_sympy.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_systemops.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_telegram_gateway.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_tokenflux.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_tui_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_tui_live.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_turn_briefing.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_unified.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_unified_gateway.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_unified_memory.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_unified_search.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_web_utils.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_websearch.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_websocket.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_wikillm.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_wikillm_bridge.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_writer.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_zero_cost.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fangbridge_zeromcp_demo.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/fix_api_keys.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/github_backup.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/google_cloud.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/llm_gateway.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/mem_context.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/openfang_local.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/picoclaw_agent.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/preflight_fangbridge.py",
+      "class": "test"
+    },
+    {
+      "path": "mcp-servers/prepare_github.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/rebuild_registry.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/refactor_servers.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/stitch_governance.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/sys_core.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/telegram_bot.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/test_fangbridge.py",
+      "class": "test"
+    },
+    {
+      "path": "mcp-servers/test_recursive.py",
+      "class": "test"
+    },
+    {
+      "path": "mcp-servers/verify_handshake.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "mcp-servers/zeroclaw_gateway.py",
+      "class": "mcp_python"
+    },
+    {
+      "path": "src/fangbridge/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/agents/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/agents/autonomy.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/agents/code_intel.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/agents/system_ops.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/alerting.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/auto_fixer.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/bots/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/bots/telegram_bot.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/cli/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/cli/textual_tui.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/cli/tui.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/config.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/bridge.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/db.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/engram.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/gateway.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/memory.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/memory_sync.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/memory_tiers.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/plugin_manager.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/router.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/semantic_cache.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/session.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/wikillm.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/core/work.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/hands/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/hands/scheduler.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/mcp_discovery.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/mcv/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/mcv/coordinator.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/metrics.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/patterns/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/patterns/debate.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/patterns/distillation.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/patterns/mixture.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/patterns/roma.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/patterns/sequential.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/protocols/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/protocols/mcp_adapter.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/resilience/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/resilience/defense.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/sudo_manager.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/tui_adapter.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/compaction.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/config.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/config_loader.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/embedding.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/log_enhanced.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/logging.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/math_jit.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/math_utils.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/utils/pint_units.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/webui/__init__.py",
+      "class": "src"
+    },
+    {
+      "path": "src/fangbridge/webui/server.py",
+      "class": "src"
+    }
+  ]
+}

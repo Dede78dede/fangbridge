@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-12-04T02:43:02Z",
+  "core_count": 9,
+  "cores": [
+    {
+      "logical_id": "fangbridge-credentials",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/fangbridge_credentials.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/fangbridge_credentials.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "fangbridge-autonomy",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/fangbridge_autonomy.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/fangbridge_autonomy.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "Engram",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/fangbridge_engram_bridge.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/fangbridge_engram_bridge.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "claw-dbus",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/claw_dbus.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/claw_dbus.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "sys-core",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/sys_core.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/sys_core.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "fangbridge-metaorch",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/fangbridge_metaorch.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/fangbridge_metaorch.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "llm-gateway",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/llm_gateway.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/llm_gateway.py",
+      "env_key_names_only": [
+        "DEEPSEEK_API_KEY",
+        "GEMINI_API_KEY",
+        "OPENROUTER_API_KEY"
+      ],
+      "entrypoint_exists": true
+    },
+    {
+      "logical_id": "codebase-memory",
+      "command": "codebase-memory-mcp",
+      "args": [
+        "serve"
+      ],
+      "entrypoint": "serve",
+      "env_key_names_only": [
+        "PATH"
+      ],
+      "entrypoint_exists": null
+    },
+    {
+      "logical_id": "fangbridge-meta-router",
+      "command": "python3",
+      "args": [
+        "/home/utente/.deepseek/mcp-servers/fangbridge_meta_router.py"
+      ],
+      "entrypoint": "/home/utente/.deepseek/mcp-servers/fangbridge_meta_router.py",
+      "env_key_names_only": [],
+      "entrypoint_exists": true
+    }
+  ]
+}

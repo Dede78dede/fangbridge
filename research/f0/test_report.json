@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-04T02:49:02Z",
+  "test_suite": {
+    "result": "PASS=16 FAIL=2 SKIP=1",
+    "fails": [
+      {
+        "check": "path e sintassi (117 file py)",
+        "reason": "falso positivo: il test segna 117 errori di sintassi mentre py_compile verifica 186/186 OK (test da correggere in F6)"
+      },
+      {
+        "check": "codebase-memory",
+        "reason": "il test cerca un file 'serve'; non gestisce la forma command+args (codebase-memory-mcp serve) — bug del test"
+      }
+    ],
+    "skips": [
+      {
+        "check": "chiamata reale keyless (pollinations)",
+        "reason": "rete bloccata dal sandbox"
+      }
+    ],
+    "core_handshakes_pass": [
+      "Engram(7)",
+      "claw-dbus(3)",
+      "autonomy(2)",
+      "credentials(5)",
+      "meta-router(12)",
+      "metaorch(3)",
+      "llm-gateway(6)",
+      "sys-core(8)"
+    ]
+  },
+  "preflight": {
+    "result": "FAIL=2 WARN=2 PASS=9",
+    "fails": [
+      {
+        "check": "FangBridge2API :4201",
+        "reason": "servizio giù (noto)"
+      },
+      {
+        "check": "Ollama :11434",
+        "reason": "riportato giù sotto sandbox workspace-write; da riverificare fuori sandbox"
+      }
+    ],
+    "warns": [
+      {
+        "check": "Syncthing :8384",
+        "reason": "servizio giù"
+      },
+      {
+        "check": "Ngrok :4040",
+        "reason": "servizio giù"
+      }
+    ]
+  }
+}

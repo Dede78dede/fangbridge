@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-12-04T02:43:02Z",
+  "modules": 186,
+  "dependencies": {
+    "fangbridge_cli_orchestrator": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_code_quality": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_dbus_bridge": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_doctor": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_embed_onnx": [
+      "fangbridge_mcp_base"
+    ],
+    "fangbridge_embed_wasm": [
+      "fangbridge_mcp_base"
+    ],
+    "fangbridge_error_boundary": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_hands": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_mcp_generator": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_memory": [
+      "fangbridge_logging",
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_openfang_bridge": [
+      "fangbridge_mcp_base"
+    ],
+    "fangbridge_optimizer": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_orchestrator_manager": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_pr_automation": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_predictive": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_prompt_optimizer": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_sandbox": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_security_scan": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_semantic_router": [
+      "fangbridge_mcp_base"
+    ],
+    "fangbridge_sentinel": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_ssh_remote": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_telegram_gateway": [
+      "fangbridge_rate_limiter"
+    ],
+    "fangbridge_unified_search": [
+      "fangbridge_rate_limiter"
+    ],
+    "llm_gateway": [
+      "fangbridge_logging",
+      "fangbridge_rate_limiter"
+    ]
+  }
+}

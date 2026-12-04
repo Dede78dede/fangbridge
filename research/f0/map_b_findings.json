@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-04T02:48:00Z",
+  "meta_router_tools": [
+    "fang_call",
+    "fang_pipe",
+    "fang_debate",
+    "fang_help",
+    "fang_status",
+    "fang_skills",
+    "fang_health",
+    "fang_errors",
+    "fang_recursive",
+    "fang_orch",
+    "fang_auto_orchestrate",
+    "fang_servers"
+  ],
+  "meta_router_tool_count": 12,
+  "intent_categories": [
+    "calendar",
+    "code",
+    "debate",
+    "decide",
+    "drive",
+    "email",
+    "health",
+    "llm",
+    "math",
+    "memory",
+    "paper",
+    "phone",
+    "rag",
+    "security",
+    "system",
+    "tasks",
+    "translate",
+    "web"
+  ],
+  "intent_category_count": 18,
+  "orchestrator_modules": 20,
+  "orchestrator_integration": "import-based via fang_orch; modules preserved on disk"
+}
