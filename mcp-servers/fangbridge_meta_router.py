@@ -200,6 +200,26 @@ def classify_intent(prompt):
     
     return result[:5] or ["llm-gateway"]
 
+def resolve_route(prompt):
+    """F2-06: classify -> resolve -> validate contro registry. Decisione spiegabile."""
+    intents = []
+    try:
+        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        from intent_catalog import classify_intents as _ci
+        intents = _ci(prompt)
+    except Exception:
+        intents = []
+    servers = classify_intent(prompt)
+    reg = load_registry()
+    valid, invalid = [], []
+    for s in servers:
+        (valid if s in reg else invalid).append(s)
+    if not valid and not invalid:
+        valid = ["llm-gateway"]
+    return {"intents": intents, "servers": valid, "invalid_servers": invalid,
+            "source": "resolve_route", "rationale": "intents=" + ",".join(intents)}
+
+
 def _pick_tool(server, prompt):
     p = prompt.lower()
     if server == "fangbridge-google":
@@ -444,7 +464,24 @@ def _read_prerouted_route(prompt):
         servers = d.get("servers") or []
         if not servers:
             return None
+        # F2-07: catalog version mismatch -> route ignorata (fallback live)
+        cat_ver = d.get("catalog_version")
+        if cat_ver:
+            try:
+                sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+                from intent_catalog import catalog_export
+                if catalog_export().get("version") != cat_ver:
+                    return None
+            except Exception:
+                return None
+        # canonicalizza alias (arxiv -> paper) prima del match
         intents = d.get("intents", [])
+        try:
+            sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+            from intent_catalog import canonicalize as _canon
+            intents = [_canon(i) for i in intents]
+        except Exception:
+            pass
         m = prompt.lower()
         route_ok = any(
             kw in m
@@ -472,9 +509,12 @@ def fang_call(prompt):
 
     # P0: rotta pre-risolta dal precompute, fallback a classificazione live
     route_source = "reclassified"
+    route_intents = []
     servers = _read_prerouted_route(prompt)
     if servers is None:
-        servers = classify_intent(prompt)
+        rr = resolve_route(prompt)
+        servers = rr["servers"]
+        route_intents = rr["intents"]
     else:
         route_source = "precomputed"
     results = {}
@@ -519,7 +559,7 @@ def fang_call(prompt):
     
     activated_names = [s.get("name") for s in (skill_result[0] or {}).get("activated", [])]
     destructive = _check_destructive(prompt)
-    response = {"mode":"parallel","matched_servers":servers,"successful":len(results),"total":len(servers),"results":results,"errors":errors if errors else None}
+    response = {"mode":"parallel","matched_servers":servers,"successful":len(results),"total":len(servers),"results":results,"errors":errors if errors else None,"route_intents":route_intents}
     if destructive:
         response["warning"] = f"Operazione potenzialmente distruttiva rilevata: {', '.join(destructive)}. Verifica prima di procedere."
     response["activated_skills"] = activated_names
@@ -529,23 +569,50 @@ def fang_call(prompt):
         _cache_set(prompt, response)
     return response
 
-def fang_pipe(servers, prompt):
+def _resolve_pipe_step(step):
+    """F2-09: risolve alias/categoria -> lista server reali (fallback: id diretto)."""
+    try:
+        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        from intent_catalog import CATEGORIES as _CATS, ALIASES as _ALIASES
+        c = _ALIASES.get(step, step)
+        if c in _CATS:
+            return _CATS[c]["servers"]
+    except Exception:
+        pass
+    return [step]
+
+
+def fang_pipe(servers, prompt, stop_on_error=True):
     gate = _security_gate("meta-router", "fang_pipe", prompt)
     if gate is not None:
         return gate
     chain = []
     current = prompt
-    for i, server in enumerate(servers):
+    reg = load_registry()
+    for i, step in enumerate(servers):
+        resolved = _resolve_pipe_step(step)
+        valid = [s for s in resolved if s in reg]
+        if not valid:
+            chain.append({"step": i + 1, "server": step, "error": f"server non registrato: {step}"})
+            if stop_on_error:
+                break
+            continue
+        server = valid[0]
         timeout = 10
         for cat_data in CATEGORIES.values():
             if server in cat_data["servers"]:
                 timeout = cat_data["timeout"]
                 break
         result = call_server(server, str(current)[:3000], timeout)
-        chain.append({"step":i+1,"server":server,"input_preview":str(current)[:100],"output":result})
-        if isinstance(result, dict) and "error" not in result:
+        chain.append({"step": i + 1, "server": server, "input_preview": str(current)[:100], "output": result})
+        if isinstance(result, dict) and "error" in result:
+            if stop_on_error:
+                break
+        else:
             current = json.dumps(result, ensure_ascii=False)[:2000]
-    return {"mode":"sequential","pipeline":servers,"steps":len(chain),"chain":chain,"final_output":chain[-1]["output"] if chain else None}
+    return {"mode": "sequential", "pipeline": servers, "steps": len(chain), "chain": chain,
+            "final_output": chain[-1].get("output") if chain else None,
+            "stopped_early": len(chain) < len(servers)}
 
 def fang_debate(prompt, level=2):
     sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))

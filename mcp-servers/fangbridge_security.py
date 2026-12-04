@@ -45,7 +45,7 @@ def redact(text):
 
 # ─── F1-04: audit trail append-only ───
 def audit_event(event, server=None, tool=None, decision="allow", reason="",
-                request_id=None, risk_class=None, extra=None):
+                request_id=None, risk_class=None, trust_level=None, extra=None):
     rec = {
         "ts": time.time(),
         "event": event,
@@ -54,6 +54,7 @@ def audit_event(event, server=None, tool=None, decision="allow", reason="",
         "server": server,
         "tool": tool,
         "risk_class": risk_class,
+        "trust_level": trust_level,
         "decision": decision,
         "reason": redact(reason),
     }
@@ -108,7 +109,7 @@ class PolicyEnforcer:
                 decision, reason = "deny", f"{risk}: richiede approvazione esplicita"
         rec = audit_event("policy_check", server=server, tool=tool,
                           decision=decision, reason=reason,
-                          request_id=request_id, risk_class=risk)
+                          request_id=request_id, risk_class=risk, trust_level=trust)
         rec["risk_class"] = risk
         rec["trust_level"] = trust
         return rec
