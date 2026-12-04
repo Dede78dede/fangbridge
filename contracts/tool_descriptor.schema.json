@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fangbridge.dev/schemas/tool_descriptor.schema.json",
+  "title": "ToolDescriptor",
+  "description": "Contratto tipizzato per un singolo tool MCP: I/O, effetti, sicurezza. F2-02.",
+  "type": "object",
+  "required": ["name", "input_schema", "operation_class", "idempotent"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "description": { "type": "string" },
+    "input_schema": {
+      "type": "object",
+      "description": "JSON Schema dell'input del tool"
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "JSON Schema dell'output (se tipizzato)"
+    },
+    "operation_class": {
+      "type": "string",
+      "enum": ["read", "write", "destructive", "privileged", "external"]
+    },
+    "effects": { "type": "array", "items": { "type": "string" } },
+    "idempotent": { "type": "boolean" },
+    "cache_policy": {
+      "type": "string",
+      "enum": ["none", "ttl_5min", "immutable", "per_session"]
+    },
+    "timeout_ms": { "type": "integer", "minimum": 0 },
+    "retry_policy": {
+      "type": "object",
+      "properties": {
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "backoff_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "permissions": { "type": "array", "items": { "type": "string" } },
+    "sensitivity": {
+      "type": "string",
+      "enum": ["public", "internal", "sensitive", "secret"]
+    }
+  },
+  "additionalProperties": true
+}
