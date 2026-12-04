@@ -1,0 +1,166 @@
+# FangBridge Remote Allowlist — permissiva, perimetro esteso.
+# Si applica SOLO al canale remoto (FANGBRIDGE_TRUST=remote): REST e telegram.
+# Il canale locale (CodeWhale TUI) è fidato e non consulta questa policy.
+# Default deny conservato: tool non elencati o operazioni destructive/privileged
+# sono comunque negati dal risk model.
+
+[policy]
+name = "FangBridge Remote Allowlist (permissive)"
+version = "1.1"
+
+# ── read / discovery ──
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "*_search"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "*_read"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "list_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "*_status"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "*_health"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "get_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "show_*"
+scope = "*"
+
+# ── memoria e conoscenza ──
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "memory_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "engram_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "rag_*"
+scope = "*"
+
+# ── LLM e router ──
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "llm_gateway_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "fang_*"
+scope = "*"
+
+# ── sistema / diagnosi / backup (non distruttivi) ──
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "diag_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "backup_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "sys_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "file_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "db_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "shell_exec"
+scope = "*"
+time_window = "00:00,23:59"
+
+# ── web / traduzione / matematica ──
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "web_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "*_translate*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "math_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "calc*"
+scope = "*"
+
+# ── notifiche / telefono ──
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "notify_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "phone_*"
+scope = "*"
+
+[[rules]]
+action = "allow"
+agent = "*"
+tool = "telegram_*"
+scope = "*"

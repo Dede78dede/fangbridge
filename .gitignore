@@ -31,3 +31,6 @@ meta_registry.json
 .idea/
 .DS_Store
 *~
+
+# Backup locali F2 (mai nel repo: possono contenere config con segreti)
+backups/
