@@ -423,12 +423,25 @@ _FANG_CACHE = os.path.expanduser("~/.deepseek/data/fang_call_cache.json")
 _FANG_CACHE_TTL = 300  # 5 minuti
 
 
-def _cache_get(prompt):
-    """P1: semantic cache — prompt identico in 5 min → risposta istantanea."""
+_CACHE_LOCK = threading.Lock()
+
+
+def _cache_key(prompt):
+    ver = ""
     try:
-        key = hashlib.sha256(prompt.strip().lower().encode()).hexdigest()[:16]
-        d = json.load(open(_FANG_CACHE))
-        hit = d.get(key)
+        from intent_catalog import catalog_export
+        ver = catalog_export().get("version", "")
+    except Exception:
+        pass
+    return hashlib.sha256((prompt.strip().lower() + "|" + ver).encode()).hexdigest()[:16]
+
+
+def _cache_get(prompt):
+    """F2-14: cache read-only, lock, chiave con catalog version."""
+    try:
+        with _CACHE_LOCK:
+            d = json.load(open(_FANG_CACHE))
+        hit = d.get(_cache_key(prompt))
         if hit and time.time() - hit.get("ts", 0) < _FANG_CACHE_TTL:
             return hit["result"]
     except Exception:
@@ -436,19 +449,24 @@ def _cache_get(prompt):
     return None
 
 
-def _cache_set(prompt, result):
-    """Salva solo risposte senza errori. Cap 50 entry, eviction per età."""
+def _cache_set(prompt, result, cacheable=True):
+    """F2-14: salva solo se cacheable (read-only), con lock e write atomico."""
+    if not cacheable:
+        return
     try:
-        key = hashlib.sha256(prompt.strip().lower().encode()).hexdigest()[:16]
-        try:
-            d = json.load(open(_FANG_CACHE))
-        except Exception:
-            d = {}
-        d[key] = {"ts": time.time(), "result": result}
-        if len(d) > 50:
-            for old in sorted(d, key=lambda k: d[k]["ts"])[:10]:
-                d.pop(old, None)
-        json.dump(d, open(_FANG_CACHE, "w"))
+        with _CACHE_LOCK:
+            try:
+                d = json.load(open(_FANG_CACHE))
+            except Exception:
+                d = {}
+            d[_cache_key(prompt)] = {"ts": time.time(), "result": result}
+            if len(d) > 50:
+                for old in sorted(d, key=lambda k: d[k]["ts"])[:10]:
+                    d.pop(old, None)
+            tmp = _FANG_CACHE + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(d, f)
+            os.replace(tmp, _FANG_CACHE)
     except Exception:
         pass
 
@@ -565,8 +583,11 @@ def fang_call(prompt):
     response["activated_skills"] = activated_names
     response["skill_detection"] = skill_result[0] if skill_result[0] else None
     response["route_source"] = route_source
-    if not errors and not destructive:
-        _cache_set(prompt, response)
+    # F2-14: cache solo read-only (no write/destructive intents)
+    write_intents = {"system", "phone", "tasks"}
+    cacheable = not errors and not destructive and not (set(route_intents) & write_intents)
+    if cacheable:
+        _cache_set(prompt, response, cacheable=True)
     return response
 
 def _resolve_pipe_step(step):
@@ -645,8 +666,10 @@ def _extract_json_array(text):
     return []
 
 def fang_recursive(task, max_depth=2, context=""):
-    """Recursive loop: decompose → execute in parallelo → synthesize.
-    Tutto via gateway free (26 provider). Budget: 1 + N + 1 chiamate. €0."""
+    """Decompose → execute in parallelo → synthesize (1 livello).
+
+    F2-13: max_depth e' un budget di decomposizione (1..3 sottotask), non una
+    ricorsione illimitata. Tutto via gateway free. Budget finito garantito."""
     t0 = time.time()
     if not task:
         return {"error": "task vuoto"}
@@ -659,7 +682,9 @@ def fang_recursive(task, max_depth=2, context=""):
     subtasks = _extract_json_array(deco.get("text", "")) if isinstance(deco, dict) else []
     if not subtasks:
         subtasks = [task]  # degradazione: esegui il task intero
-    subtasks = subtasks[:3]  # hard cap: max 3
+    # F2-13: max_depth 1..3 -> cap sottotask (budget finito)
+    cap = max(1, min(3, int(max_depth or 2)))
+    subtasks = subtasks[:cap]
 
     # 2. EXECUTE (parallelo)
     results = {}
@@ -799,6 +824,7 @@ ORCH_MODULES = {
     "decision": "fangbridge_decision_engine",
 }
 _ORCH_CACHE = {}
+_ORCH_LOCK = threading.Lock()
 
 def fang_orch(server, tool, args=None):
     """Dispatch a tool to an integrated orchestrator module (import-based)."""
@@ -810,11 +836,13 @@ def fang_orch(server, tool, args=None):
     if not mod_name:
         return {"error": f"Unknown orchestrator '{server}'. Available: {sorted(ORCH_MODULES)}"}
     if mod_name not in _ORCH_CACHE:
-        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
-        try:
-            _ORCH_CACHE[mod_name] = importlib.import_module(mod_name)
-        except Exception as e:
-            return {"error": f"Cannot load orchestrator '{server}': {str(e)[:200]}"}
+        with _ORCH_LOCK:
+            if mod_name not in _ORCH_CACHE:
+                sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+                try:
+                    _ORCH_CACHE[mod_name] = importlib.import_module(mod_name)
+                except Exception as e:
+                    return {"error": f"Cannot load orchestrator '{server}': {str(e)[:200]}"}
     try:
         resp = _ORCH_CACHE[mod_name].handle({"jsonrpc":"2.0","id":1,"method":"tools/call",
                                               "params":{"name":tool,"arguments":args or {}}})
@@ -931,9 +959,9 @@ def handle(req):
             {"name":"fang_call","description":"Call FangBridge specialists in PARALLEL. Use for: reading emails, checking drive/calendar, searching web, translating, system commands. Describe what you need.","inputSchema":{"type":"object","properties":{"prompt":{"type":"string"}},"required":["prompt"]}},
             {"name":"fang_pipe","description":"SEQUENTIAL pipeline: each server feeds the next. Use for: get emails→translate them, fetch code→review→fix.","inputSchema":{"type":"object","properties":{"servers":{"type":"array","items":{"type":"string"}},"prompt":{"type":"string"}},"required":["servers","prompt"]}},
             {"name":"fang_debate","description":"Multi-turn Consensus Voting debate. 6 free providers, 4 quality levels. Auto-degrades. Use for: complex questions, pros/cons analysis, fact-checking, verifying claims.","inputSchema":{"type":"object","properties":{"prompt":{"type":"string"},"level":{"type":"integer","description":"0=fast, 1=self-critique, 2=debate, 3=full MCV"}},"required":["prompt"]}},
-            {"name":"fang_help","description":"Show all 15 FangBridge categories and capabilities.","inputSchema":{"type":"object","properties":{}}},
+            {"name":"fang_help","description":"Show all FangBridge categories and capabilities (count derived).","inputSchema":{"type":"object","properties":{}}},
             {"name":"fang_status","description":"Health overview: servers, tools, categories count.","inputSchema":{"type":"object","properties":{}}},
-            {"name":"fang_skills","description":"Manage the 277 skills: list them or activate one explicitly. Auto-activation already happens on every fang_call based on your prompt.","inputSchema":{"type":"object","properties":{"action":{"type":"string","description":"'list' to show skills, 'activate' to load one"},"skill_name":{"type":"string","description":"Skill name to activate (e.g. 'security-scan')"},"search":{"type":"string","description":"Filter skills by keyword"}}}},
+            {"name":"fang_skills","description":"Manage the skills: list them or activate one explicitly. Auto-activation already happens on every fang_call based on your prompt.","inputSchema":{"type":"object","properties":{"action":{"type":"string","description":"'list' to show skills, 'activate' to load one"},"skill_name":{"type":"string","description":"Skill name to activate (e.g. 'security-scan')"},"search":{"type":"string","description":"Filter skills by keyword"}}}},
             {"name":"fang_health","description":"Server health report: success rates, health scores (healthy/degraded/failing), latency percentiles p50/p95/p99. Use when a server seems slow or errors appear.","inputSchema":{"type":"object","properties":{"server":{"type":"string","description":"Optional: health for a single server only"}}}},
             {"name":"fang_errors","description":"Error registry: all MCP errors logged with root-cause analysis and suggested fixes. Use when something failed or to check system error history.","inputSchema":{"type":"object","properties":{"limit":{"type":"integer","description":"Max errors to analyze (default 20)"}}}},
             {"name":"fang_recursive","description":"Recursive task decomposition loop via free gateway providers. Decomposes a task into subtasks, executes them in parallel, synthesizes a final answer. Use for: analysis of documents/configs, multi-step research, comparing approaches. €0.","inputSchema":{"type":"object","properties":{"task":{"type":"string","description":"The task to decompose and execute"},"context":{"type":"string","description":"Optional: background material (config, docs, text) to analyze"},"max_depth":{"type":"integer","description":"Max recursion depth (default 2)"}},"required":["task"]}},

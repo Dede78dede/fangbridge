@@ -1,0 +1,190 @@
+{
+  "generated_at": "2026-12-04T12:58:05Z",
+  "modules": {
+    "agent-bridge": {
+      "python_module": "fangbridge_agent_bridge",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 2,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "agent-spawner": {
+      "python_module": "fangbridge_agent_spawner",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 1,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "autonomous-executor": {
+      "python_module": "fangbridge_autonomous_executor",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 2,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "cli-orchestrator": {
+      "python_module": "fangbridge_cli_orchestrator",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 3,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "cross": {
+      "python_module": "fangbridge_cross",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 5,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "cross-level": {
+      "python_module": "fangbridge_cross_level",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 3,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "decision": {
+      "python_module": "fangbridge_decision_engine",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 3,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "distillation": {
+      "python_module": "fangbridge_distillation",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 1,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "marag": {
+      "python_module": "fangbridge_marag",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 1,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "orchestrator": {
+      "python_module": "fangbridge_orchestrator",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 3,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "orchestrator-manager": {
+      "python_module": "fangbridge_orchestrator_manager",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 6,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "pipelines": {
+      "python_module": "fangbridge_pipelines",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 2,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "planner": {
+      "python_module": "fangbridge_planner",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 1,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "predictive": {
+      "python_module": "fangbridge_predictive",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 6,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "predictive-prefetch": {
+      "python_module": "fangbridge_predictive_prefetch",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 2,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "self-healing": {
+      "python_module": "fangbridge_self_healing",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 2,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "sentinel": {
+      "python_module": "fangbridge_sentinel",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 8,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "sequential": {
+      "python_module": "fangbridge_sequential",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 2,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "session": {
+      "python_module": "fangbridge_session",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 3,
+      "missing_inputSchema": [],
+      "error": null
+    },
+    "skill-orch": {
+      "python_module": "fangbridge_skill_orch",
+      "import": true,
+      "handle": true,
+      "tools_list": true,
+      "tools": 4,
+      "missing_inputSchema": [],
+      "error": null
+    }
+  },
+  "summary": {
+    "total": 20,
+    "import_and_tools_list_ok": 20,
+    "failed": 0
+  }
+}
