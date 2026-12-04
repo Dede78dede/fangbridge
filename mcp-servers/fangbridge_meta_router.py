@@ -742,6 +742,86 @@ def fang_auto_orchestrate():
     """Run the central autonomous orchestrator (health+debug+audit+compact+fix+learn+distill+debate)."""
     return fang_orch("orchestrator", "orchestrate", {})
 
+
+
+def _ollama_generate(prompt, model="qwen2.5:0.5b", timeout=40):
+    """Ollama locale via HTTP (0€). Ritorna (text, ok, latency_ms)."""
+    import urllib.request
+    t0 = time.time()
+    try:
+        data = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode()
+        req = urllib.request.Request("http://localhost:11434/api/generate", data=data,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            resp = json.loads(r.read())
+            return resp.get("response", ""), True, int((time.time() - t0) * 1000)
+    except Exception as e:
+        return str(e), False, int((time.time() - t0) * 1000)
+
+
+def _gateway_generate(prompt, provider=None, timeout=60):
+    """llm-gateway (free providers). Ritorna (text, ok, latency_ms)."""
+    t0 = time.time()
+    args = {"prompt": prompt}
+    if provider:
+        args["provider"] = provider
+    req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                      "params": {"name": "llm_gateway_call", "arguments": args}}) + "\n"
+    gw = os.path.join(os.path.expanduser("~/.deepseek/mcp-servers"), "llm_gateway.py")
+    try:
+        r = subprocess.run(["python3", gw], input=req, capture_output=True, text=True, timeout=timeout)
+        for line in r.stdout.strip().split("\n"):
+            try:
+                resp = json.loads(line)
+                if "result" in resp:
+                    content = resp["result"]["content"][0]["text"]
+                    data = json.loads(content) if isinstance(content, str) else content
+                    if isinstance(data, dict):
+                        if data.get("error"):
+                            return str(data.get("error")), False, int((time.time() - t0) * 1000)
+                        text = data.get("response") or data.get("text") or data.get("answer") or json.dumps(data)
+                        return text, True, int((time.time() - t0) * 1000)
+                    return str(data), True, int((time.time() - t0) * 1000)
+            except Exception:
+                pass
+        return "no response", False, int((time.time() - t0) * 1000)
+    except Exception as e:
+        return str(e), False, int((time.time() - t0) * 1000)
+
+
+def fang_llm(prompt, complexity=None, model=None):
+    """Free-first LLM con fallback automatico.
+
+    Catena: Ollama locale (0€) -> gateway free (auto) -> pollinations -> errore.
+    Ritorna: answer, provider, model, fallback (bool), chain (diagnostica), latency_ms.
+    """
+    prompt = (prompt or "").strip()
+    if not prompt:
+        return {"error": "prompt vuoto"}
+    words = len(prompt.split())
+    ollama_model = model or ("qwen2.5:0.5b" if words <= 30 else "gemma3:1b")
+    chain = []
+
+    text, ok, lat = _ollama_generate(prompt, ollama_model)
+    chain.append({"step": "ollama", "model": ollama_model, "ok": ok, "latency_ms": lat})
+    if ok and text.strip():
+        return {"answer": text.strip(), "provider": "ollama", "model": ollama_model,
+                "fallback": False, "latency_ms": lat, "chain": chain}
+
+    text, ok, lat = _gateway_generate(prompt)
+    chain.append({"step": "gateway-free", "ok": ok, "latency_ms": lat})
+    if ok and text.strip():
+        return {"answer": text.strip(), "provider": "gateway-free", "model": "auto",
+                "fallback": True, "latency_ms": lat, "chain": chain}
+
+    text, ok, lat = _gateway_generate(prompt, provider="pollinations")
+    chain.append({"step": "pollinations", "ok": ok, "latency_ms": lat})
+    if ok and text.strip():
+        return {"answer": text.strip(), "provider": "pollinations", "model": "pollinations",
+                "fallback": True, "latency_ms": lat, "chain": chain}
+
+    return {"error": "tutti i fallback esauriti", "chain": chain}
+
 def handle(req):
     m = req.get("method","")
     p = req.get("params",{})
@@ -769,6 +849,7 @@ def handle(req):
             {"name":"fang_orch","description":"Dispatch a tool to the integrated orchestrator layer: agent-bridge, skill-orch, sentinel, predictive, autonomous-executor, pipelines, planner, distillation, marag, session, self-healing, cross, decision, orchestrator, cli-orchestrator, orchestrator-manager, sequential, agent-spawner. Pass server + tool + args.","inputSchema":{"type":"object","properties":{"server":{"type":"string"},"tool":{"type":"string"},"args":{"type":"object"}},"required":["server","tool"]}},
             {"name":"fang_auto_orchestrate","description":"Run all autonomous tasks in priority order (health, debug, audit, compact, fix, learn, distill, debate). 0 token cost.","inputSchema":{"type":"object","properties":{}}},
             {"name":"fang_servers","description":"List all 138 specialists in the router registry with their tool names, optionally filtered by a query. Use to discover the exact server name to pass to fang_pipe or to see what fang_call can route to.","inputSchema":{"type":"object","properties":{"query":{"type":"string","description":"Optional filter: matches server name or tool name"}}}},
+            {"name":"fang_llm","description":"Free-first LLM answer with automatic fallback: Ollama local (0euro) -> gateway free -> pollinations. Returns answer + provider + fallback chain. Use to get a zero-cost answer for simple/medium tasks.","inputSchema":{"type":"object","properties":{"prompt":{"type":"string"},"model":{"type":"string","description":"Optional Ollama model override"}},"required":["prompt"]}},
         ]}}
     if m == "tools/call":
         tool = p.get("name","")
@@ -786,6 +867,7 @@ def handle(req):
             elif tool == "fang_orch": result = fang_orch(args.get("server",""), args.get("tool",""), args.get("args"))
             elif tool == "fang_auto_orchestrate": result = fang_auto_orchestrate()
             elif tool == "fang_servers": result = fang_servers(args.get("query",""))
+            elif tool == "fang_llm": result = fang_llm(args.get("prompt",""), args.get("complexity"), args.get("model"))
             else: return {"jsonrpc":"2.0","id":rid,"error":{"code":-32601,"message":f"Unknown tool: {tool}"}}
             return {"jsonrpc":"2.0","id":rid,"result":{"content":[{"type":"text","text":json.dumps(result,ensure_ascii=False,default=str)}]}}
         except Exception as e:
