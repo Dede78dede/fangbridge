@@ -2,6 +2,7 @@
 #!/usr/bin/env python3
 """Telegram Bot MCP — ricevi comandi e invia notifiche via Telegram."""
 import json, sys, os, asyncio, threading
+os.environ["FANGBRIDGE_TRUST"] = "remote"  # canale remoto (telefono)
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 ALLOWED_USERS = os.environ.get("TELEGRAM_ALLOWED_USERS", "").split(",")  # chat_id

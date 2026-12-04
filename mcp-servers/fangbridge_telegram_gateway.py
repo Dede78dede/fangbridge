@@ -8,6 +8,7 @@ Zero deps, Python stdlib + urllib for Telegram API.
 import json, sys, os
 from fangbridge_rate_limiter import rate_check
 import urllib.request, urllib.error, threading, time
+os.environ["FANGBRIDGE_TRUST"] = "remote"  # canale remoto (telefono)
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")

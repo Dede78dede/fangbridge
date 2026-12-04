@@ -38,7 +38,8 @@ def call_gateway(prompt: str, provider: str = None, stream: bool = False) -> dic
     payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
     
     r = subprocess.run(["python3", GATEWAY], input=json.dumps(payload)+"\n",
-                      capture_output=True, text=True, timeout=60)
+                      capture_output=True, text=True, timeout=60,
+                      env={**os.environ, "FANGBRIDGE_TRUST": "remote"})
     
     for line in r.stdout.strip().split("\n"):
         try:
@@ -56,7 +57,8 @@ def call_metarouter(prompt: str) -> dict:
     payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
     
     r = subprocess.run(["python3", METAROUTER], input=json.dumps(payload)+"\n",
-                      capture_output=True, text=True, timeout=30)
+                      capture_output=True, text=True, timeout=30,
+                      env={**os.environ, "FANGBRIDGE_TRUST": "remote"})
     
     for line in r.stdout.strip().split("\n"):
         try:

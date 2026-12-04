@@ -84,20 +84,33 @@ class PolicyEnforcer:
             return "write"
         return "read"
 
-    def check(self, server=None, tool=None, prompt="", request_id=None):
-        """Decide PRIMA del dispatch. default deny su destructive/privileged/unknown."""
+    def get_trust_level(self):
+        return (os.environ.get("FANGBRIDGE_TRUST") or "local").strip().lower() or "local"
+
+    def check(self, server=None, tool=None, prompt="", request_id=None, trust_level=None):
+        """Decide PRIMA del dispatch.
+
+        Trust boundary: locale (Codewhale TUI) = fidato, perimetro esteso,
+        nessun deny (ma audit completo). Remoto (REST/telegram) = restrittivo:
+        read auto, write via policy, destructive/privileged deny.
+        """
+        trust = (trust_level or self.get_trust_level())
         risk = self.classify(prompt, server)
-        default = RISK_CLASSES.get(risk, RISK_CLASSES["unknown"])["default"]
-        if default == "allow":
-            decision, reason = "allow", f"{risk}: auto"
-        elif default == "policy":
-            decision, reason = self._apply_policy(server, tool)
-        else:  # deny
-            decision, reason = "deny", f"{risk}: richiede approvazione esplicita"
+        if trust == "local":
+            decision, reason = "allow", f"local trusted ({risk})"
+        else:
+            default = RISK_CLASSES.get(risk, RISK_CLASSES["unknown"])["default"]
+            if default == "allow":
+                decision, reason = "allow", f"{risk}: auto"
+            elif default == "policy":
+                decision, reason = self._apply_policy(server, tool)
+            else:
+                decision, reason = "deny", f"{risk}: richiede approvazione esplicita"
         rec = audit_event("policy_check", server=server, tool=tool,
                           decision=decision, reason=reason,
                           request_id=request_id, risk_class=risk)
         rec["risk_class"] = risk
+        rec["trust_level"] = trust
         return rec
 
     def _apply_policy(self, server, tool):
