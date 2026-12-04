@@ -1,0 +1,30 @@
+{
+  "phase": "F1",
+  "name": "Stabilizzazione P0 e sicurezza",
+  "generated_at": "2026-12-04T03:06:43Z",
+  "tasks_completed": 9,
+  "security_gate": "PolicyEnforcer preventivo in meta_router (fang_call/fang_pipe/fang_orch); DENY su destructive/privileged con decision_id",
+  "risk_model": "read/write/destructive/privileged/external/unknown; default deny su destructive/privileged/unknown",
+  "audit_trail": "append-only ~/.deepseek/logs/security_audit.jsonl con redazione segreti",
+  "policy_engine": "tomllib, fail-closed, wildcard (fnmatch) + time_window overnight",
+  "rest_auth": "fail-closed; auth su /v1/memory + dashboard/chat; CORS allowlist; bind non-loopback rifiutato senza API_KEY",
+  "secrets": "scrittura atomica chmod 600; scan tree e history git puliti",
+  "subprocess": "fangbridge_proc.run_bounded: start_new_session, TERM->KILL process group, output cap",
+  "sandbox": "riclassificata come workspace runner NON isolato; run_bounded integrato",
+  "verification": {
+    "gate_destructive_deny": "PASS (fang_call rm -rf -> DENY, nessun dispatch)",
+    "gate_read_allow": "PASS (fang_status, fang_orch skill_orch_status -> allow)",
+    "policy_wildcard": "PASS (memory_* -> allow; rm_rf -> default deny)",
+    "proc_kill": "PASS (figlio SIGTERM-ignore ucciso con -9)",
+    "py_compile": "PASS (7/7 file)"
+  },
+  "changed_files": [
+    "fangbridge_security.py",
+    "fangbridge_proc.py",
+    "fangbridge_meta_router.py",
+    "fangbridge_policy.py",
+    "fangbridge_sandbox.py",
+    "fangbridge2api.py",
+    "build_secrets.py"
+  ]
+}

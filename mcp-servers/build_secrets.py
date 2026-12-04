@@ -80,14 +80,22 @@ if os.path.isdir(KEYDIR):
             if v and len(v) >= 3:
                 secrets[envname] = v
 
-# Scrittura (600)
+# Scrittura atomica (600): temp + chmod + os.replace, mai file parzialmente visibile
+import tempfile
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-with open(OUT, "w") as f:
-    f.write("# FangBridge secrets — caricati automaticamente a ogni avvio.\n")
-    f.write("# MAI commitare questo file. Vedi secrets.env.example nel repo.\n")
-    for name in sorted(secrets):
-        f.write('%s="%s"\n' % (name, secrets[name]))
-os.chmod(OUT, 0o600)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(OUT), prefix=".secrets.")
+try:
+    with os.fdopen(fd, "w") as f:
+        f.write("# FangBridge secrets — caricati automaticamente a ogni avvio.\n")
+        f.write("# MAI commitare questo file. Vedi secrets.env.example nel repo.\n")
+        for name in sorted(secrets):
+            f.write('%s="%s"\n' % (name, secrets[name]))
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, OUT)
+except Exception:
+    try: os.unlink(tmp)
+    except Exception: pass
+    raise
 
 # Report: solo nomi + esito, mai valori
 for name in sorted(secrets):

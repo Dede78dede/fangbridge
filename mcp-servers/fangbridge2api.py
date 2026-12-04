@@ -70,18 +70,20 @@ class FangAPI(BaseHTTPRequestHandler):
     def _json(self, data: dict, status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        origin = CORS_ALLOW if CORS_ALLOW else "null"
+        self.send_header("Access-Control-Allow-Origin", origin)
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode())
     
     def _check_auth(self) -> bool:
-        if not API_KEY: return True
+        # F1-06: fail-closed — senza API_KEY nessun endpoint sensibile e' accessibile
+        if not API_KEY: return False
         auth = self.headers.get("Authorization", "")
         return auth == f"Bearer {API_KEY}"
     
     def do_OPTIONS(self):
         self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ALLOW if CORS_ALLOW else "null")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
@@ -89,6 +91,12 @@ class FangAPI(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         
+        # F1-06: endpoint sensibili richiedono auth (health e models restano pubblici)
+        if path in ("/v1/memory", "/dashboard.html", "/chat.html"):
+            if not self._check_auth():
+                self._json({"error": "Unauthorized"}, 401)
+                return
+
         if path == "/v1/models":
             models = [
                 {"id": "fangbridge-free", "object": "model", "owned_by": "fangbridge"},
@@ -242,6 +250,7 @@ class FangAPI(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass  # Silent
 
+CORS_ALLOW = os.environ.get("FANGBRIDGE_CORS", "")  # allowlist, vuoto = same-origin
 START_TIME = time.time()
 
 if __name__ == "__main__":
@@ -263,7 +272,11 @@ if __name__ == "__main__":
     print(f"  Test: curl http://localhost:{PORT}/health")
     print()
     
-    server = HTTPServer(("0.0.0.0", PORT), FangAPI)
+    HOST = "0.0.0.0"
+    if HOST not in ("127.0.0.1", "localhost", "") and not API_KEY:
+        print("RIFIUTO (fail-closed): bind non-loopback senza API_KEY. Usa --key o bind locale.")
+        sys.exit(1)
+    server = HTTPServer((HOST, PORT), FangAPI)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

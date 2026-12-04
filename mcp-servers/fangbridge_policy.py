@@ -1,65 +1,104 @@
-# mypy: ignore-errors
 #!/usr/bin/env python3
-"""FangBridge Policy Engine — TOML rules for agent actions."""
-import json, sys, os, time
+"""FangBridge Policy Engine — TOML via tomllib, fail-closed, wildcard + time_window.
+
+F1-05: parsing standard, schema/types validati, policy malformata NON autorizza,
+default deny conservato, time_window con supporto finestre overnight.
+"""
+import json, sys, os, tomllib
 from datetime import datetime
+from fnmatch import fnmatch
 
 CONFIG_PATH = os.path.expanduser("~/.deepseek/policy.toml")
 
-def parse_toml(text):
-    rules = []; cur = None
-    for line in text.split("\n"):
-        line = line.strip()
-        if not line or line.startswith("#"): continue
-        if line.startswith("[") and "rules" in line: cur = {}; rules.append(cur); continue
-        if "=" in line and cur is not None:
-            k,v = line.split("=",1); k=k.strip(); v=v.strip().strip('"').strip("'")
-            if k=="time_window" and "," in v: v={"start":v.split(",")[0].strip(),"end":v.split(",")[1].strip()}
-            cur[k]=v
-    return rules
+
+def _in_window(now, tw):
+    """tw = 'HH:MM,HH:MM'. Supporta finestre overnight (start > end)."""
+    if not tw or "," not in tw:
+        return True  # nessuna finestra = sempre attiva
+    start, end = (x.strip() for x in tw.split(",", 1))
+    if start <= end:
+        return start <= now <= end
+    # overnight: es. 22:00,06:00
+    return now >= start or now <= end
+
 
 class PolicyEngine:
     def __init__(self, path=CONFIG_PATH):
         self.rules = []
-        if os.path.exists(path):
-            try:
-                with open(path) as f: self.rules = parse_toml(f.read())
-            except: pass
+        self.load_error = None
+        self.source = path
+        self._load(path)
+
+    def _load(self, path):
+        if not os.path.exists(path):
+            self.load_error = "policy file missing"
+            self.rules = []
+            return
+        try:
+            with open(path, "rb") as f:
+                data = tomllib.load(f)
+            rules = data.get("rules")
+            if not isinstance(rules, list):
+                raise ValueError("'rules' non è un array di tabelle")
+            # validazione campi e tipi
+            for r in rules:
+                if not isinstance(r, dict):
+                    raise ValueError("rule non è una tabella")
+                action = r.get("action")
+                if action not in ("allow", "deny"):
+                    raise ValueError(f"action non valida: {action!r}")
+                if "time_window" in r and not isinstance(r["time_window"], str):
+                    raise ValueError("time_window deve essere stringa 'HH:MM,HH:MM'")
+            self.rules = rules
+            self.load_error = None
+        except Exception as e:
+            # fail-closed: policy malformata o mancante → nessuna regola → default deny
+            self.load_error = str(e)
+            self.rules = []
+
     def check(self, agent, tool, scope="*"):
+        if self.load_error:
+            return {"allowed": False, "reason": f"policy unavailable: {self.load_error}"}
         now = datetime.now().strftime("%H:%M")
         for r in self.rules:
-            if r.get("agent","*") in ("*",agent) and r.get("tool","*") in ("*",tool) and r.get("scope","*") in ("*",scope):
-                tw = r.get("time_window")
-                if tw and not (tw["start"]<=now<=tw["end"]): continue
-                return {"allowed":r.get("action")=="allow","reason":"rule match"}
-        return {"allowed":False,"reason":"default deny"}
-    def stats(self): return {"rules":len(self.rules)}
+            a_ok = fnmatch(agent, r.get("agent", "*"))
+            t_ok = fnmatch(tool, r.get("tool", "*"))
+            s_ok = fnmatch(scope, r.get("scope", "*"))
+            if a_ok and t_ok and s_ok:
+                if not _in_window(now, r.get("time_window")):
+                    continue
+                return {"allowed": r.get("action") == "allow",
+                        "reason": f"rule match action={r.get('action')}"}
+        return {"allowed": False, "reason": "default deny"}
+
+    def stats(self):
+        return {"rules": len(self.rules), "load_error": self.load_error, "source": self.source}
+
 
 policy = PolicyEngine()
 
+
 def handle(req: dict) -> dict:
     global policy
-    m=req.get("method",""); rid=req.get("id",0)
-    if m=="tools/list":
-        return {"jsonrpc":"2.0","id":rid,"result":{"tools":[
-            {"name":"policy_check","description":"Check agent action","inputSchema":{"type":"object","properties":{"agent":{"type":"string"},"tool":{"type":"string"}},"required":["agent","tool"]}},
-            {"name":"policy_reload","description":"Reload policy","inputSchema":{"type":"object"}},
+    m = req.get("method", ""); rid = req.get("id", 0); p = req.get("params", {})
+    if m == "tools/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": [
+            {"name": "policy_check", "description": "Check agent action (wildcard + time_window)",
+             "inputSchema": {"type": "object", "properties": {"agent": {"type": "string"}, "tool": {"type": "string"}, "scope": {"type": "string"}}, "required": ["agent", "tool"]}},
+            {"name": "policy_reload", "description": "Reload policy (fail-closed su errore)",
+             "inputSchema": {"type": "object"}},
         ]}}
-    elif m=="tools/call":
-        p=req.get("params",{}); t=p.get("name",""); a=p.get("arguments",{})
-        if t=="policy_check":
-            r = policy.check(a.get("agent",""), a.get("tool",""))
-            return {"jsonrpc":"2.0","id":rid,"result":{"content":[{"type":"text","text":json.dumps(r)}]}}
-        elif t=="policy_reload":
+    elif m == "tools/call":
+        t = p.get("name", ""); a = p.get("arguments", {})
+        if t == "policy_check":
+            r = policy.check(a.get("agent", ""), a.get("tool", ""), a.get("scope", "*"))
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": json.dumps(r)}]}}
+        elif t == "policy_reload":
             policy = PolicyEngine()
-            return {"jsonrpc":"2.0","id":rid,"result":{"content":[{"type":"text","text":json.dumps({"reloaded":True,"rules":policy.stats()})}]}}
-    return {"jsonrpc":"2.0","id":rid,"error":{"code":-32601,"message":"Not found"}}
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": json.dumps({"reloaded": policy.load_error is None, "stats": policy.stats()})}]}}
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "Not found"}}
 
-def main() -> None:
-    for line in sys.stdin:
-        if not line.strip(): continue
-        try: req=json.loads(line); resp=handle(req); sys.stdout.write(json.dumps(resp)+"\n"); sys.stdout.flush()
-        except Exception as e: sys.stdout.write(json.dumps({"jsonrpc":"2.0","id":0,"error":{"code":-32000,"message":str(e)}})+"\n"); sys.stdout.flush()
+
 if __name__ == "__main__":
     from fang_mcp_common import run_legacy_loop
     run_legacy_loop(handle)

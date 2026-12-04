@@ -1,10 +1,14 @@
 # mypy: ignore-errors
 #!/usr/bin/env python3
-'''FangBridge Sandbox — Isolated code execution. Inspired by mini-SWE-agent.
-Creates temp dirs, runs code in subprocess, cleans up. Zero Docker needed.'''
+'''FangBridge Sandbox — workspace runner (NON isolato, F1-09).
+
+Esegue codice con i privilegi dell'utente in una temp dir; subprocess+tempdir
+NON e' un confine di sicurezza. Limiti applicati: timeout con kill del process
+group, output cap, TTL delle sandbox. Codice non fidato va disabilitato.'''
 import json, sys, os
 from fangbridge_rate_limiter import rate_check
 import tempfile, subprocess, time, shutil
+from fangbridge_proc import run_bounded
 
 SANDBOX_DIR = os.path.expanduser("~/.deepseek/data/sandboxes")
 os.makedirs(SANDBOX_DIR, exist_ok=True)
@@ -57,19 +61,17 @@ def execute(sandbox_id, code, language="python", timeout=30):
     }
     cmd = cmds.get(language, ["python3", code_file])
     
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=path)
-        return {
-            "stdout": r.stdout[:5000],
-            "stderr": r.stderr[:2000],
-            "returncode": r.returncode,
-            "language": language,
-            "timeout_sec": timeout,
-        }
-    except subprocess.TimeoutExpired:
-        return {"error": f"Timeout after {timeout}s", "stdout": "", "stderr": "", "returncode": -1}
-    except Exception as e:
-        return {"error": str(e), "returncode": -1}
+    r = run_bounded(cmd, timeout=timeout, cwd=path)
+    if r["timed_out"]:
+        return {"error": f"Timeout after {timeout}s (process group killed)",
+                "stdout": "", "stderr": "", "returncode": r["returncode"], "language": language}
+    return {
+        "stdout": r["stdout"][:5000],
+        "stderr": r["stderr"][:2000],
+        "returncode": r["returncode"],
+        "language": language,
+        "timeout_sec": timeout,
+    }
 
 def destroy_sandbox(sandbox_id):
     if sandbox_id in _sandboxes:
@@ -86,7 +88,7 @@ def handle(req: dict) -> dict:
         return {"jsonrpc":"2.0","id":rid,"error":{"code":429,"message":"Too Many Requests"}}
     if m == "tools/list":
         return {"jsonrpc":"2.0","id":rid,"result":{"tools":[
-            {"name":"sandbox_create","description":"Create isolated sandbox directory","inputSchema":{"type":"object","properties":{"name":{"type":"string"}}}},
+            {"name":"sandbox_create","description":"Create a temp workspace directory (NOT a security boundary)","inputSchema":{"type":"object","properties":{"name":{"type":"string"}}}},
             {"name":"sandbox_execute","description":"Execute code in sandbox (python/bash/js)","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"code":{"type":"string"},"language":{"type":"string"},"timeout":{"type":"integer"}},"required":["id","code"]}},
             {"name":"sandbox_destroy","description":"Destroy sandbox and clean up","inputSchema":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]}},
             {"name":"sandbox_list","description":"List active sandboxes","inputSchema":{"type":"object"}},

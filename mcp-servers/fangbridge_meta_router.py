@@ -51,6 +51,20 @@ def _check_destructive(prompt):
     p = prompt.lower()
     return [tag for tag in DESTRUCTIVE_TAGS if tag in p]
 
+def _security_gate(server, tool, prompt):
+    """F1-02/03: gate preventivo. Ritorna None se allow, altrimenti dict DENY."""
+    try:
+        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        from fangbridge_security import enforcer
+        gate = enforcer.check(server=server, tool=tool, prompt=prompt)
+        if gate.get("decision") == "allow":
+            return None
+        return {"error": "DENY", "reason": gate.get("reason"),
+                "decision_id": gate.get("decision_id"),
+                "risk_class": gate.get("risk_class")}
+    except Exception as e:
+        return {"error": "DENY", "reason": f"security gate fail-closed: {str(e)[:120]}"}
+
 # ═══ SKILL AUTO-ACTIVATION ═══
 def _auto_activate_skills(prompt):
     """Detect and activate relevant skills. Precomputed slice first, full detection fallback."""
@@ -444,6 +458,11 @@ def fang_call(prompt):
     if cached is not None:
         return {**cached, "cached": True}
 
+    # F1-02/03: gate preventivo PRIMA di routing/dispatch
+    gate = _security_gate("meta-router", "fang_call", prompt)
+    if gate is not None:
+        return gate
+
     # P0: rotta pre-risolta dal precompute, fallback a classificazione live
     route_source = "reclassified"
     servers = _read_prerouted_route(prompt)
@@ -504,6 +523,9 @@ def fang_call(prompt):
     return response
 
 def fang_pipe(servers, prompt):
+    gate = _security_gate("meta-router", "fang_pipe", prompt)
+    if gate is not None:
+        return gate
     chain = []
     current = prompt
     for i, server in enumerate(servers):
@@ -689,6 +711,9 @@ _ORCH_CACHE = {}
 
 def fang_orch(server, tool, args=None):
     """Dispatch a tool to an integrated orchestrator module (import-based)."""
+    gate = _security_gate(server, tool, json.dumps(args or {}))
+    if gate is not None:
+        return gate
     import importlib
     mod_name = ORCH_MODULES.get(server)
     if not mod_name:

@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""FangBridge Security — risk model, PolicyEnforcer preventivo, audit trail append-only.
+
+Copre F1-01 (risk model), F1-02 (PolicyEnforcer unico), F1-03 (gate pre-esecuzione,
+non post-hoc), F1-04 (audit append-only con redazione segreti).
+
+Principio: classificazione e decisione PRIMA di import/subprocess/rete.
+Default deny per operazioni distruttive o privilegiate non esplicitamente consentite.
+"""
+import json, os, re, time, uuid, threading
+
+AUDIT_PATH = os.path.expanduser("~/.deepseek/logs/security_audit.jsonl")
+_audit_lock = threading.Lock()
+
+# ─── F1-01: operation risk model ───
+RISK_CLASSES = {
+    "read":        {"side_effects": False, "destructive": False, "default": "allow"},
+    "write":       {"side_effects": True,  "destructive": False, "default": "policy"},
+    "destructive": {"side_effects": True,  "destructive": True,  "default": "deny"},
+    "privileged":  {"side_effects": True,  "destructive": False, "default": "deny"},
+    "external":    {"side_effects": True,  "destructive": False, "default": "policy"},
+    "unknown":     {"side_effects": True,  "destructive": True,  "default": "deny"},
+}
+
+# Hint lessicali: metadato per classificazione, NON autorizzazione (F1-03).
+DESTRUCTIVE_HINTS = (
+    "rm -rf", "rm ", "format", "drop table", "delete ", "truncate", "shutdown",
+    "reboot", "mkfs", "dd if", "git push --force", "sudo rm", "kill -9",
+    "mv /", "chmod -r", "chmod 777", "docker rm", "fdisk", "wipefs",
+)
+
+PRIVILEGED_HINTS = ("sudo ", "chown", "chmod", "mount ", "systemctl", "iptables",
+                    "ufw ", "passwd", "useradd", "usermod")
+
+# ─── redazione segreti (F1-04) ───
+_SECRET_RE = re.compile(
+    r'(?i)(api[_-]?key|token|secret|password|passwd|authorization|client_secret|'
+    r'authtoken|bearer)'
+    r'(\s*[:=]\s*["\']?)([^\s,"\'\]]{6,})'
+)
+def redact(text):
+    if not isinstance(text, str):
+        return text
+    return _SECRET_RE.sub(r'\1\2<REDACTED>', text)
+
+# ─── F1-04: audit trail append-only ───
+def audit_event(event, server=None, tool=None, decision="allow", reason="",
+                request_id=None, risk_class=None, extra=None):
+    rec = {
+        "ts": time.time(),
+        "event": event,
+        "decision_id": uuid.uuid4().hex[:12],
+        "request_id": request_id,
+        "server": server,
+        "tool": tool,
+        "risk_class": risk_class,
+        "decision": decision,
+        "reason": redact(reason),
+    }
+    if extra is not None:
+        rec["extra"] = redact(json.dumps(extra, ensure_ascii=False, default=str))[:500]
+    line = json.dumps(rec, ensure_ascii=False, default=str)
+    try:
+        with _audit_lock:
+            with open(AUDIT_PATH, "a") as f:
+                f.write(line + "\n")
+    except Exception:
+        pass  # l'audit non deve mai bloccare il percorso principale
+    return rec
+
+# ─── F1-02: PolicyEnforcer preventivo ───
+class PolicyEnforcer:
+    def __init__(self, policy=None):
+        self._policy = policy  # oggetto con check(agent, tool) -> {allowed, reason}
+
+    def classify(self, prompt, server=None):
+        p = (prompt or "").lower()
+        if any(h in p for h in DESTRUCTIVE_HINTS):
+            return "destructive"
+        if any(h in p for h in PRIVILEGED_HINTS):
+            return "privileged"
+        # server noti write-capable
+        if server in ("fangbridge-shell", "fangbridge-apt", "fangbridge-os", "fangbridge-android"):
+            return "write"
+        return "read"
+
+    def check(self, server=None, tool=None, prompt="", request_id=None):
+        """Decide PRIMA del dispatch. default deny su destructive/privileged/unknown."""
+        risk = self.classify(prompt, server)
+        default = RISK_CLASSES.get(risk, RISK_CLASSES["unknown"])["default"]
+        if default == "allow":
+            decision, reason = "allow", f"{risk}: auto"
+        elif default == "policy":
+            decision, reason = self._apply_policy(server, tool)
+        else:  # deny
+            decision, reason = "deny", f"{risk}: richiede approvazione esplicita"
+        rec = audit_event("policy_check", server=server, tool=tool,
+                          decision=decision, reason=reason,
+                          request_id=request_id, risk_class=risk)
+        rec["risk_class"] = risk
+        return rec
+
+    def _apply_policy(self, server, tool):
+        if self._policy is None:
+            return "allow", "no policy configured (permissive for write)"
+        try:
+            p = self._policy.check(server or "agent", tool or "tool")
+            if p.get("allowed", False):
+                return "allow", "policy allow"
+            return "deny", p.get("reason", "policy deny")
+        except Exception:
+            return "deny", "policy error (fail-closed)"
+
+enforcer = PolicyEnforcer()
+
+# ─── MCP wrapper (tools: security_check, security_classify) ───
+def handle(req):
+    m = req.get("method", ""); rid = req.get("id", 0); p = req.get("params", {})
+    if m == "tools/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": [
+            {"name": "security_check", "description": "Valuta preventivamente un'operazione (risk class + allow/deny) prima di eseguirla.",
+             "inputSchema": {"type": "object", "properties": {"server": {"type": "string"}, "tool": {"type": "string"}, "prompt": {"type": "string"}}}},
+            {"name": "security_classify", "description": "Classifica un prompt secondo il risk model (read/write/destructive/privileged/external).",
+             "inputSchema": {"type": "object", "properties": {"prompt": {"type": "string"}, "server": {"type": "string"}}}},
+        ]}}
+    if m == "tools/call":
+        t = p.get("name", ""); a = p.get("arguments", {})
+        if t == "security_check":
+            r = enforcer.check(a.get("server"), a.get("tool"), a.get("prompt", ""))
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": json.dumps(r, ensure_ascii=False)}]}}
+        if t == "security_classify":
+            r = {"risk_class": enforcer.classify(a.get("prompt", ""), a.get("server"))}
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": json.dumps(r, ensure_ascii=False)}]}}
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "Not found"}}
+
+if __name__ == "__main__":
+    from fang_mcp_common import run_legacy_loop
+    run_legacy_loop(handle)
