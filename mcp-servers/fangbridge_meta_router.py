@@ -676,20 +676,37 @@ def fang_status():
     reg = load_registry()
     return {"registry_servers":len(reg),"registry_tools":sum(len(v.get("tools",{})) for v in reg.values()),"categories":len(CATEGORIES)}
 
-def fang_servers(query=""):
-    """Lista specialisti del registry (nome + tool), filtrabile. Per fang_pipe/fang_call."""
+def fang_servers(query="", category=None, risk=None, offset=0, limit=20):
+    """Discovery specialisti: filtrabile (query/category/risk) e paginata (offset/limit).
+
+    Conteggi derivati dal registry, mai hardcoded. Non espone path sensibili.
+    """
     reg = load_registry()
-    out = {}
     q = (query or "").lower()
-    for name, entry in reg.items():
+    cat = (category or "").lower()
+    items = []
+    for name, entry in sorted(reg.items()):
         tools = entry.get("tools", {}) if isinstance(entry, dict) else {}
+        tool_names = sorted(tools.keys())
         if q:
             hit = q in name.lower() or any(
-                q in t.lower() or q in (d or "").lower() for t, d in tools.items())
+                q in tn.lower() or q in (d or "").lower() for tn, d in tools.items())
             if not hit:
                 continue
-        out[name] = sorted(tools.keys())
-    return {"matched": len(out), "servers": out}
+        if cat and cat not in name.lower() and not any(tn.lower().startswith(cat) for tn in tool_names):
+            continue
+        if risk:
+            try:
+                from fangbridge_security import enforcer
+                if enforcer.classify("", name) != risk:
+                    continue
+            except Exception:
+                continue
+        items.append({"name": name, "tool_count": len(tool_names), "tools": tool_names})
+    total = len(items)
+    page = items[offset:offset + limit]
+    return {"total": total, "offset": offset, "limit": limit,
+            "has_more": offset + limit < total, "servers": page}
 
 # ─── Orchestrator layer integrated (import, no subprocess, no code duplication) ───
 ORCH_MODULES = {
@@ -855,7 +872,7 @@ def handle(req):
             {"name":"fang_recursive","description":"Recursive task decomposition loop via free gateway providers. Decomposes a task into subtasks, executes them in parallel, synthesizes a final answer. Use for: analysis of documents/configs, multi-step research, comparing approaches. €0.","inputSchema":{"type":"object","properties":{"task":{"type":"string","description":"The task to decompose and execute"},"context":{"type":"string","description":"Optional: background material (config, docs, text) to analyze"},"max_depth":{"type":"integer","description":"Max recursion depth (default 2)"}},"required":["task"]}},
             {"name":"fang_orch","description":"Dispatch a tool to the integrated orchestrator layer: agent-bridge, skill-orch, sentinel, predictive, autonomous-executor, pipelines, planner, distillation, marag, session, self-healing, cross, decision, orchestrator, cli-orchestrator, orchestrator-manager, sequential, agent-spawner. Pass server + tool + args.","inputSchema":{"type":"object","properties":{"server":{"type":"string"},"tool":{"type":"string"},"args":{"type":"object"}},"required":["server","tool"]}},
             {"name":"fang_auto_orchestrate","description":"Run all autonomous tasks in priority order (health, debug, audit, compact, fix, learn, distill, debate). 0 token cost.","inputSchema":{"type":"object","properties":{}}},
-            {"name":"fang_servers","description":"List all 138 specialists in the router registry with their tool names, optionally filtered by a query. Use to discover the exact server name to pass to fang_pipe or to see what fang_call can route to.","inputSchema":{"type":"object","properties":{"query":{"type":"string","description":"Optional filter: matches server name or tool name"}}}},
+            {"name":"fang_servers","description":"Paginated discovery of specialists in the router registry (name + tools), filterable by query/category/risk. Counts derived from registry, never hardcoded.","inputSchema":{"type":"object","properties":{"query":{"type":"string","description":"Filter: server name, tool name or description"},"category":{"type":"string","description":"Filter by category/tool prefix"},"risk":{"type":"string","description":"Filter by risk class"},"offset":{"type":"integer","description":"Pagination offset (default 0)"},"limit":{"type":"integer","description":"Page size (default 20)"}}}},
             {"name":"fang_llm","description":"Free-first LLM answer with automatic fallback: Ollama local (0euro) -> gateway free -> pollinations. Returns answer + provider + fallback chain. Use to get a zero-cost answer for simple/medium tasks.","inputSchema":{"type":"object","properties":{"prompt":{"type":"string"},"model":{"type":"string","description":"Optional Ollama model override"}},"required":["prompt"]}},
         ]}}
     if m == "tools/call":
@@ -873,7 +890,7 @@ def handle(req):
             elif tool == "fang_recursive": result = fang_recursive(args.get("task",""), args.get("max_depth",2), args.get("context",""))
             elif tool == "fang_orch": result = fang_orch(args.get("server",""), args.get("tool",""), args.get("args"))
             elif tool == "fang_auto_orchestrate": result = fang_auto_orchestrate()
-            elif tool == "fang_servers": result = fang_servers(args.get("query",""))
+            elif tool == "fang_servers": result = fang_servers(args.get("query",""), args.get("category"), args.get("risk"), int(args.get("offset",0)), int(args.get("limit",20)))
             elif tool == "fang_llm": result = fang_llm(args.get("prompt",""), args.get("complexity"), args.get("model"))
             else: return {"jsonrpc":"2.0","id":rid,"error":{"code":-32601,"message":f"Unknown tool: {tool}"}}
             return {"jsonrpc":"2.0","id":rid,"result":{"content":[{"type":"text","text":json.dumps(result,ensure_ascii=False,default=str)}]}}
