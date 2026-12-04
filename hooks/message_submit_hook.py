@@ -19,7 +19,8 @@ import json, os, sys, time, sqlite3, re, importlib
 DATA = os.path.expanduser("~/.deepseek/data")
 MEMORY_DB = os.path.join(DATA, "memory.db")
 HEALTH = os.path.join(DATA, "server_health.json")
-ERRORS = os.path.join(DATA, "errors.jsonl")
+ERRORS_LOG = os.path.expanduser("~/.deepseek/logs/errors.jsonl")  # writer: error_analyzer
+ERRORS = os.path.join(DATA, "errors.jsonl")  # legacy fallback
 ROUTE_OUT = os.path.join(DATA, "fangbridge_route_precomputed.json")
 SKILL_OUT = os.path.join(DATA, "fangbridge_skill_slice.json")
 SKILL_REG = os.path.join(DATA, "skill_registry.json")
@@ -102,7 +103,7 @@ def load_rules(intents):
     for prio, cat, rule in rows:
         if prio == "P0":
             out.append({"priority": prio, "category": cat, "rule": rule})
-        elif prio == "P1" and (cat in intents or any(i in ("code", "security") for i in intents)):
+        elif prio == "P1" and cat in intents:
             out.append({"priority": prio, "category": cat, "rule": rule})
     return out[:4]
 
@@ -126,7 +127,7 @@ def search_memory(text, intents):
         if not rows:
             for w in words[:4]:
                 rows += c.execute(
-                    "SELECT content FROM memories WHERE deleted=0 AND content LIKE ? LIMIT 2",
+                    "SELECT content FROM memories WHERE content LIKE ? LIMIT 2",
                     ("%" + w + "%",),
                 ).fetchall()
         c.close()
@@ -156,11 +157,16 @@ def health_failing():
 
 # ═══ ERRORS (file locale) ═══
 def recent_errors():
-    try:
-        lines = open(ERRORS).read().strip().splitlines()[-3:]
-        return [json.loads(l) for l in lines if l.strip()]
-    except Exception:
-        return []
+    """F3-03: legge prima il writer canonico (logs), poi il path legacy (data)."""
+    for p in (ERRORS_LOG, ERRORS):
+        try:
+            lines = open(p).read().strip().splitlines()[-3:]
+            out = [json.loads(l) for l in lines if l.strip()]
+            if out:
+                return out
+        except Exception:
+            continue
+    return []
 
 
 # ═══ TRANSLATION (dizionario in-memory, zero spawn) ═══
@@ -218,8 +224,14 @@ def write_route(intents):
     if not intents:
         return
     servers = []
-    for i in intents:
-        servers += INTENT_SERVERS.get(i, [])
+    try:
+        sys.path.insert(0, os.path.expanduser("~/.deepseek/mcp-servers"))
+        from intent_catalog import resolve_servers as _rs
+        for i in intents:
+            servers += _rs([i])
+    except Exception:
+        for i in intents:
+            servers += INTENT_SERVERS.get(i, [])
     route = {"ts": time.time(), "intents": intents,
              "servers": list(dict.fromkeys(servers)), "fresh_secs": 30}
     try:
