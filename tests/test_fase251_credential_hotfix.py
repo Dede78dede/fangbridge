@@ -56,7 +56,10 @@ def test_hotfixed_modules_have_no_embedded_credentials():
         "mcp-servers/fangbridge_auth.py",
         "automations/phaseA-exec.sh",
     ]:
-        text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+        path = ROOT / rel
+        if not path.exists():
+            continue  # automations/ is private-only, excluded from public sync
+        text = path.read_text(encoding="utf-8", errors="ignore")
         assert "sudo -S" not in text, rel
         assert scan(rel, text) == [], rel
 
