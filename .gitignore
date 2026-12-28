@@ -6,6 +6,7 @@ secrets.env
 *.key
 *.pem
 mcp.json
+!config/examples/mcp.json
 config.toml
 
 # Python
