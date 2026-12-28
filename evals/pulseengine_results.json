@@ -1,0 +1,45 @@
+{
+  "phase": 47,
+  "date": "2026-12-22",
+  "provenance": "benchmark misurato su dede, prototipo fuori repo ~/workspace/pulseengine-prototype (D1/ADR 0006); numeri registrati, test senza cargo",
+  "gate_declared_before": {
+    "rust_startup_median_ms_max": 50.0,
+    "rust_rss_median_mb_max": 15.0,
+    "parity_4_tools_required": true
+  },
+  "method": {
+    "n_per_runtime": 30,
+    "warmup_discarded": 3,
+    "alternating_runs": true,
+    "startup_definition": "spawn -> risposta initialize",
+    "rss_definition": "VmRSS dopo tools/list + 4 chiamate; picco VmHWM",
+    "tools": ["pulse_status", "sys_snapshot", "file_stat", "text_stats"],
+    "python_baseline": "baseline_python.py su fang_mcp_common.serve (stack reale FangBridge)",
+    "rust_deps": ["serde_json 1.0.157"],
+    "build": {"command": "nice -n 10 cargo build --release -j1", "wall_s": 25.18,
+              "peak_rss_mb": 258.5, "binary_kb": 499,
+              "offline_note": "cache locale serde 1.0.229 yanked: build online crates.io"}
+  },
+  "rust": {
+    "startup_ms": {"median": 3.213, "min": 2.76, "max": 4.346, "p95": 4.007},
+    "list_plus_4calls_ms": {"median": 1.663, "min": 1.397, "max": 1.83, "p95": 1.803},
+    "rss_mb": {"median": 2.416, "min": 2.387, "max": 2.422, "p95": 2.422}
+  },
+  "python": {
+    "startup_ms": {"median": 85.967, "min": 81.235, "max": 96.619, "p95": 95.006},
+    "list_plus_4calls_ms": {"median": 3.484, "min": 2.983, "max": 3.708, "p95": 3.656},
+    "rss_mb": {"median": 12.73, "min": 12.633, "max": 12.758, "p95": 12.758}
+  },
+  "parity": {
+    "tools_list_equal": true,
+    "pulse_status_equal_ex_runtime": true,
+    "text_stats_equal": true,
+    "file_stat_equal": true,
+    "sys_snapshot_keys_equal": true,
+    "known_divergence": "tool sconosciuto: Rust result isError, Python fang_mcp_common errore -32602"
+  },
+  "speedup_startup_median_x": 26.76,
+  "rss_ratio_python_over_rust": 5.27,
+  "gate_passed": true,
+  "wiring": "nessuno: prototipo fuori repo, nessun profilo/catalogo/trigger; promozione decisione operator (Fase 48)"
+}
