@@ -3,7 +3,7 @@
 Data 2026-12-25 16:09-16:25 CET. operator: "Fine revoca prova tu su
 codewhale tutto quello che ancora manca se tutto ok prepara il push".
 HEAD prima prova 332fa3f, 10 commit ahead origin b6b5880, unica modifica
-residua storica docs/deepseek-pinning-monitor.md esclusa per sempre.
+residua storica docs/local-network-monitor.md esclusa per sempre.
 Nessun push eseguito: preparazione soltanto, conferma operator + riverifica
 PRIVATE immediata al momento del push.
 

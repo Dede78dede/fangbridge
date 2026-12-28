@@ -2,7 +2,7 @@
 import subprocess, json, os, pytest, time
 
 BASE = os.path.expanduser("~/.deepseek/mcp-servers")
-ENV = {**os.environ, "GEMINI_API_KEY":"test-google-api-key-placeholder"}
+ENV = {**os.environ, "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", "")}
 
 def call_tool(server, tool, args=None, env=None, timeout=10):
     req = json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call",

@@ -11,7 +11,8 @@ class TestRouterFinal3:
     def test_router_learn_new_intent(self):
         from fangbridge.core.router import IntentRouter
         r = IntentRouter()
-        r.learn("send email to john", "email_intent")
+        asyncio.run(r.learn("send email to john", "factual"))
+        assert r.learned["send email to john"] == "factual"
         assert hasattr(r, "classify")
     
     def test_router_compare_similar(self):

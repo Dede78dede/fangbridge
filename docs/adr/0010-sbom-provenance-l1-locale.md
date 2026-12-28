@@ -10,7 +10,7 @@ Repo privato personale, nessuna distribuzione esterna. Stato
 trovato in Fase 40: `sbom.json` tracciato ma vuoto (0 byte),
 `reports/sbom.json` fermo a maggio 2026, `scripts/generate_sbom.sh`
 che installava pacchetti con pip a runtime, `cyclonedx-py` rotto
-su dede (shim senza modulo), `docs/sbom.md` che dichiarava SLSA
+su local-host (shim senza modulo), `docs/sbom.md` che dichiarava SLSA
 Level 2 e attestazioni mai esistite. sigstore keyless scrive in
 un log di trasparenza pubblico (Rekor): pubblicherebbe metadati
 di un progetto che operator vuole privato.

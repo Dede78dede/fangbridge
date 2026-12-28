@@ -1,6 +1,6 @@
 {
   "schema": "fangbridge.tool-catalog/1",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "note": "Catalogo occasionale: stato da component-state dove presente; valore se usabile entro gate RAM/schema/token/quota/classe. Blocked/excluded mai suggeriti di default.",
   "gates": {
     "default_max_ram_mb": 250,
@@ -2147,6 +2147,184 @@
       ],
       "doc": "docs/185-manus-shadow-public.md",
       "gate": "shadow; chiave operator secrets.env600; PUBLIC only; cap locale 100/task 300/giorno 1500/mese; output untrusted; promozione outcome+gate operator"
+    },
+    {
+      "id": "baseten-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider crediti shadow PUBLIC Baseten Model APIs DeepSeek V4 Flash chiave installata",
+      "command": "scripts/fang-provider-shadow status --provider baseten; scripts/fang-provider-shadow eval --live --provider baseten",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "credits",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "baseten",
+        "credits",
+        "provider",
+        "shadow",
+        "public",
+        "model-apis"
+      ],
+      "doc": "docs/189-baseten-eval-live-shadow.md",
+      "gate": "registrazione operator completata; PUBLIC only; Model APIs only mai dedicated/training; saldo crediti/budget Enforce console da confermare; promozione outcome+gate operator",
+      "name": "Baseten provider crediti shadow"
+    },
+    {
+      "id": "lane-allocator",
+      "name": "Allocatore corsie shadow + celle PUBLIC/INTERNAL promosse",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "instradamento economico bypass deterministic free PUBLIC locale INTERNAL meta-router occasionale gate promozione 10%",
+      "command": "scripts/fang-lane plan|evidence|gate|status",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "free",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "lane",
+        "allocator",
+        "router",
+        "shadow",
+        "bypass",
+        "evidence",
+        "free-pool",
+        "gate-10"
+      ],
+      "doc": "docs/211-attivazione-cella-public-evidence-skeleton.md",
+      "gate": "shadow globale zero-pay; public_evidence_skeleton + internal_complex_discovery promoted=true operator (INTERNAL eccezione latenza assoluta1,4ms eligible=false); SECRET blocked INTERNAL mai free semplice bypass; rollback promoted=false core-lite CLI"
+    },
+    {
+      "id": "capability-passport",
+      "name": "Capability Passport misurato",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "probe zero-pay envelope egress negative registry TTL DeepSeek CodeWhale provider tool gate promozione 10%",
+      "command": "scripts/fang-passport list|show|probe|egress|envelope|negative|status",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "passport",
+        "probe",
+        "egress",
+        "envelope",
+        "negative",
+        "ttl",
+        "deepseek",
+        "codewhale",
+        "gate-10"
+      ],
+      "doc": "docs/208-capability-passport-shadow.md",
+      "gate": "shadow zero-pay; SECRET mai web/free/modello; INTERNAL mai free; promozione outcome beneficio >=10% nessuna regressione gate operator"
+    },
+    {
+      "id": "unified-ledger",
+      "name": "Ledger unico outcome/provider/executor",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "vista unica outcome provider executor budget lane passport gate celle dashboard TTL free-pool",
+      "command": "scripts/fang-ledger import|summary|dashboard|pairs|gate|probe-passports",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "ledger",
+        "outcome",
+        "gate-10",
+        "passport",
+        "dashboard",
+        "shadow"
+      ],
+      "doc": "docs/214-ledger-unico-passport-ttl.md",
+      "gate": "shadow append-only 600 metadati/hash; sorgenti read-only; SECRET mai provider; promozione gate operator"
+    },
+    {
+      "id": "footprint-safe",
+      "name": "Footprint PSS + safe-mode read-only",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "misurare PSS residente per confini, scenari Atlas/lane, recupero read-only layer rotto drill MTTR",
+      "command": "scripts/fang-footprint snapshot|scenarios|safe-plan|safe-drill|baseline",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "footprint",
+        "pss",
+        "ram",
+        "safe-mode",
+        "recovery",
+        "shadow"
+      ],
+      "doc": "docs/222-footprint-pss-safe-mode.md",
+      "gate": "shadow misura; budget bloccante solo gate operator; safe read-only SECRET/INTERNAL invarianti"
+    },
+    {
+      "id": "ci-safety",
+      "name": "CI nightly lotti ratchet test-select",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "nightly test fuori CI a lotti, coverage ratchet, selezione test locale AST",
+      "command": "scripts/fang-ci-safety nightly|coverage|select",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "ci",
+        "nightly",
+        "coverage",
+        "ratchet",
+        "test-select",
+        "shadow"
+      ],
+      "doc": "docs/223-ci-nightly-ratchet-test-select.md",
+      "gate": "shadow; quarantena motivata; ritiro obsoleti gate operator"
+    },
+    {
+      "id": "governance-kpi",
+      "name": "Governance superficie KPI docs vivi",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "superficie residente/frozen, KPI ledger decisioni, indice docs vivi link-check",
+      "command": "scripts/fang-governance surface|kpi|docs-index|link-check",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "governance",
+        "frozen",
+        "kpi",
+        "docs",
+        "shadow"
+      ],
+      "doc": "docs/224-226-governance-kpi-docs-vivi.md",
+      "gate": "shadow; frozen manutenzione reversibile; archive/pubblico gate operator"
     }
   ]
 }

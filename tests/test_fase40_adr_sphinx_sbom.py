@@ -81,8 +81,12 @@ def test_sbom_deterministico_da_lock():
     lock_pins = dict(re.findall(r"^([A-Za-z0-9_.-]+)==([^\\\s]+)",
                                 (ROOT / "requirements.lock").read_text(encoding="utf-8"),
                                 re.M))
-    components = {c["name"]: c["version"] for c in sbom["components"]}
-    assert components == lock_pins
+    # Fase228: SBOM completo; runtime required (escluso vendored htmx)
+    # resta esattamente requirements.lock (vuoto, stdlib-only).
+    runtime = {c["name"]: c["version"] for c in sbom["components"]
+               if c.get("scope") == "required" and c["name"] != "htmx"}
+    assert runtime == lock_pins
+    assert len(sbom["components"]) >= 90
     assert (ROOT / "sbom.json").read_bytes() == gen.render_sbom()
     assert not (ROOT / "reports" / "sbom.json").exists()  # stale maggio rimosso
     script = (ROOT / "scripts" / "generate_sbom.py").read_text(encoding="utf-8")

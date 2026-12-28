@@ -7,7 +7,7 @@ toccare la sessione CodeWhale TUI gia attiva. Nessun prompt modello e nessun
 token/costo modello. Outcome registrato in Fase158 dopo qualita operator 1.
 
 ## Stato iniziale
-- HEAD `edeedb9`, dirty solo `docs/deepseek-pinning-monitor.md` esclusa.
+- HEAD `edeedb9`, dirty solo `docs/local-network-monitor.md` esclusa.
 - Launcher `--status`: nessuna sessione 127.0.0.1:7878; dry-run controllato
   ask e osservazione plan corretti. Desktop/menu FangBridge eseguibili,
   azioni libero/osservazione/status/dry-run presenti.

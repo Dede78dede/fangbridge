@@ -4,7 +4,7 @@ Data 2026-12-25. operator: prepara tutto per il push. Push vero solo dopo
 recap e sua conferma esplicita. Repository example-owner/fangbridge:
 verifica PRIVATE gia effettuata al primo push, non ripetuta salvo cambio
 remote/repository o dubbio concreto. Pinning
-docs/deepseek-pinning-monitor.md esclusa sempre da commit e push.
+docs/local-network-monitor.md esclusa sempre da commit e push.
 
 ## Stato verificato prima del commit di preparazione
 
@@ -45,7 +45,7 @@ docs/deepseek-pinning-monitor.md esclusa sempre da commit e push.
     git push origin master
 
 Prima del push controllare che status mostri solo
-docs/deepseek-pinning-monitor.md. Non usare add -A, non includere
+docs/local-network-monitor.md. Non usare add -A, non includere
 pinning, non forzare.
 
 ## Verifica post-push e CI

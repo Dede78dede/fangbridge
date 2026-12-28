@@ -10,7 +10,7 @@ Fase 45 chiedeva RAG simbolico sul corpus Kaprekar con manifest,
 chunk teorema/formula, baseline FTS5+simboli, `sqlite-vec` solo se
 batte la baseline ed e' leggero, gate recall@5 >= 80%, citazioni e
 stato epistemico sempre, indice read-only, profilo matematica
-opt-in con trigger. Su dede: corpus reale `~/kaprekar1` (archivio
+opt-in con trigger. Su local-host: corpus reale `~/kaprekar1` (archivio
 strutturato F4.6 con status/proof_status/source_ids + docs),
 `sqlite-vec` assente, ONNX runtime assente nel python di sistema,
 RAM 3,4 GiB con swap pieno durante la fase.
@@ -40,7 +40,7 @@ esatte ID/costante e nella citazione, non un guadagno recall
 dimostrato su questo set: dichiarato, non gonfiato. Dataset non
 reale: query reali di operator/shadow restano la verifica piena.
 Riattivazione vettori solo con: estensione/modello leggeri misurati
-su dede, stesso dataset+gate, recall strettamente migliore della
+su local-host, stesso dataset+gate, recall strettamente migliore della
 baseline a parita' di citazioni/stato. Rollback: rimozione server
 dal profilo matematica + revert commit; corpus intatto per design.
 

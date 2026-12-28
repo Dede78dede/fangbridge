@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Fase215 cella INTERNAL discovery: eval zero-pay 10 coppie, gate10."""
+import argparse, json, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.cell_eval import EXPERIMENT, run_eval
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["run"], nargs="?", default="run")
+p.add_argument("--record", action="store_true",
+               help="registra outcome in outcome-ab + ledger unico")
+a = p.parse_args()
+out = run_eval(ROOT)
+if a.record:
+    from fangbridge.outcome_ab import OutcomeLedger
+    from fangbridge.unified_ledger import UnifiedLedger
+    led = OutcomeLedger()
+    uni = UnifiedLedger()
+    recorded = {"outcome_ab": 0, "unified": 0}
+    try:
+        existing = {r[0] for r in led.db.execute(
+            "SELECT task_hash FROM outcomes WHERE experiment=?",
+            (EXPERIMENT,))}
+        for pair in out["pairs"]:
+            for variant, route in (("control", "deterministic"),
+                                   ("treatment", "atlas_cli")):
+                arm = pair[variant]
+                if pair["task_hash"] not in existing:
+                    led.record(
+                        task=f"{EXPERIMENT}:{pair['pair_id']}",
+                        route=route, outcome="ok", experiment=EXPERIMENT,
+                        variant=variant, provider="", model="local",
+                        data_class="internal",
+                        cache_miss=arm["total_tokens"], output_tokens=0,
+                        latency_ms=arm["latency_ms"],
+                        quality=arm["quality"],
+                        verifier="claude-professional-rubric",
+                        critical=arm["critical"], source="fase216-cell-eval")
+                    recorded["outcome_ab"] += 1
+                if uni.record(
+                        kind="outcome", source="fase216-cell-eval",
+                        source_id=f"{EXPERIMENT}:{pair['pair_id']}:{variant}",
+                        experiment=EXPERIMENT, variant=variant, route=route,
+                        model="local", data_class="internal",
+                        cache_miss=arm["total_tokens"], output_tokens=0,
+                        total_tokens=arm["total_tokens"],
+                        latency_ms=arm["latency_ms"],
+                        quality=arm["quality"], critical=arm["critical"],
+                        outcome="ok", task_hash=pair["task_hash"],
+                        meta={"verifier": "claude-professional-rubric",
+                              "pair_id": pair["pair_id"], "turns": 1,
+                              "capability": pair["expected_id"]}):
+                    recorded["unified"] += 1
+    finally:
+        led.close(); uni.close()
+    out["recorded"] = recorded
+print(json.dumps(out, indent=2, ensure_ascii=False))

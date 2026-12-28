@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Fase208 Capability Passport: list|show|probe|egress|envelope|negative|status."""
+import argparse, json, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.capability_passport import (egress_decision, envelope_check,
+    get_passport, negative_registry, passport_status, probe_zero_pay, status)
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["list", "show", "probe", "egress", "envelope", "negative", "status"])
+p.add_argument("id", nargs="?", default="")
+p.add_argument("--data-class", default="public")
+p.add_argument("--destination", default="local")
+p.add_argument("--purpose", default="")
+p.add_argument("--tokens", type=int, default=0)
+p.add_argument("--timeout-s", type=float, default=0)
+p.add_argument("--ram-mb", type=float, default=0)
+p.add_argument("--tool-calls", type=int, default=0)
+p.add_argument("--output-tokens", type=int, default=0)
+a = p.parse_args()
+if a.cmd in ("list", "status"):
+    out = status(ROOT)
+elif a.cmd == "show":
+    rec = get_passport(a.id, ROOT)
+    out = {"passport": rec, "status": passport_status(rec) if rec else None}
+elif a.cmd == "probe":
+    out = probe_zero_pay(ROOT)
+elif a.cmd == "egress":
+    out = egress_decision(a.id, a.data_class, a.destination, a.purpose)
+elif a.cmd == "envelope":
+    out = envelope_check(a.id, tokens=a.tokens, timeout_s=a.timeout_s,
+                         ram_mb=a.ram_mb, tool_calls=a.tool_calls,
+                         output_tokens=a.output_tokens)
+else:
+    out = {"negative": negative_registry(a.id)}
+print(json.dumps(out, indent=2, ensure_ascii=False))

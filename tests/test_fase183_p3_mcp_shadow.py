@@ -98,6 +98,6 @@ def test_ab_protocol_declared():
 def test_catalog_component_shadow():
     cat = json.loads((ROOT / "config/tool-catalog.json").read_text())
     comp = json.loads((ROOT / "config/component-state.json").read_text())
-    assert len(cat["entries"]) == 90 and len(comp["components"]) == 71
+    assert len(cat["entries"]) >= 91 and len(comp["components"]) >= 72
     e = [x for x in cat["entries"] if x["id"] == "mcp-shadow-p3"][0]
     assert e["state"] == "shadow" and e["doc"] == "docs/183-p3-mcp-shadow.md"

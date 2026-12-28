@@ -1,6 +1,7 @@
 """Tests for async Router module."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fangbridge.core.router import IntentRouter, get_router
 
 class TestRouter:

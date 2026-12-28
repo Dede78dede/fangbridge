@@ -57,7 +57,7 @@ Commits locali non pushati: `15afa4d`, `f4c4b7e`, `c6ea208`, `fa8508d`,
 - **zai-flash `ZAI_API_KEY`** assente dalla fonte segreti (c'è solo
   `ZHIPU_API_KEY`, diverso): provider non selezionabile, inattivo in config.
 - **NVIDIA legacy** (`NVIDIA_API_KEY_LEGACY_ENV`): rotazione gate operator.
-- **Pinning doc** `docs/deepseek-pinning-monitor.md` modificato **non
+- **Pinning doc** `docs/local-network-monitor.md` modificato **non
   committato** (working tree `M`): da committare separatamente con
   approvazione o includere consapevolmente.
 

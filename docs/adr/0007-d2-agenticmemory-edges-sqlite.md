@@ -8,7 +8,7 @@
 
 Memoria tiered SQLite L0-L3 esistente; debiti FTS5/cache/log
 riparati in Fase 33. Un motore KG esterno costerebbe RAM e
-dipendenze su dede; RainEngine event-sourced non ha ancora un
+dipendenze su local-host; RainEngine event-sourced non ha ancora un
 bisogno dimostrato di replay/audit temporale oltre i JSONL
 esistenti.
 

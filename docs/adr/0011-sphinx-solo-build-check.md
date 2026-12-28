@@ -9,7 +9,7 @@
 Config Sphinx di maggio 2026 in `docs/source/` (canonica) piu' una
 duplicata stale in `docs/conf.py`+`docs/index.md`; `docs/_build/`
 tracciato in git (40 file); build rotta: myst_parser assente su
-dede, toctree ADR verso 3 file inesistenti, autodoc senza
+local-host, toctree ADR verso 3 file inesistenti, autodoc senza
 sys.path, 2 xref a file assenti (7 warning misurati in Fase 40).
 Nessun lettore esterno dei docs HTML.
 
@@ -20,7 +20,7 @@ autodoc) in CI con `-W`: niente investimento in tema,
 pubblicazione o riscrittura contenuti finche' non c'e' un lettore
 esterno. Sorgente canonica `docs/source/`; duplicata stale
 rimossa; `_build/` fuori da git. Toolchain pinnata in
-requirements-dev (sphinx, myst-parser versioni verificate su dede).
+requirements-dev (sphinx, myst-parser versioni verificate su local-host).
 
 ## Conseguenze
 

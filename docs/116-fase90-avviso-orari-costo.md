@@ -43,7 +43,7 @@ UTC, festivita cinesi configurabili, divieto fino
   Explore public free non bloccato dal peak, ma divieto CodeWhale si.
 - Launcher desktop: status/dry-run avvisano senza eseguire CodeWhale;
   avvio reale bloccato exit 5. Override env solo operator:
-  `FANGBRIDGE_ALLOW_PEAK=1`, `FANGBRIDGE_OPERATOR_REVOKE_BAN=1`.
+  `FANGBRIDGE_ALLOW_PEAK=1`, `FANGBRIDGE_ANDREA_REVOKE_BAN=1`.
 - Hook TUI message_submit: appende avviso peak/divieto (soft, TUI gia
   aperta non viene uccisa).
 - Dashboard/contract launcher: include `cost_time` read-only.

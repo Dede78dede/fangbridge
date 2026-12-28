@@ -65,7 +65,7 @@ def test_code_writer():
 def test_doctor_diagnose():
     pytest.skip("fangbridge_doctor diagnose hangs >90s, non-promoted Fase 20 (REGISTRO-SCARTI)")
     import os
-    env = {**os.environ, "GEMINI_API_KEY": "test-google-api-key-placeholder"}
+    env = {**os.environ, "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", "")}
     result = call_tool("fangbridge_doctor", "doctor", {}, env=env, timeout=90)
     assert result is not None
 
@@ -91,6 +91,6 @@ def test_contract_reflective():
 
 def test_planner_plan():
     import os
-    env = {**os.environ, "GEMINI_API_KEY": "test-google-api-key-placeholder"}
+    env = {**os.environ, "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", "")}
     result = call_tool("fangbridge_planner", "planner_plan", {"goal":"simple test"}, env=env, timeout=30)
     assert result is not None

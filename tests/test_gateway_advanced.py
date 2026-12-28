@@ -1,7 +1,8 @@
 """Advanced tests for Gateway module."""
 import sys, os, json, pytest, asyncio
 from unittest.mock import patch, MagicMock
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fangbridge.core.gateway import LLMGateway, get_gateway
 
 class TestGatewayAdvanced:

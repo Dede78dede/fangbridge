@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Piano212 Fase2: mappa rischio mcp-servers + baseline ruff critico.
+
+Classifica ogni mcp-servers/*.py per segnali AST/testo dichiarati:
+system (apt/ssh/dbus/android/chrome/credentials/autonomous/hands/
+sudo/shell), network, write_local, read_only, helper. Nessun modulo
+diventa live/default: mappa governance, stato catalogo da mcp-catalog
+risolto (locale o esempio), data-class max conservativa.
+check: mappa aggiornata + ruff E722/S602 non sopra baseline ratchet
+(327 al 2026-12-28: E722 204, S602 123; scende solo, mai sale).
+Fase221: --quality ratchet moduli system (27): ruff E72264/S60267,
+mypy244 errori/16 file; baseline scende solo, fix per modulo sistema
+in finestre successive, niente sed cieco shell=True.
+"""
+import argparse, ast, json, re, shutil, subprocess, sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+MAP = ROOT / "config" / "mcp-risk-map.json"
+SYSTEM_NAME = ("apt", "ssh", "dbus", "android", "chrome", "credential",
+               "autonomous", "hands", "sudo", "systemd", "process",
+               "shell", "terminal", "desktop", "os_", "_os", "security",
+               "sentinel", "auth", "token", "secret")
+NET_IMPORTS = {"socket", "requests", "urllib", "http", "httpx",
+               "websocket", "websockets", "aiohttp"}
+WRITE_CALLS = {"write_text", "write_bytes", "unlink", "rmtree",
+               "remove", "rename", "replace", "mkdir", "touch"}
+
+
+def _signals(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    signals = {"shell_true": "shell=True" in text,
+               "sudo": bool(re.search(r"\bsudo\b", text)),
+               "subprocess": "subprocess" in text,
+               "os_system": "os.system" in text or "os.popen" in text,
+               "network": False, "write": False, "env_secret_names": []}
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        signals["syntax_error"] = True
+        return signals
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            if any(a.name.split(".")[0] in NET_IMPORTS for a in node.names):
+                signals["network"] = True
+        elif isinstance(node, ast.ImportFrom):
+            if (node.module or "").split(".")[0] in NET_IMPORTS:
+                signals["network"] = True
+        elif isinstance(node, ast.Call):
+            func = node.func
+            name = func.attr if isinstance(func, ast.Attribute) else ""
+            if name in WRITE_CALLS:
+                signals["write"] = True
+            if name == "open":
+                for arg in node.args[1:2]:
+                    if isinstance(arg, ast.Constant) and isinstance(
+                            arg.value, str) and any(
+                            m in arg.value for m in "wax+"):
+                        signals["write"] = True
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if re.fullmatch(r"[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD)",
+                            node.value):
+                signals["env_secret_names"].append(node.value)
+    signals["env_secret_names"] = sorted(set(signals["env_secret_names"]))[:8]
+    return signals
+
+
+def classify_module(path: Path) -> dict:
+    signals = _signals(path)
+    stem = path.stem.lower()
+    system_name = any(k in stem for k in SYSTEM_NAME)
+    if system_name or signals["sudo"] or signals["os_system"]:
+        risk = "system"
+    elif signals["network"]:
+        risk = "network"
+    elif signals["write"] or signals["subprocess"]:
+        risk = "write_local"
+    elif "common" in stem or "helper" in stem or "parser" in stem:
+        risk = "helper"
+    else:
+        risk = "read_only"
+    privileges = []
+    if signals["subprocess"] or signals["os_system"]:
+        privileges.append("subprocess")
+    if signals["shell_true"]:
+        privileges.append("shell_true")
+    if signals["sudo"]:
+        privileges.append("sudo")
+    if signals["network"]:
+        privileges.append("network_egress")
+    if signals["write"]:
+        privileges.append("fs_write")
+    if signals["env_secret_names"]:
+        privileges.append("env_secret_names_only")
+    return {
+        "risk": risk,
+        "data_class_max": ("secret_local_only" if "credential" in stem
+                           or "secret" in stem else
+                           "public" if risk == "network" else "internal"),
+        "privileges": privileges,
+        "signals": signals,
+        "gate": ("operator esplicito + profilo/restart; mai live/default "
+                 "da mappa" if risk == "system" else
+                 "profilo/restart o opt-in dichiarato"),
+    }
+
+
+def build_map(root: Path = ROOT) -> dict:
+    from fangbridge.cohesion_check import resolve_mcp_file
+    catalog_path, source = resolve_mcp_file(root, "mcp-catalog.json")
+    try:
+        catalog = json.loads(catalog_path.read_text(
+            encoding="utf-8")).get("servers", {})
+    except Exception:
+        catalog, source = {}, "unavailable"
+    modules = {}
+    # Solo moduli tracciati Git (202): moduli locali gitignored
+    # *secret* restano fuori mappa/repo, dichiarati in doc218.
+    tracked = subprocess.run(
+        ["git", "ls-files", "mcp-servers/*.py"], cwd=root,
+        capture_output=True, text=True, timeout=60)
+    names = [Path(line).name for line in tracked.stdout.splitlines()
+             if line.strip()] or sorted(
+                 q.name for q in (root / "mcp-servers").glob("*.py"))
+    for name in sorted(names):
+        path = root / "mcp-servers" / name
+        entry = classify_module(path)
+        entry["catalog_status"] = (
+            (catalog.get(path.stem) or {}).get("_status")
+            if isinstance(catalog.get(path.stem), dict) else None)
+        modules[path.name] = entry
+    return {
+        "schema": "fangbridge.mcp-risk-map/1",
+        "note": "governance proporzionata rischio; nessun modulo live/"
+                "default da mappa; segnali AST/testo dichiarati",
+        "catalog_source": source,
+        "counts": {"total": len(modules),
+                   "risk": dict(Counter(m["risk"]
+                                        for m in modules.values())),
+                   "shell_true_modules": sum(
+                       1 for m in modules.values()
+                       if m["signals"]["shell_true"]),
+                   "sudo_modules": sum(1 for m in modules.values()
+                                       if m["signals"]["sudo"])},
+        "ruff_baseline": {"E722": 204, "S602": 123,
+                          "note": "ratchet 2026-12-28: scende solo"},
+        "quality_baseline_system": {
+            "modules": 27, "ruff_E722": 64, "ruff_S602": 67,
+            "mypy_errors": 244, "mypy_files_with_errors": 16,
+            "note": "Fase221 ratchet moduli system: scende solo"},
+        "modules": modules,
+    }
+
+
+def ruff_counts(root: Path = ROOT) -> dict | None:
+    exe = shutil.which("ruff") or str(
+        Path.home() / "venvs/fangbridge/bin/ruff")
+    if not Path(exe).exists() and shutil.which("ruff") is None:
+        return None
+    r = subprocess.run([exe, "check", "--select", "E722,S602",
+                        "--output-format", "json", "mcp-servers"],
+                       cwd=root, capture_output=True, text=True,
+                       timeout=180)
+    try:
+        findings = json.loads(r.stdout or "[]")
+    except json.JSONDecodeError:
+        return None
+    return dict(Counter(f["code"] for f in findings))
+
+
+def system_modules(root: Path = ROOT) -> list[str]:
+    saved = json.loads((root / "config/mcp-risk-map.json")
+                       .read_text(encoding="utf-8"))
+    return sorted("mcp-servers/" + name
+                  for name, entry in saved.get("modules", {}).items()
+                  if entry.get("risk") == "system")
+
+
+def quality_counts(root: Path = ROOT) -> dict | None:
+    """Ruff E722/S602 + mypy sui soli moduli system (ratchet Fase221)."""
+    mods = system_modules(root)
+    if not mods:
+        return None
+    ruff_exe = shutil.which("ruff") or str(
+        Path.home() / "venvs/fangbridge/bin/ruff")
+    mypy_exe = shutil.which("mypy") or str(
+        Path.home() / "venvs/fangbridge/bin/mypy")
+    if not Path(ruff_exe).exists() or not Path(mypy_exe).exists():
+        return None
+    r = subprocess.run([ruff_exe, "check", "--select", "E722,S602",
+                        "--output-format", "json", *mods],
+                       cwd=root, capture_output=True, text=True,
+                       timeout=180)
+    try:
+        findings = json.loads(r.stdout or "[]")
+    except json.JSONDecodeError:
+        return None
+    counts = Counter(f["code"] for f in findings)
+    m = subprocess.run([mypy_exe, *mods, "--ignore-missing-imports",
+                        "--no-error-summary"],
+                       cwd=root, capture_output=True, text=True,
+                       timeout=300)
+    errors = [line for line in m.stdout.splitlines()
+              if ": error:" in line]
+    return {"modules": len(mods),
+            "ruff_E722": counts.get("E722", 0),
+            "ruff_S602": counts.get("S602", 0),
+            "mypy_errors": len(errors),
+            "mypy_files_with_errors": len(
+                {line.split(":")[0] for line in errors})}
+
+
+def check(root: Path = ROOT, *, ruff: bool = False,
+          quality: bool = False) -> dict:
+    saved = json.loads((root / "config/mcp-risk-map.json")
+                       .read_text(encoding="utf-8"))
+    fresh = build_map(root)
+    problems = []
+    # catalog_source/status dipendono da locale vs esempio: non gate
+    if saved.get("counts") != fresh["counts"]:
+        problems.append("counts mappa divergono: rigenera")
+    saved_risk = {k: v["risk"] for k, v in saved.get("modules", {}).items()}
+    fresh_risk = {k: v["risk"] for k, v in fresh["modules"].items()}
+    if saved_risk != fresh_risk:
+        problems.append("classificazione rischio diverge: rigenera/revisiona")
+    out = {"ok": not problems, "problems": problems,
+           "counts": fresh["counts"]}
+    if ruff:
+        counts = ruff_counts(root)
+        out["ruff"] = counts
+        if counts is None:
+            problems.append("ruff non disponibile")
+        else:
+            for code, baseline in saved["ruff_baseline"].items():
+                if code in ("E722", "S602") and counts.get(code, 0) > baseline:
+                    problems.append(
+                        f"ruff {code} {counts.get(code, 0)} > baseline {baseline}")
+        out["ok"] = not problems
+    if quality:
+        counts = quality_counts(root)
+        out["quality_system"] = counts
+        baseline = saved.get("quality_baseline_system") or {}
+        if counts is None:
+            problems.append("ruff/mypy non disponibili per quality ratchet")
+        else:
+            for key in ("ruff_E722", "ruff_S602", "mypy_errors",
+                        "mypy_files_with_errors"):
+                if counts.get(key, 0) > int(baseline.get(key, 0)):
+                    problems.append(
+                        f"quality system {key} {counts.get(key)} > "
+                        f"baseline {baseline.get(key)}")
+        out["ok"] = not problems
+    return out
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cmd", choices=["generate", "check"])
+    p.add_argument("--ruff", action="store_true")
+    p.add_argument("--quality", action="store_true")
+    a = p.parse_args()
+    if a.cmd == "generate":
+        MAP.write_text(json.dumps(build_map(), indent=1,
+                                  ensure_ascii=False) + "\n",
+                       encoding="utf-8")
+        print(json.dumps(build_map()["counts"], indent=1))
+    else:
+        out = check(ruff=a.ruff, quality=a.quality)
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        sys.exit(0 if out["ok"] else 3)

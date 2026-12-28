@@ -1,12 +1,12 @@
 {
   "_type": "https://in-toto.io/Statement/v1",
-  "fangbridge:note": "Provenance L1 locale: registro interno di commit/hash, nessuna firma sigstore, nessun log pubblico Rekor (ADR 0010).",
+  "fangbridge:note": "Provenance L1 locale: registro interno di commit/hash, nessuna firma sigstore, nessun log pubblico Rekor (ADR 0010). git_commit = frozen private source HEAD of the curated sync candidate; regenerate after any public commit.",
   "predicate": {
     "buildDefinition": {
       "buildType": "fangbridge:scripts/generate_sbom.py",
       "externalParameters": {
-        "git_commit": "2829f590748d94535a1c43d4f591ad8c41d9c5dd",
-        "git_dirty": true,
+        "git_commit": "84cd6c654c3b4fc78a6a41e42ec038b1fa79fdda",
+        "git_dirty": false,
         "level": "SLSA Build L1 (locale, non firmata)"
       },
       "resolvedDependencies": [
@@ -18,19 +18,43 @@
         },
         {
           "digest": {
-            "sha256": "01a6973e6bbcd34e0794bee59c1230569dc601a2f800d5c200f4bbb24a8294e1"
+            "sha256": "42c65fa0c2757c0a7d68501f59591e8e15bb7dde6434fc7b73aeca2b22b1f31e"
+          },
+          "uri": "requirements-dev.lock"
+        },
+        {
+          "digest": {
+            "sha256": "c2373f6f5c4a9c06d12467d9b839bb1be514a1ed34dd233ca0e98cdd2d5f9b4d"
           },
           "uri": "pyproject.toml"
+        },
+        {
+          "digest": {
+            "sha256": "0ee55378e92bcb295a80a48278d91f00be0e0ba035e79ab7e899f521b2f93f5f"
+          },
+          "uri": "rust-dbus-bridge/Cargo.lock"
+        },
+        {
+          "digest": {
+            "sha256": "449317ade7881e949510db614991e195c3a099c4c791c24dacec55f9f4a2a452"
+          },
+          "uri": "src/fangbridge/webui/static/htmx.min.js"
+        },
+        {
+          "digest": {
+            "sha256": "54727eec5cba149c18842e6deb5c41b369d66455c93ce135d7d5347c782b2325"
+          },
+          "uri": "lean-minimal/lean-toolchain"
         }
       ]
     },
     "runDetails": {
       "builder": {
-        "id": "fangbridge-local (local-host, operator)"
+        "id": "fangbridge-local"
       },
       "metadata": {
-        "invocationId": "e86c2ecf-3fb4-4c37-b381-02f9d086fa4f",
-        "startedOn": "2026-12-28T14:06:12.248070+00:00"
+        "invocationId": "f8d94ae5-dbe3-556f-8ae4-eea0b442c2c6",
+        "startedOn": "2026-12-28T00:00:00+00:00"
       }
     }
   },
@@ -38,7 +62,7 @@
   "subject": [
     {
       "digest": {
-        "sha256": "9aac432a9bd2abbcea012e1fb5da5f46ff1a5fe57655674b9416b6f334fc4a84"
+        "sha256": "319407198b0a7505e421c54c21bfadbaea20915a2ed5736f390826bf0e3964d0"
       },
       "name": "sbom.json"
     }

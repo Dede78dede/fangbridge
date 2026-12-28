@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Fase206 allocatore corsie: plan|evidence|gate|status (shadow)."""
+import argparse, json, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.lane_allocator import (classify, evidence_pack, load_config,
+                                       promotion_gate, record_plan)
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["plan", "evidence", "gate", "status"])
+p.add_argument("text", nargs="*", default=[])
+p.add_argument("--data-class", choices=["public", "internal", "secret"])
+p.add_argument("--record", action="store_true", help="ledger hash/metadati 600")
+p.add_argument("--file", help="JSON coppie per gate / fatti per evidence")
+p.add_argument("--cell", help="cella promotion_cells per gate, es. public_evidence_skeleton")
+a = p.parse_args(); cfg = load_config(ROOT)
+if a.cmd == "status":
+    out = {"schema": "fangbridge.lane-status/1", "mode": cfg.get("mode"),
+           "zero_pay": cfg.get("zero_pay"),
+           "promotion_benefit_ratio": cfg.get("promotion_benefit_ratio"),
+           "promotion_min_pairs": cfg.get("promotion_min_pairs"),
+           "promotion_cells": cfg.get("promotion_cells"),
+           "free_public_providers": (cfg.get("free_public") or {}).get("providers"),
+           "rollback": "core-lite + CLI broker"}
+elif a.cmd == "plan":
+    out = classify(" ".join(a.text), data_class=a.data_class, config=cfg)
+    if a.record:
+        out["ledger"] = str(record_plan(out, cfg))
+elif a.cmd == "evidence":
+    facts = json.loads(Path(a.file).read_text()) if a.file else a.text
+    out = evidence_pack(facts if isinstance(facts, list) else [facts],
+                        int(cfg.get("evidence_budget_tokens", 300)))
+else:
+    pairs = json.loads(Path(a.file).read_text()) if a.file else []
+    out = promotion_gate(pairs, cfg, cell=a.cell)
+print(json.dumps(out, indent=2, ensure_ascii=False))

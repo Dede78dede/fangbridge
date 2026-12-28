@@ -1,6 +1,6 @@
 """Fase 44 - ottimizzazione trigger offline (equivalente stdlib di DSPy).
 
-DSPy non e' installato su dede e richiede un LM (locale debole o API a
+DSPy non e' installato su local-host e richiede un LM (locale debole o API a
 pagamento senza budget dichiarato): blocco registrato in
 docs/REGISTRO-SCARTI.md. Qui si ottimizza offline, senza rete ne' LLM,
 lo stesso oggetto che DSPy ottimizzerebbe (decisione trigger), con:
@@ -217,7 +217,7 @@ def run() -> dict:
     report = {
         "schema": "fangbridge-trigger-optimization/1",
         "phase": 44,
-        "dspy": "absent on dede; stdlib equivalent, no LLM calls, no network",
+        "dspy": "absent on local-host; stdlib equivalent, no LLM calls, no network",
         "dataset": {name: len(data) for name, data in splits.items()},
         "selection": selection,
         "baseline_rules": {n: evaluate(baseline, d) for n, d in splits.items()},

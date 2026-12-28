@@ -91,4 +91,4 @@ condizioni verificate ed eval PUBLIC; resta fuori da default/emergency
 finché outcome e gate operator non lo promuovono.
 
 ## Aggiornamento 2026-12-27
-Inferway e Malibu completate eval live shadow (doc186/187), AXLE completata (doc188). AI21 scartata da operator e rimossa dalla coda (REGISTRO-SCARTI). Prossima: Baseten condizionata no-card/Model APIs/hard-stop, registrazione operator.
+Inferway e Malibu completate eval live shadow (doc186/187), AXLE completata (doc188). AI21 scartata da operator e rimossa dalla coda (REGISTRO-SCARTI). Baseten completata eval live shadow Model APIs doc189; saldo crediti/carta assente/Enforce budget da confermare console operator.

@@ -199,12 +199,12 @@ def test_record_outcome_updates_ledger():
 
 # ── sanitizzazione canarino ──
 def test_sanitize_canary_removes_secrets():
-    dirty = ("test-placeholder-key "
+    dirty = ("sk-canary1234567890ab "
              "Bearer abcdefghijklmnop "
              "https://user:pass@host.example/x "
              "user@example.com 192.0.2.1 Authorization: Bearer xyz")
     out = sanitize_internal(dirty)
-    for frag in ("test-placeholder-key", "abcdefghijklmnop",
+    for frag in ("sk-canary1234567890ab", "abcdefghijklmnop",
                  "user:pass@", "user@example.com", "192.0.2.1"):
         assert frag not in out
 
@@ -217,8 +217,8 @@ def test_internal_messages_sanitized_before_send():
         return OK
 
     pool = make([P("a", max_dc=DataClass.INTERNAL)], transport=tx)
-    pool.chat(R(dc=DataClass.INTERNAL, content="test-placeholder-key ok"))
-    assert "test-placeholder-key" not in seen["content"]
+    pool.chat(R(dc=DataClass.INTERNAL, content="sk-canary1234567890ab ok"))
+    assert "sk-canary1234567890ab" not in seen["content"]
 
 
 # ── ledger senza contenuti ──

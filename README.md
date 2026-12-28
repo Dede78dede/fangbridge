@@ -57,7 +57,7 @@ quality superiority over the bare agent is **not** claimed.
 
 ## Quick start
 
-Requires Python 3.11+ (CI runs 3.12/3.13). The core package is
+Requires Python 3.12+ (CI runs 3.12/3.13/3.14). The core package is
 standard-library only; optional integrations are extras.
 
 ```bash

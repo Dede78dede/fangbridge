@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import tomllib
 
@@ -20,7 +21,17 @@ from fangbridge.free_pool.types import (
     validate_provider,
 )
 
-DEFAULT_CONFIG_PATH = os.path.expanduser("~/.deepseek/config/free-pool.toml")
+def _default_config_path() -> str:
+    env = os.environ.get("FANGBRIDGE_FREE_POOL_CONFIG")
+    if env:
+        return os.path.expanduser(env)
+    repo = Path(__file__).resolve().parents[3] / "config/free-pool.toml"
+    if repo.is_file():
+        return str(repo)
+    return os.path.expanduser("~/.deepseek/config/free-pool.toml")
+
+
+DEFAULT_CONFIG_PATH = _default_config_path()
 
 
 @dataclass(frozen=True, slots=True)

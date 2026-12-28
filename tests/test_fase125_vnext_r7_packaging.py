@@ -5,7 +5,7 @@ class Packaging(unittest.TestCase):
  def test_pyproject_core_stdlib_and_src_package(self):
   d=tomllib.loads((ROOT/"pyproject.toml").read_text())
   self.assertEqual(d["project"]["dependencies"],[])
-  self.assertEqual(d["project"]["requires-python"],">=3.11")
+  self.assertEqual(d["project"]["requires-python"],">=3.12")  # Fase220
   self.assertEqual(d["tool"]["setuptools"]["packages"]["find"]["where"],["src"])
   self.assertIn("Apache License",(ROOT/"LICENSE").read_text()); self.assertIn("Version 2.0",(ROOT/"LICENSE").read_text())
   self.assertIn("Copyright 2026 Andrea",(ROOT/"NOTICE").read_text()); self.assertIn("Apache-2.0",(ROOT/"README.md").read_text())

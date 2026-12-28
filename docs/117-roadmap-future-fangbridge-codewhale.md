@@ -5,7 +5,7 @@ Documento autosufficiente per tutto cio che non e ancora sviluppato,
 consolidato o integrato. FangBridge e uso personale di operator su local-host
 (Ubuntu, N4200, 3,3 GiB RAM), CodeWhale standalone sotto controllo operator,
 Muse certificatore esterno opzionale. Push sempre solo repository privato
-con approvazione operator; `docs/deepseek-pinning-monitor.md` esclusa per
+con approvazione operator; `docs/local-network-monitor.md` esclusa per
 sempre da commit/push e resta solo su hardware.
 
 ## Principi e gate globali

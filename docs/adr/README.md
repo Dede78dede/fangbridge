@@ -34,7 +34,7 @@ vincolano il futuro hanno anche un ADR qui.
 
 Template: `template.md`. Origine: roadmap integrata report 51
 (2026-12-21), approvata da operator, Fase 40.
-| [0013](0013-marimo-ortools-opt-in-stdlib.md) | marimo/OR-Tools opt-in rinviati su dede, artefatti stdlib verificabili | Accettato | 2026-12-22 |
+| [0013](0013-marimo-ortools-opt-in-stdlib.md) | marimo/OR-Tools opt-in rinviati su local-host, artefatti stdlib verificabili | Accettato | 2026-12-22 |
 
 | [0014](0014-rag-kaprekar-fts5-simboli.md) | RAG Kaprekar FTS5+simboli, vettori solo se battono baseline | Accettato | 2026-12-22 |
 

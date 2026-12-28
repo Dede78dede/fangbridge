@@ -1,0 +1,2232 @@
+{
+ "schema": "fangbridge.ci-test-manifest/1",
+ "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotto1+lotto2 critici hermetici verdi su local-host 2026-12-28",
+ "counts": {
+  "total": 364,
+  "in_ci_any": 125,
+  "in_ci_gate": 85,
+  "in_ci_coverage": 115,
+  "outside_ci": 239,
+  "categories": {
+   "behavior": 209,
+   "slow_flaky": 14,
+   "critical": 53,
+   "historical": 84,
+   "obsolete": 4
+  }
+ },
+ "batch1_critical": [
+  "test_capability_discovery.py",
+  "test_fase60_free_router.py",
+  "test_fase64_router.py",
+  "test_fase76_cohesion.py",
+  "test_fase77_budget_policy.py",
+  "test_fase82_discoverability.py",
+  "test_fase85_discovery_quality.py",
+  "test_fase87_sandbox_quota.py",
+  "test_meta_router.py",
+  "test_security.py"
+ ],
+ "batch2_critical": [
+  "test_gateway.py",
+  "test_gateway_advanced.py",
+  "test_gateway_edge.py",
+  "test_gateway_fallback.py",
+  "test_gateway_final3.py",
+  "test_gateway_final_push.py",
+  "test_gateway_more.py",
+  "test_gateway_push.py",
+  "test_integration_gateway_fallback.py",
+  "test_router_advanced.py",
+  "test_router_async.py",
+  "test_router_final3.py",
+  "test_router_learn.py",
+  "test_router_more.py"
+ ],
+ "tests": {
+  "test_acceptance_v7.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_all_mcp_tools.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_api_sse.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_async_memory.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_autonomy.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_autonomy_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_autonomy_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_batch1.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_batch2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_benchmark.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_benchmark_ops.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_benchmark_suite.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_breaker_states.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_bridge_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_bridge_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_bridge_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_bridge_final2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_bridge_more.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_capability_discovery.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_capability_package.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_claw_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_code_intel.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_code_intel_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_code_intel_advanced.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_code_intel_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_code_intel_full.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_code_quality.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_compaction.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_compaction_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_compaction_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_concurrent.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_config.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_config_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_config_advanced.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_config_loader.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_config_loader_85.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_config_loader_final.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_config_loader_final2.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_config_loader_final3.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_config_loader_full.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_coverage_push.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_coverage_push_v7.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_critical.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_cross_module_all.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_crud.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_daemon_systemd.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_db.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_debate_pattern.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_defense_edge.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_defense_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_defense_policy.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_distillation_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_distillation_pattern.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_compaction.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_compaction2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_config_loader.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_logging.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_logging2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_sequential.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctest_sequential2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_doctests_all.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_documentation.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_e2e_level1.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_e2e_level2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_e2e_level3.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_e2e_pipeline.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_edge_cases.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_edge_combined.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_advanced.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_onnx.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_embedding_onnx_mock.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_deep.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_final2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_final_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_more.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_engram_tui_integration.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_error_handling.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase118_vnext_p0.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase119_vnext_r2.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase120_vnext_r3.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase121_vnext_r4.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase122_vnext_r3_r4_residual.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase123_vnext_r5_gateway.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase124_vnext_r6_hooks.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase125_vnext_r7_packaging.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase126_vnext_r8_e2e.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase136_lazy_integration.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase136_ram_manager.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase137_lazy_executor.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase139_gap_autoanalisi.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase140_prompt_compression.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase141_pro_autoanalysis.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase142_chiusura_integrazione.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase146_p2_consolidamento.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase147_hermetic_ci.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase148_hermetic_coverage.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase149_dsh_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase150_real_use_outcome.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase152_aci_plan_git.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase156_session_pack.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase159_openrouter_tier.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase163_chiusura_sviluppo.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase167_math_formal.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase168_172_capability_atlas.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase175_metarouter.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase177_178_pacing_p1.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase180_181_gateway_p2prep.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase182_p2_card_skill.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase183_p3_mcp_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase184_sessione_persistente.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase185_manus_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase186_inferway_live_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase187_188_malibu_axle.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase189_baseten_live_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase206_lane_allocator.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase208_capability_passport.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase210_public_total_tokens_gate.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase211_public_cell_promoted.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase214_unified_ledger_passport.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase215_internal_discovery_cell.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase216_atlas_cache.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase217_ci_manifest.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase218_mcp_risk_audit.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase219_internal_cell_promoted.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase220_python_matrix_batch2.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase221_mcp_system_quality.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase222_footprint_safe.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase223_ci_safety.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase224_226_governance.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase227_budget_runs.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase228_sync_pubblico_sbom.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase230_registro_scarti.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase32_math.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase33_memory_debts.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase34_eval_sandbox.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase35_coverage_mypy.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase36_mcp_common.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase37_task_observer_log.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase38_serena_benchmark.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase39_lean.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase40_adr_sphinx_sbom.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase41_otel_genai.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase42_marimo_ortools.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase43_agenticmemory_edges.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase44_dspy_trigger.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase45_kaprekar_rag.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase46_llamacpp.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase47_pulseengine.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase48_revisione.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase51_contract.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase51_wiring.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase52_report.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase52b_maintenance.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase53_retrieval_benchmark.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase54_search_stt.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase55_lowram.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase58_baseline.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase58_coherence.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase60_free_router.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase63_retrieval.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase64_router.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase65_proxy_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase66_observability.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase69_skill_registry.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase71_transcript_recall.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase72_context_compression.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase73_p1_gate.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase74_quality_baseline.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase75_observability.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase76_cohesion.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase77_budget_policy.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase78_semgrep_safedep.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase79_diffci_dbhub.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase80_playwright_serena.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase81_public_research.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase82_discoverability.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase83_eval_cascade.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase84_prompt_v2.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase85_discovery_quality.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase86_launcher_contract.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase87_sandbox_quota.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_fase88_gap_check.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase89_provider_registry.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase90_peak_cost.py": {
+   "category": "historical",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_fase91_provider_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase92_outcome_ab.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase93_memory_merge_skill.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase94_tui_budget.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase95_code_voice.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase96_quality_security.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_final_integration.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_free_pool.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_free_pool_contract.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_full_chain.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_gateway.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_85.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_gateway_advanced.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_coverage.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_gateway_edge.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_fallback.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_final.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_gateway_final3.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_final_push.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_mock.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_gateway_more.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_gateway_push.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_git_integrity.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_hands_agents_tools.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_import_gateway.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_import_memory.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_import_router.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_integration_chains.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_compaction_auto.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_config_all_modules.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_cross.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_errors_friendly.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_gateway_fallback.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_integration_hands_live.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_memory_sync_consumer.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_memory_tiers_auto.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_plugin_demo.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_streaming_worker.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_unified_search.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_ux_polish.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_integration_v7.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_jules_onnx.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_legacy_final.py": {
+   "category": "obsolete",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_legacy_servers.py": {
+   "category": "obsolete",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_legacy_servers_b2.py": {
+   "category": "obsolete",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_legacy_servers_b3.py": {
+   "category": "obsolete",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_logging.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_logging_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_logging_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_logging_edge.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_logging_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_logging_push.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_massive_edge.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_math_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_math_jit.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_math_jit_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_math_mutation_killers.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_math_rigor.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_math_utils_basic.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_adapter.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_adapter_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_adapter_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_all_servers.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_edge.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_export.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_full_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_management.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_quick.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_mcp_real_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_server_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_stdio.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mcp_tools.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_memory_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_memory_chunking.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_deep.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_edge.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_semantic.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_sync.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_memory_sync_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_sync_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_sync_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_memory_tiers.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_memory_tiers_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_memory_tiers_more.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_meta_router.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_mixture_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mixture_pattern.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_mocks.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_monitoring.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_new_modules_deep.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_numerical.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_orchestrator_manager.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_patterns_all.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_patterns_mock.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_pint.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_pint_units_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_plugin_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_plugin_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_plugin_final3.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_plugin_manager.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_plugin_manager_final2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_prepush_eval.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_advanced.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_core.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_extended.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_full.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_hypothesis.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_math.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_property_more.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_quick.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_ram_stress.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_roma_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_roma_pattern.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_router.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_router_85.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_router_advanced.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_router_async.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_router_final.py": {
+   "category": "critical",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_router_final3.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_router_learn.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_router_more.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 2
+  },
+  "test_scheduler.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_scheduler_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_scheduler_hands.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_security.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": false,
+   "batch": 1
+  },
+  "test_semantic_cache.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_semantic_cache_final2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_semantic_cache_more.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_sequential_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_sequential_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_sequential_final2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_sequential_final3.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_sequential_pattern.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_sequential_variants.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_server_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_server_full_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_session_async.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_session_context.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_session_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_session_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_session_persist.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_shadow_embed.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_stress.py": {
+   "category": "slow_flaky",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops_advanced.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops_coverage.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops_final2.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops_final3.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_system_ops_full.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_telegram_bot.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_telegram_bot_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_textual_tui_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_tui.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_tui_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_tui_advanced.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_tui_cli.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_tui_comprehensive.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_tui_rendering.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_websocket_daemon.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_webui.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_wikillm_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_wikillm_bridge.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_work_85.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_work_dispatcher.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_work_final.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_work_more.py": {
+   "category": "behavior",
+   "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  }
+ }
+}

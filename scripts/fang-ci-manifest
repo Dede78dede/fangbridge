@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Piano212 Fase1: manifest test CI, fine drift conteggi a mano.
+
+Classifica ogni tests/test_*.py: in_ci gate/coverage, categoria
+euristica dichiarata (critical/behavior/historical/slow_flaky/
+obsolete), lotto1 critico hermetico verificato su local-host. generate
+riscrive config/ci-test-manifest.json da ci.yml; check fallisce se
+manifest e ci.yml divergono o un test non e classificato.
+"""
+import argparse, json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "config" / "ci-test-manifest.json"
+BATCH1 = [
+    "test_capability_discovery.py", "test_fase60_free_router.py",
+    "test_fase64_router.py", "test_fase76_cohesion.py",
+    "test_fase77_budget_policy.py", "test_fase82_discoverability.py",
+    "test_fase85_discovery_quality.py", "test_fase87_sandbox_quota.py",
+    "test_meta_router.py", "test_security.py",
+]
+BATCH2 = [
+    "test_gateway.py", "test_gateway_advanced.py", "test_gateway_edge.py",
+    "test_gateway_fallback.py", "test_gateway_final3.py",
+    "test_gateway_final_push.py", "test_gateway_more.py",
+    "test_gateway_push.py", "test_integration_gateway_fallback.py",
+    "test_router_advanced.py", "test_router_async.py",
+    "test_router_final3.py", "test_router_learn.py", "test_router_more.py",
+]
+CRITICAL = ("executor", "router", "policy", "catalog", "atlas",
+            "budget", "security", "secret", "sandbox", "lazy",
+            "gateway", "outcome", "ledger", "passport", "allocator",
+            "discover", "cohesion", "leak", "permission", "auth", "hook")
+
+
+def ci_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
+    gate, coverage = [], []
+    for line in (root / ".github/workflows/ci.yml").read_text(
+            encoding="utf-8").splitlines():
+        files = re.findall(r"tests/(test_[A-Za-z0-9_]+\.py)", line)
+        if not files:
+            continue
+        if "coverage run" in line:
+            coverage = files
+        elif "pytest" in line:
+            gate = files
+    return gate, coverage
+
+
+def classify(name: str) -> str:
+    low = name.lower()
+    if any(k in low for k in ("deprecated", "legacy", "_old")):
+        return "obsolete"
+    if any(k in low for k in ("benchmark", "perf", "stress", "load")):
+        return "slow_flaky"
+    if any(k in low for k in CRITICAL):
+        return "critical"
+    if re.match(r"test_fase\d+_", low):
+        return "historical"
+    return "behavior"
+
+
+def build_manifest(root: Path = ROOT) -> dict:
+    gate, coverage = ci_lists(root)
+    all_tests = sorted(p.name for p in (root / "tests").glob("test_*.py"))
+    entries = {}
+    for name in all_tests:
+        entries[name] = {
+            "category": classify(name),
+            "in_ci_gate": name in gate,
+            "in_ci_coverage": name in coverage,
+            "batch": 1 if name in BATCH1 else 2 if name in BATCH2 else None,
+        }
+    from collections import Counter
+    return {
+        "schema": "fangbridge.ci-test-manifest/1",
+        "note": "generato da scripts/fang-ci-manifest; categorie "
+                "euristiche dichiarate, revisione manuale a finestre; "
+                "lotto1+lotto2 critici hermetici verdi su local-host 2026-12-28",
+        "counts": {
+            "total": len(all_tests),
+            "in_ci_any": len(set(gate) | set(coverage)),
+            "in_ci_gate": len(set(gate)),
+            "in_ci_coverage": len(set(coverage)),
+            "outside_ci": len([t for t in all_tests
+                               if t not in gate and t not in coverage]),
+            "categories": dict(Counter(e["category"]
+                                       for e in entries.values())),
+        },
+        "batch1_critical": BATCH1,
+        "batch2_critical": BATCH2,
+        "tests": entries,
+    }
+
+
+def check(root: Path = ROOT) -> dict:
+    manifest = json.loads((root / "config/ci-test-manifest.json")
+                          .read_text(encoding="utf-8"))
+    fresh = build_manifest(root)
+    problems = []
+    if manifest.get("counts") != fresh["counts"]:
+        problems.append("counts divergono: rigenera manifest")
+    if manifest.get("tests") != fresh["tests"]:
+        problems.append("classificazione/CI divergono: rigenera manifest")
+    for name in BATCH1:
+        if not fresh["tests"].get(name, {}).get("in_ci_gate"):
+            problems.append(f"lotto1 fuori gate CI: {name}")
+    for name in BATCH2:
+        if not fresh["tests"].get(name, {}).get("in_ci_gate"):
+            problems.append(f"lotto2 fuori gate CI: {name}")
+    return {"ok": not problems, "problems": problems,
+            "counts": fresh["counts"]}
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("cmd", choices=["generate", "check"])
+    a = p.parse_args()
+    if a.cmd == "generate":
+        MANIFEST.write_text(json.dumps(build_manifest(), indent=1,
+                                       ensure_ascii=False) + "\n",
+                            encoding="utf-8")
+        print(json.dumps(build_manifest()["counts"], indent=1))
+    else:
+        out = check()
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        sys.exit(0 if out["ok"] else 3)

@@ -1,0 +1,80 @@
+# Fase206 allocatore corsie shadow osservabile.
+# operator 2026-12-28: gate promozione beneficio >=10% se nessuna regressione.
+# Fase210: gate token totali adottato solo cella PUBLIC evidence+skeleton.
+# Fase211: operator attiva/promuove solo questa cella; mode globale resta shadow.
+schema = "fangbridge.lane-allocator/1"
+enabled = true
+mode = "shadow"              # propone e registra, non cambia default
+zero_pay = true              # operator: nessun credito pay al 2026-12-28
+promotion_benefit_ratio = 0.10
+promotion_min_pairs = 10
+quality_tolerance = 0.05
+latency_regression_ratio = 0.10
+context_budget_tokens = 500
+evidence_budget_tokens = 300
+atlas_max_cards = 3
+engram_max_fragments = 3
+ledger_path = "~/.local/state/fangbridge/lane-allocator.jsonl"
+
+[free_public]
+# Ordine economico: volume/scadenza, trial mirato, fallback batch.
+providers = ["inferway-free", "baseten-credits", "malibu-free", "manus-task-shadow"]
+max_output_tokens = 900
+reasoning_profile = "short"
+
+[meta_router]
+# Solo tool occasionale/ignoto; mai task semplici o INTERNAL free/web.
+occasional_only = true
+max_cards = 3
+
+[promotion_cells.public_evidence_skeleton]
+# operator 2026-12-28: adozione gate token totali dopo Fase209 PUBLIC10.
+# operator 2026-12-28: cella attiva/promossa; altre corsie/celle shadow invariate.
+enabled = true
+data_class = "public"
+metric = "total_tokens"       # prompt+output; cache-miss/prompt da solo FAIL dichiarato
+benefit_ratio = 0.10
+min_pairs = 10
+quality_tolerance = 0.05
+latency_regression_ratio = 0.10
+eligible = true
+promoted = true
+promoted_at = "2026-12-28"
+promoted_by = "operator"
+output_skeleton = ["Risposta", "Perche", "Caveat"]
+output_max_words = 180
+evidence_doc = "docs/209-outcome-public10-token-totali-gate.md"
+evidence_pairs = 10
+evidence_benefit_median = 0.336
+evidence_quality_control_mean = 0.50
+evidence_quality_treatment_mean = 0.90
+evidence_latency_regression_median = -0.572
+evidence_critical_treatment = 0
+
+[promotion_cells.internal_complex_discovery]
+# Fase215/216 piano212: tool occasionale INTERNAL, Atlas max3 in-process
+# vs catalogo grezzo; metrica token contesto restituiti.
+# Fase219: operator promuove SOLO discovery complessa accettando eccezione
+# latenza assoluta +1,4ms/query; eligible resta false (latenza relativa
+# +32,9% FAIL gate, non fudgiato). INTERNAL semplice bypass invariato.
+enabled = true
+data_class = "internal"
+metric = "total_tokens"
+benefit_ratio = 0.10
+min_pairs = 10
+quality_tolerance = 0.05
+latency_regression_ratio = 0.10
+eligible = false
+promoted = true
+promoted_at = "2026-12-28"
+promoted_by = "operator"
+promotion_exception = "latency_absolute_ms"
+latency_exception_max_ms = 2.0
+evidence_latency_absolute_ms = 1.4
+evidence_doc = "docs/216-cache-atlas-gate-internal.md"
+evidence_pairs = 10
+evidence_benefit_median = 0.809
+evidence_quality_diff_median = 0.0
+evidence_latency_regression_median = 0.329
+evidence_critical_treatment = 0
+# eligible=false: cache hit 33ms<50 ma latenza relativa +32,9% FAIL fase216d; promoted=true operator Fase219 eccezione assoluta 1,4ms<=2,0ms

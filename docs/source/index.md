@@ -17,7 +17,7 @@ adr/index
 
 ## Quick Links
 
-- [GitHub Repository](https://github.com/Dede78dede/fangbridge-v4) (privato)
+- [GitHub Repository](https://github.com/example-owner/fangbridge) (privato)
 - Registro decisioni: `docs/DECISIONS.md`; ADR nuovi: `docs/adr/README.md`
 - Coesione e matrice: `docs/COESIONE.md`, `docs/MATRICE-COERENZA.md`
 - Scarti e riattivazioni: `docs/REGISTRO-SCARTI.md`

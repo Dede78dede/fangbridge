@@ -17,6 +17,10 @@ PROVIDERS: dict[str, dict[str, Any]] = {
   "api_key_env":"MALIBU_API_KEY","quota_tpd":1000000,"reset":"UTC midnight",
   "privacy":"free pool community Mac NON TEE, prompt RAM host, cache~12h log~14d",
   "registration":"console keys; GitHub/Google; allowlist modello free; budget zero"},
+ "baseten":{"base_url":"https://inference.baseten.co/v1","model":"deepseek-ai/DeepSeek-V4-Flash-0731",
+  "api_key_env":"BASETEN_API_KEY","quota_tpd":None,"reset":"crediti workspace, importo da console operator",
+  "privacy":"Model APIs ZDR dichiarata docs Baseten; PUBLIC only finche termini account non riverificati",
+  "registration":"signup operator; Model APIs only; mai dedicated/training; budget Enforce da confermare console"},
  "freelm":{"base_url":"http://127.0.0.1:4000/v1","model":"auto","api_key_env":"FREELM_SERVER_KEY",
   "quota_tpd":None,"reset":"upstream","privacy":"libreria locale MIT, privacy upstream; FREELM_KEYLESS=0",
   "registration":"nessuna; venv isolato pin/hash, chiavi esistenti least-privilege"},
@@ -41,7 +45,7 @@ def status(names:set[str]|None=None)->dict[str,Any]:
       "providers":{k:{**v,"key_present":v["api_key_env"] in names,
         "blocked":None if v["api_key_env"] in names else "registrazione/chiave operator"}
         for k,v in PROVIDERS.items()},
-      "rules":["PUBLIC only","Malibu mai INTERNAL/SECRET/PII","no paid fallback","promozione gate operator"]}
+      "rules":["PUBLIC only","Malibu mai INTERNAL/SECRET/PII","Baseten crediti Model APIs only mai dedicated/training","no paid fallback","promozione gate operator"]}
 def build_request(provider:str,prompt:str,*,stream:bool=True,max_tokens:int=256)->dict[str,Any]:
     if provider not in PROVIDERS: raise ValueError(provider)
     p=PROVIDERS[provider]

@@ -1,15 +1,14 @@
 """Advanced Router tests."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fangbridge.core.router import IntentRouter
 
 class TestRouterAdvanced:
     def test_learn_new_keyword(self):
         r = IntentRouter()
-        before = r.weights.get("code", {}).get("newterm", 0)
         asyncio.run(r.learn("this is a newterm query", "code"))
-        after = r.weights.get("code", {}).get("newterm", 0)
-        assert after > before or after == 0.1  # Either learned or default
+        assert r.learned["this is a newterm query"] == "code"
     
     def test_learn_invalid_domain(self):
         r = IntentRouter()

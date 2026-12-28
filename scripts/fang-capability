@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from fangbridge.capability_atlas import (activate, build_atlas, compact_index,
                                          deactivate, list_cards,
+                                         load_or_build_atlas,
                                          plan_activation, search_cards,
                                          set_full_access, show_card, status,
                                          use)
@@ -36,9 +37,16 @@ p.add_argument("--timeout", type=float, default=60.0)
 p.add_argument("--enable", action="store_true")
 p.add_argument("--disable", action="store_true")
 p.add_argument("--json", action="store_true")
+p.add_argument("--no-cache", action="store_true",
+               help="ricostruisci Atlas slim senza cache disco Fase216")
 a = p.parse_args()
 
-atlas = build_atlas(ROOT)
+# Fase216: search/list/index/status da cache slim fingerprint mtime;
+# show/plan/activate/use/deactivate Atlas completo fresco.
+if a.cmd in ("list", "search", "index", "status"):
+    atlas, _cache_meta = load_or_build_atlas(ROOT, use_cache=not a.no_cache)
+else:
+    atlas = build_atlas(ROOT)
 if a.cmd == "index":
     print(compact_index(atlas, ROOT))
     raise SystemExit(0)

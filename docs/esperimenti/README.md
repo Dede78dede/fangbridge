@@ -42,9 +42,9 @@ Formato comune: ipotesi, baseline, trigger, sicurezza, metriche, promozione, rol
   (`scripts/fang-sandbox`, fail-closed, fughe rete/fs/env bloccate,
   smoke MCP reale); eval 35/35 con runner locale equivalente.
   Promptfoo non installato (0.128.0: 36,5 MB unpacked + dipendenze
-  pesanti/telemetria, RAM dede limitata): config generata pronta,
+  pesanti/telemetria, RAM local-host limitata): config generata pronta,
   blocco in REGISTRO-SCARTI. Fix gate rm da eval. Revisione: uso reale
-  sandbox su MCP sperimentali; Promptfoo solo fuori dede/finestra
+  sandbox su MCP sperimentali; Promptfoo solo fuori local-host/finestra
   dedicata con riverifica dimensione.
 
 ## task-observer
@@ -121,7 +121,7 @@ Formato comune: ipotesi, baseline, trigger, sicurezza, metriche, promozione, rol
   mediana warm 16,99 s/task, picco RSS 206 MB. Gate non passato:
   scarto runtime registrato, artefatto offline riproducibile
   (ADR 0015, docs/66). Revisione: solo con RAM >=~1 GB entrambi
-  i runtime stesso gate, o modello acc>=7/8 e mediana<=5 s su dede.
+  i runtime stesso gate, o modello acc>=7/8 e mediana<=5 s su local-host.
 Riprova RAM libera post-riavvio: Ollama 3/8 mediana 4,71 s,
   llama 5/8 mediana 10,28/6,37 s (2/4 thread): scarto confermato.
 

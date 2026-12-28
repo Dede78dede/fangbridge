@@ -5,12 +5,12 @@ Regressioni riproducibili per trigger meta-router, gate L1 e skill,
 
 ## Stato Promptfoo
 
-Promptfoo **non è installato** su dede e non è stato installato in questa
+Promptfoo **non è installato** su local-host e non è stato installato in questa
 fase: verificato 2026-12-21, `promptfoo@0.128.0` ha unpacked size
 36.522.845 byte per il solo pacchetto, con dipendenze pesanti
 (express, socket.io, drizzle-orm, @libsql/client, SDK OpenAI/Anthropic,
 posthog-node telemetria, OpenTelemetry) — installazione stimata centinaia
-di MB e RAM di avvio incompatibile con dede (N4200, ~1 GB RAM libera,
+di MB e RAM di avvio incompatibile con local-host (N4200, ~1 GB RAM libera,
 sessione operator attiva). Blocco registrato in `docs/REGISTRO-SCARTI.md`
 e scheda `docs/esperimenti/README.md`.
 
@@ -37,7 +37,7 @@ scripts/fang-eval --json          # report JSON
 - `promptfooconfig.yaml` — config Promptfoo generata da `cases.json`
   (`scripts/fang-eval --write-promptfoo-config`, sync verificato da test).
   Provider `file://provider.py`, asserzioni javascript su output JSON.
-  Quando Promptfoo sarà disponibile (fuori dede o finestra dedicata):
+  Quando Promptfoo sarà disponibile (fuori local-host o finestra dedicata):
   `npx promptfoo@0.128.0 eval -c evals/promptfooconfig.yaml` — prima
   riverificare dimensione/versione, mai provider LLM a pagamento per
   queste regressioni deterministiche.
@@ -86,7 +86,7 @@ non passato). Esito 2026-12-22: Ollama 0/8 memory-guard, llama
 
 pulseengine_results.json: gate dichiarato prima (avvio mediano
 <50 ms, RSS <15 MB, parita' 4 tool), metodo e numeri registrati su
-dede (prototipo fuori repo ~/workspace/pulseengine-prototype,
+local-host (prototipo fuori repo ~/workspace/pulseengine-prototype,
 baseline Python fang_mcp_common). Esito 2026-12-22: gate superato
 3,213 ms / 2,416 MB vs 85,967 ms / 12,730 MB; nessuna wiring
 (docs/67, ADR 0016).

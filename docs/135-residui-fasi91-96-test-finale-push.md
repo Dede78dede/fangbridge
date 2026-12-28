@@ -3,7 +3,7 @@
 Data 2026-12-25. operator: risolvere residui, recap bloccanti, test finale
 effettivo pass all green, aggiornare documenti/metadati/flag/config,
 preparare push. Push vero solo conferma operator dopo recap; pinning
-`docs/deepseek-pinning-monitor.md` esclusa sempre. Verifica PRIVATE
+`docs/local-network-monitor.md` esclusa sempre. Verifica PRIVATE
 fangbridge gia fatta al primo push: non ripeterla salvo cambio
 remote/repo o dubbio concreto (chiarimento operator 2026-12-25).
 

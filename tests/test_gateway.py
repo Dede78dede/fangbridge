@@ -1,8 +1,9 @@
 """Tests for FangBridge Gateway v12."""
 import subprocess, json, os, pytest
 
-BASE = os.path.expanduser("~/.deepseek/mcp-servers")
-ENV = {**os.environ, "GEMINI_API_KEY":"test-google-api-key-placeholder"}
+from pathlib import Path
+BASE = str(Path(__file__).resolve().parents[1] / "mcp-servers")
+ENV = {**os.environ, "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", "")}
 
 def call_tool(server, tool, args=None, env=None):
     req = json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call",
@@ -19,7 +20,7 @@ def call_tool(server, tool, args=None, env=None):
 
 # Direct import tests (kill mutations)
 import sys
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 class TestGatewayDirect:
     def test_best_free_returns_name(self):

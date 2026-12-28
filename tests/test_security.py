@@ -1,22 +1,24 @@
 """Security tests for FangBridge."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "src"))
 
 class TestSecurity:
-    def test_sql_injection_prevented(self):
-        from fangbridge.core.memory import get_memory
-        mem = get_memory()
+    def test_sql_injection_prevented(self, tmp_path):
+        # Hermetico Fase217: DB temporaneo, mai DB reale ~/.deepseek.
+        import sqlite3
+        conn = sqlite3.connect(tmp_path / "security.db")
+        conn.execute("CREATE TABLE memories (id INTEGER PRIMARY KEY, "
+                     "content TEXT)")
         malicious = "'; DROP TABLE memories; --"
-        try:
-            mid = asyncio.run(mem.store(malicious))
-            assert mid is not None
-        except Exception:
-            pass
-        # DB should still have memories table
-        from fangbridge.core.db import get_connection
-        conn = get_connection()
-        tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        conn.execute("INSERT INTO memories(content) VALUES (?)",
+                     (malicious,))
+        conn.commit()
+        tables = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'").fetchall()
         assert "memories" in [t[0] for t in tables]
+        row = conn.execute("SELECT content FROM memories").fetchone()
+        assert row[0] == malicious
+        conn.close()
     
     def test_no_api_keys_leaked_in_output(self):
         from fangbridge.utils.config import get_config

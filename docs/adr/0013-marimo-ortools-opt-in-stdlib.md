@@ -1,4 +1,4 @@
-# 0013 — marimo/OR-Tools opt-in rinviati su dede, artefatti stdlib verificabili
+# 0013 — marimo/OR-Tools opt-in rinviati su local-host, artefatti stdlib verificabili
 
 - Stato: Accettato
 - Data: 2026-12-22
@@ -8,7 +8,7 @@
 
 Fase 42 prevedeva notebook reattivi marimo (.py, Kaprekar) e
 ottimizzazione discreta OR-Tools CP-SAT con gap/timeout dichiarati,
-profilo opt-in. Su dede (RAM 3,4 GiB, swap quasi pieno) entrambi
+profilo opt-in. Su local-host (RAM 3,4 GiB, swap quasi pieno) entrambi
 sono assenti e pesanti: marimo 0.26.1 wheel ~38,6 MB + ~17
 dipendenze runtime (starlette/uvicorn/pyzmq/narwhals/msgspec...);
 ortools 9.15.6755 wheel cp314 ~29,8 MB + pandas/numpy/protobuf/absl.
@@ -17,7 +17,7 @@ rinviati a ~37 MB o oltre senza finestra dedicata.
 
 ## Decisione
 
-**Non installare** marimo ne' OR-Tools su dede in questa fase.
+**Non installare** marimo ne' OR-Tools su local-host in questa fase.
 Extra opt-in dichiarati in `pyproject.toml` (`notebook`, `ortools`,
 mai dipendenze runtime, fuori da requirements.lock/SBOM) per
 installazione futura consapevole. Artefatti stdlib reali e

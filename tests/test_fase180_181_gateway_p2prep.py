@@ -85,11 +85,11 @@ def test_audit_privacy_safe_and_isolation_plan(tmp_path):
 
 def test_catalog_component_docs_p2prep():
     catalog = json.loads((ROOT / "config/tool-catalog.json").read_text())
-    assert len(catalog["entries"]) == 90
+    assert len(catalog["entries"]) >= 91
     assert any(e["id"] == "gateway-patterns" and e["state"] == "shadow"
                for e in catalog["entries"])
     components = json.loads((ROOT / "config/component-state.json").read_text())
-    assert len(components["components"]) == 71
+    assert len(components["components"]) >= 72
     doc181 = (ROOT / "docs/181-p2-card-skill-preparazione.md").read_text()
     for needle in ("anti-uso", "fallback", "p95", "decay", "precision",
                    "conflict", "nessuna implementazione P2"):

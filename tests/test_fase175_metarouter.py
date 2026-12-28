@@ -68,8 +68,8 @@ def test_initialize_tools_schema_status_search_show_plan(tmp_path):
         assert chars / 4 < 700, f"schema {chars} chars ~{chars/4} token"
         status = c.tool("fang_status")
         assert status["state"] == "shadow"
-        assert status["counts"]["capabilities"] == 90
-        assert status["counts"]["components"] == 71
+        assert status["counts"]["capabilities"] == len(json.loads((ROOT / "config/tool-catalog.json").read_text())["entries"])
+        assert status["counts"]["components"] == len(json.loads((ROOT / "config/component-state.json").read_text())["components"])
         assert status["counts"]["mcp_profiles"] == 13
         assert sorted(status["runtime_servers"]) == [
             "Engram", "codebase-memory", "fangbridge-contract"]

@@ -112,7 +112,7 @@ segreti sono riferiti solo per nome (es. `TAVILY_API_KEY`,
 ## LIVE
 
 - HEAD di partenza: `3f11c22` (Fase61), unico modificato pre-esistente:
-  `docs/deepseek-pinning-monitor.md` (escluso da questa fase, non
+  `docs/local-network-monitor.md` (escluso da questa fase, non
   committato).
 - File Fase62 toccati: `mcp-servers/fang_mcp_common.py`,
   `tests/test_fase36_mcp_common.py`, `docs/84-fase62-mcp-common-params.md`.

@@ -103,7 +103,7 @@ except: pass
 $PYTHON -c "
 import urllib.request, json
 try:
-    req = urllib.request.Request('https://huggingface.co/spaces/example-owner/fangbridge-webui',
+    req = urllib.request.Request('https://huggingface.co/spaces/dede78/fangbridge-webui',
                                  headers={'User-Agent': 'FangBridge/8.2.0'})
     with urllib.request.urlopen(req, timeout=8) as r:
         print(f'[pre-turn] HF Space: ONLINE ({r.status})')
@@ -236,7 +236,7 @@ try:
     method = det.get('method', '?')
     translated = det.get('translated', False)
     flag = '🌐' if translated else ''
-    webui_url = "https://huggingface.co/spaces/example-owner/fangbridge-webui"
+    webui_url = "https://huggingface.co/spaces/dede78/fangbridge-webui"
     if activated or contextual:
         print(f'[pre-turn] Skills{flag} [{method}]: activate={activated} contextual={contextual}')
     print(f'[pre-turn] WebUI: {webui_url}')

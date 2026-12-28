@@ -30,7 +30,7 @@ SEARCH_MAX_HITS = 50
 LINE_MAX_CHARS = 240
 SENSITIVE_NAME = re.compile(
     r"(^\.env($|\.)|secret|credential|token|\.pem$|\.key$|id_rsa|"
-    r"pinning|password)", re.IGNORECASE)
+    r"pinning|local-network-monitor|password)", re.IGNORECASE)
 SKIP_DIRS = {".git", "__pycache__", ".venv", "node_modules", ".mypy_cache"}
 
 

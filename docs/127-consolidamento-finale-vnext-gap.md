@@ -1,7 +1,7 @@
 # 127 — Consolidamento finale vNext R0-R8 e gap Fasi91-96
 
 Data 2026-12-25. HEAD verificato 377a764, 9 commit locali ahead
-origin b6b5880, pinning docs/deepseek-pinning-monitor.md unica modifica
+origin b6b5880, pinning docs/local-network-monitor.md unica modifica
 residua esclusa per sempre. Nessun push senza operator e riverifica repo
 PRIVATE immediata.
 

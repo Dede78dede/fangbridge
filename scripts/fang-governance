@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Fasi224-226 superficie frozen | KPI ledger | docs vivi link-check."""
+import argparse, json, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.governance import docs_index, kpi, link_check, surface
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["surface", "kpi", "docs-index", "link-check"])
+a = p.parse_args()
+out = {"surface": surface, "kpi": kpi, "docs-index": docs_index,
+       "link-check": link_check}[a.cmd](ROOT)
+print(json.dumps(out, indent=2, ensure_ascii=False))
+raise SystemExit(0 if out.get("ok", True) else 1)

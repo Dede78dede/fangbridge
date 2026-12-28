@@ -528,3 +528,19 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
 ## Provider trial 2026-12-27 — AI21 scartata, Baseten prossima condizionata
 - AI21: SCARTATA per decisione operator. Motivo: trial breve/credito a scadenza e privacy trial debole rispetto a Inferway/Malibu free gia attivi; non vale registrazione, chiave o wiring. Rimossa dalla coda registrazioni; riattivazione solo nuova evidenza free stabile/no-card/privacy accettabile + gate operator.
 - Baseten: prossima in coda, solo condizionata: crediti/modelli Model APIs, no carta, no dedicated deployment, hard-stop/auto-billing verificati da operator prima chiave; PUBLIC shadow eval.
+
+## Provider trial 2026-12-28 — Baseten completata Fase189
+
+- Baseten non scartata: chiave operator installata secrets.env600, eval PUBLIC Model APIs shadow doc189. Residuo gate console: saldo crediti, carta assente, Enforce budget; mai dedicated/training.
+
+## Fase230 (2026-12-28) — AirLLM e Sarashina scartate
+
+- AirLLM: SCARTATA. Router commerciale senza token free, modelli a
+  pagamento (fuori criterio free/no-card); variante OSS locale richiede
+  GPU/VRAM, local-host CPU-only 3,3 GB RAM inadatta, nessuna installazione.
+  Riattivazione solo nuova evidenza free stabile no-card EU/Italia con
+  privacy accettabile, o hardware GPU adeguato, + gate operator.
+- Sarashina: SCARTATA per decisione operator. Solo residenti Giappone
+  (account Italia/EU non eleggibile), condizioni non GDPR/EU e uso dei
+  dati per training. Riattivazione solo eleggibilita EU/Italia e
+  no-training/GDPR verificati + gate operator. Doc230.

@@ -29,7 +29,7 @@ evidenza e nuovo ADR:
 - WebUI/OpenFang/consciousness auto-avviati senza evidenza;
 - nuovi runtime agente (DSH come runtime, DSHBox): DSH resta
   riferimento/plugin selettivi;
-- motori KG/RAG vettoriali pesanti su dede; SLM locale come
+- motori KG/RAG vettoriali pesanti su local-host; SLM locale come
   cervello CodeWhale;
 - ono-sendai TUI finche' Promptfoo non lascia gap (ADR 0008).
 

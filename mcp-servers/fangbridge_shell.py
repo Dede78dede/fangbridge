@@ -120,7 +120,7 @@ def shell_status() -> dict:
         "memory_tiers": stats,
         "ollama_models": _ollama_models(),
         "token_saving": "~90% vs cloud-only",
-        "webui": "https://huggingface.co/spaces/example-owner/fangbridge-webui",
+        "webui": "https://huggingface.co/spaces/dede78/fangbridge-webui",
         "ms": int((time.time() - t0) * 1000),
     }
 
@@ -490,10 +490,10 @@ def shell_zero(cmd: str) -> dict:
 
 def shell_webui() -> dict:
     return {
-        "hf_space": "https://huggingface.co/spaces/example-owner/fangbridge-webui",
+        "hf_space": "https://huggingface.co/spaces/dede78/fangbridge-webui",
         "description": "FangBridge WebUI — 276 skill ECC, detector v2.0, dashboard pubblica",
         "note": "Demo interattiva con skill detection. Apri nel browser.",
-        "url": "https://huggingface.co/spaces/example-owner/fangbridge-webui",
+        "url": "https://huggingface.co/spaces/dede78/fangbridge-webui",
     }
 
 

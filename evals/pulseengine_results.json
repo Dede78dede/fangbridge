@@ -1,7 +1,7 @@
 {
   "phase": 47,
   "date": "2026-12-22",
-  "provenance": "benchmark misurato su dede, prototipo fuori repo ~/workspace/pulseengine-prototype (D1/ADR 0006); numeri registrati, test senza cargo",
+  "provenance": "benchmark misurato su local-host, prototipo fuori repo ~/workspace/pulseengine-prototype (D1/ADR 0006); numeri registrati, test senza cargo",
   "gate_declared_before": {
     "rust_startup_median_ms_max": 50.0,
     "rust_rss_median_mb_max": 15.0,

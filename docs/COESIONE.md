@@ -720,7 +720,7 @@ doc155 roadmap integrazione idee 151-154.
 eval-cascade-context: dashboard aggiornata, session-pack 10 task reali PUBLIC/INTERNAL, rubrica qualita/verifier, domande minime operator, nessun outcome sintetico/promozione/push. Doc156.
 
 ## Frontend session reale doc157 (2026-12-26)
-launcher-dashboard: evidenze tecniche avvio/auth/reconnect/stop su porte isolate, nessun secondo stato/residuo; qualita operator1 registrata doc158, approvazione E2E non dimostrata, nessun outcome sintetico/promozione/push. Doc157.
+launcher-dashboard: evidenze tecniche avvio/auth/reconnect/stop su porte isolate, nessun secondo stato/residuo; qualita Andrea1 registrata doc158, approvazione E2E non dimostrata, nessun outcome sintetico/promozione/push. Doc157.
 
 ## Frontend outcome dashboard doc158 (2026-12-26)
 eval-cascade-context/launcher-dashboard: outcome id14 pro/internal ok qualita1 critico no treatment, dashboard validi11, readiness invariata non eleggibile; base esperienza precedente confermata, shadow resta shadow. Doc158.
@@ -783,3 +783,61 @@ malibu-provider: chiave operator secrets.env600 backup600 upload rimosso, quota 
 
 ## Fase188 AXLE eval live shadow PUBLIC (2026-12-27)
 axle-lean: chiave operator secrets.env600 backup600 upload rimosso, environment lean-4.28.0, check valida OK verify_proof OK sorry failed_declarations[t] con wrapper ok corretto a richiedere failed vuoto, share_url vietato, quota UNKNOWN, shadow nessuna promozione/push. Catalogo90 componenti71 docs80-188. Doc188.
+
+## Fase189 Baseten eval live shadow PUBLIC (2026-12-28)
+baseten-provider: chiave operator secrets.env600 backup600 upload rimosso, Model APIs DeepSeek V4 Flash models200/26 eval PUBLIC json/reason/tool/stream OK adapter3/4 usage1104, crediti iniziali importo/saldo/budget Enforce console da confermare, mai dedicated/training, shadow nessuna promozione/push. Catalogo91 componenti72 docs80-189. Doc189.
+lane-allocator: Fase206 allocatore corsie shadow bypass deterministic free PUBLIC locale INTERNAL evidence300 meta-router occasionale Atlas max3 gate promozione beneficio >=10% nessuna regressione min10 coppie zero-pay rollback core-lite. Catalogo92 componenti73 doc206.
+lane-allocator-public10: Fase209 altre5 coppie PUBLIC Inferway free evidence+skeleton gate token totali mediano +33,6% qualita .50->.90 latenza -57,2% turni0 critici0 eligible non promosso gate operator; Fase210 adozione config/gate token totali solo cella PUBLIC evidence+skeleton shadow promoted=false. Doc209-210.
+
+capability-passport: Fase208 passport misurato shadow DeepSeek CodeWhale provider tool probe locali zero-pay envelope egress negative TTL Atlas allocatore gate promozione beneficio >=10% nessuna regressione rollback core-lite. Catalogo93 componenti74 doc208.
+lane-allocator-public-promoted: Fase211 operator attiva sola cella PUBLIC evidence+skeleton promoted=true gate token totali33,6% qualita.50->.90 latenza-57,2% critici0; mode shadow globale INTERNAL/SECRET/bypass/critical invariati rollback promoted=false. Doc211.
+
+## Fase214 ledger unico passport TTL + Fase215 cella INTERNAL discovery (2026-12-28)
+unified-ledger: append-only 600 outcome/provider/executor/budget/lane/passport import idempotente sorgenti read-only backup600 dashboard celle TTL free-pool gate da ledger; passport locali refresh probe ok provider cached stale dichiarato. internal_complex_discovery: 10 coppie zero-pay token mediano +80,9% qualita pari critici0 latenza +1661% FAIL eligible=false promoted=false shadow; INTERNAL semplice bypass, PUBLIC promossa invariata. Catalogo94 componenti75 doc214-215.
+
+## Fase216 cache Atlas disco + re-run gate INTERNAL (2026-12-28)
+load_or_build_atlas cache slim fuori repo700/600 fingerprint mtime/size 639 sorgenti config/MCP/skill dir+file/ledger/moduli/data, validazione stat lista salvata, payload card-array hay precomputata; broker search/list/index/status+hook+cell_eval cached, show/plan/activate/use Atlas completo fresco. Hit load 29-35ms<50, miss build ~0,8-1,0s, CLI warm ~0,44s import dichiarato. Re-run fase216d 10 coppie zero-pay ledger unico: token +80,9% qualita pari turni pari critici0, latenza +32,9% FAIL eligible=false promoted=false shadow; scelta operator promuovere accettando +1,4ms/query o restare shadow. Doc216.
+
+## Fase217 piano212 Fase1 manifest test CI lotto1 (2026-12-28)
+fang-ci-manifest generate/check config/ci-test-manifest.json 355 test in_ci_any102 fuori253 categorie euristiche dichiarate; lotto1 critico hermetico 10 file/47 test in gate CI, coverage fail_under invariato; matrice Python 3.11/3.14 scelta operator aperta. Doc217.
+
+## Fase218 piano212 Fase2 mappa rischio MCP audit (2026-12-28)
+fang-mcp-risk-map 202/202 tracciati Git (2 moduli locali gitignored *secret* fuori mappa/repo) system29 network47 write66 read61 helper1 shell_true37 sudo9, ruff E722204/S602123 baseline ratchet CI check --ruff scende solo; audit negativi executor/lane/passport INTERNAL-SECRET mai free/web test_fase218; nessun modulo live/default. Doc218.
+
+## Fase219 promozione INTERNAL discovery eccezione latenza (2026-12-28)
+operator promuove internal_complex_discovery solo complessa Atlas max3: token+80,9% qualita/turni pari critici0, latenza relativa+32,9% FAIL eligible=false resta, eccezione assoluta1,4ms<=2,0ms promoted=true; semplice bypass/deterministic SECRET blocked mode shadow rollback promoted=false. Doc219.
+
+## Fase220 matrice Python + lotto2 test CI (2026-12-28)
+CI 3.12/3.13/3.14 classifier/requires>=3.12 ruff py312, 3.11 non dichiarato finche dev-lock/CI non provano; lotto2 14 gateway/router critici in gate path hermetici test router overlay learned vNext manifest batch2. Doc220.
+
+## Fase221 MCP system quality ratchet (2026-12-28)
+27 moduli system ruff E72264/S60267 mypy244/16file baseline quality_baseline_system check --quality CI scende solo; fix shell/sudo per modulo finestre successive nessun live/default. Doc221.
+
+## Fase222 piano219 A footprint PSS safe-mode (2026-12-28)
+footprint-safe: PSS smaps_rollup confini residente/core/on-demand/desktop scenari Atlas cache506ms no-cache1467ms lane~440ms safe-mode read-only drill4,575s<=60 invarianti data-class, residente~4MiB desktop Chrome~905MiB CodeWhale TUI gap dichiarato, baseline config budget150 proposto non bloccante gate operator. Catalogo95 componenti76 doc222.
+
+## Fase223 piano219 B CI nightly ratchet test-select (2026-12-28)
+ci-safety: manifest359 inCI120 fuori239 critical0 nightly6 lotti223 behavior+historical quarantena slow12 obsolete4 failure visibile coverage ratchet19,5 tol0,25 test-select AST fallback policy. Catalogo96 componenti77 doc223.
+
+## Fasi224-226 piano219 C/D/E governance KPI docs vivi (2026-12-28)
+governance-kpi: superficie residente/warm/frozen/blocked one-in-one-out solo residente KPI ledger decisioni docs vivi6 indice fasi link-check archive/sync pubblico gate operator. Catalogo97 componenti78 doc224-226.
+
+## Fase227 budget150 osservabile + run celle promosse (2026-12-28)
+budget150: limite residente 150 MiB osservabile non bloccante, alert/KPI
+senza azioni automatiche; 5 run reali zero-pay per cella promossa PUBLIC
+evidence+skeleton e INTERNAL complex discovery, critici0, nessun nuovo
+gate promozione. Catalogo97 componenti78 doc227.
+
+## Fase228 sync pubblico licenze htmx SBOM (2026-12-28)
+sync-pubblico: htmx 1.9.12 vendored attribuito Zero-Clause BSD (0BSD),
+SBOM completo deterministico (dev lock, extras, Rust, CI, toolchain,
+htmx con hash), pipeline sync curato allowlist/redazioni/doppio scan/
+manifest con gate operator prima di ogni pubblicazione. Catalogo97
+componenti78 doc228.
+
+## Fase230 registro scarti AirLLM Sarashina (2026-12-28)
+AirLLM scartata (router commerciale pay, nessun free; OSS locale GPU/
+VRAM, local-host CPU 3,3 GB inadatta) e Sarashina scartata per decisione
+operator (solo residenti Giappone, non GDPR/EU, training use); nessuna
+registrazione/chiave/wiring, nessun componente/catalogo aggiunto.
+Catalogo97 componenti78 doc230.

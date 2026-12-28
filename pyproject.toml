@@ -8,14 +8,13 @@ version = "8.0.0"
 description = "Personal operating layer for LLM coding agents: MCP tools, capability atlas, meta-routing, budget and memory controls"
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 authors = [{name = "Andrea"}]
-requires-python = ">=3.11"  # tomllib stdlib
+requires-python = ">=3.12"  # Fase220: dev-lock numpy>=3.12, CI 3.12/3.13/3.14; 3.11 non dichiarato finche non provato
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Operating System :: POSIX :: Linux",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -73,7 +72,7 @@ dev = [
 
 [tool.ruff]
 line-length = 120
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "C90", "I", "N", "UP", "B", "SIM"]
@@ -116,7 +115,7 @@ markers = ["slow: test lenti/integrazione", "benchmark: benchmark"]
 
 [tool.black]
 line-length = 120
-target-version = ["py311"]
+target-version = ["py312"]  # Fase220
 
 [tool.isort]
 profile = "black"

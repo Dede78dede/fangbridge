@@ -1,0 +1,33 @@
+{
+  "budget_observable": {
+    "action_over": "alert KPI operator; nessuna azione automatica",
+    "approved_at": "2026-12-28",
+    "approved_by": "operator",
+    "blocking": false,
+    "fangbridge_resident_pss_mib_max": 150,
+    "mode": "observable",
+    "note": "bloccante solo nuova decisione operator dopo misura CodeWhale TUI+core MCP reale"
+  },
+  "date": "2026-12-28",
+  "gaps": [
+    "codewhale_core completo non misurato: TUI non attivo alla misura",
+    "confine processo euristico da cmdline"
+  ],
+  "idle_pss_mib_by_boundary": {
+    "codewhale_core": 0.12,
+    "desktop_other": 904.57,
+    "fangbridge_resident": 4.18
+  },
+  "memavailable_kib": 1534816,
+  "pressure_memory_avg10": 0.0,
+  "safe_mode_drill_s": 4.575,
+  "safe_mode_mttr_target_s": 60,
+  "scenario_ms": {
+    "atlas_search_cache": 505.9,
+    "atlas_search_no_cache": 1467.1,
+    "lane_plan_internal": 436.1,
+    "lane_plan_public": 443.0
+  },
+  "schema": "fangbridge.baseline-host/1",
+  "source": "scripts/fang-footprint snapshot|scenarios|safe-drill su local-host, zero rete"
+}

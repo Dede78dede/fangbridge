@@ -1,0 +1,3782 @@
+{
+ "schema": "fangbridge.mcp-risk-map/1",
+ "note": "governance proporzionata rischio; nessun modulo live/default da mappa; segnali AST/testo dichiarati",
+ "catalog_source": "local",
+ "counts": {
+  "total": 202,
+  "risk": {
+   "read_only": 61,
+   "write_local": 66,
+   "system": 27,
+   "helper": 1,
+   "network": 47
+  },
+  "shell_true_modules": 37,
+  "sudo_modules": 9
+ },
+ "ruff_baseline": {
+  "E722": 204,
+  "S602": 123,
+  "note": "ratchet 2026-12-28: scende solo"
+ },
+ "quality_baseline_system": {
+  "modules": 27,
+  "ruff_E722": 64,
+  "ruff_S602": 67,
+  "mypy_errors": 244,
+  "mypy_files_with_errors": 16,
+  "note": "Fase221 ratchet moduli system: scende solo"
+ },
+ "modules": {
+  "audit_multilevel.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "audit_stdout.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "auth_google.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "sudo",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": true,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "check_mcp_paths.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "claw_dbus.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "claw_ssh.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "codebase_memory_subset.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fang_log_tail.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fang_math_parser.py": {
+   "risk": "helper",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fang_mcp_common.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fang_memory_edges.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fang_memory_index.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fang_metrics.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge2api.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_a2a.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_agent_bridge.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_agent_spawner.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_android.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_apt.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "sudo"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_arxiv.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_audit.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_auth.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "FB_SECRET"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": "active"
+  },
+  "fangbridge_auto_audit.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "fangbridge_auto_debug.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_auto_discovery.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "fangbridge_autonomous_executor.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_autonomy.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_background_launcher.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_balance_manager.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_briefing_md.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_cache_warmer.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_capabilities.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_chrome_manager.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_circuit_breaker.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_cli_orchestrator.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_code.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_code_agent.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": true,
+    "network": false,
+    "write": true,
+    "env_secret_names": [
+     "DEEPSEEK_API_KEY",
+     "GEMINI_API_KEY",
+     "OPENROUTER_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_code_quality.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_codebase_map.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_codegraph.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_codewhale_analyst.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_codewhale_bridge.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_coherence_checker.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_compose.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_consciousness.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_context_offloader.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_contract.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_contract_v2.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_credentials.py": {
+   "risk": "system",
+   "data_class_max": "secret_local_only",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_cross.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_cross_level.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_dashboard.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_db.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_dbus_bridge.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_debate.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_decide.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_decision_engine.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_diag.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "sudo"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_distillation.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_doc_converter.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "sudo"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_doctor.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_dynamic_model.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_edge_mode.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_embed_onnx.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "excluded"
+  },
+  "fangbridge_embed_wasm.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "fangbridge_engram_bridge.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_engram_knowledge.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_engram_sync.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_enhancements.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_epistemic.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_error_analyzer.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_error_boundary.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "sudo"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_evo.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_export.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_fireforget.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_free_router.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_gateway_proxy.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "DEEPSEEK_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_gateway_proxy_v2.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "DEEPSEEK_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_gateway_proxy_v3.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "DEEPSEEK_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_geocoding.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_google.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_hands.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "DEEPSEEK_API_KEY",
+     "GEMINI_API_KEY",
+     "GROQ_API_KEY",
+     "NVIDIA_API_KEY",
+     "OPENROUTER_API_KEY",
+     "TOGETHER_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_hands_delegate.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": "excluded"
+  },
+  "fangbridge_hands_ensemble.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_hands_proactive.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_hands_unified.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_hcm.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_health.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_hotreload.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_it_en_dict.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_kaprekar_rag.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_lean.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_learned_router.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_log_analyzer.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_logging.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_marag.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_markitdown.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_master_index.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_math_eval.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_mcp_base.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_mcp_diag.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_mcp_generator.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_mcp_logger.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_mega_health.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_memory.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_memory_consolidation.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_memory_edges.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_memory_extractor.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "excluded"
+  },
+  "fangbridge_memory_rules.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_memory_sync.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "fangbridge_memory_thin.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_meta_router.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_metacontroller.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_metaorch.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_metarouter.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_mixture.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_ollama_background.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_ollama_functions.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_ollama_stream.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_openfang_bridge.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_optimizer.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_orchestrator.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_orchestrator_manager.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_ortools.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_os.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "sudo"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_pipelines.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_planner.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_playbooks.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_plugin_mgr.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_policy.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_ponytail.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_pr_automation.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GITHUB_TOKEN"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_precompute.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_predictive.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_predictive_prefetch.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_proc.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_prompt_optimizer.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": [
+     "DEEPSEEK_API_KEY",
+     "GEMINI_API_KEY",
+     "OPENROUTER_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_prompt_pruner.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_provider_health.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_quota_optimizer.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_rag.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_rate_limiter.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "fangbridge_roma.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_router_thin.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_sandbox.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_security.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "sudo"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_security_scan.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_self_healing.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_semantic_cache.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_semantic_router.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_sentinel.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "sudo",
+    "network_egress",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": true,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_sequential.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_session.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_shell.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_skill_activator.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_skill_connector.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_skill_detector.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_skill_orch.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_skill_registry.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_skill_tracker.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_snapshot.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_ssh_remote.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "SSH_KEY"
+    ]
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_stitch.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_sympy.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_systemops.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_telegram_gateway.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY",
+     "TELEGRAM_BOT_TOKEN"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_tokenflux.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "sudo",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": true,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "fangbridge_tui_bridge.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_tui_live.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_turn_briefing.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_unified.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_unified_gateway.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_unified_memory.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_unified_search.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_web_utils.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_websearch.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_websocket.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_wikillm.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "fangbridge_wikillm_bridge.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "excluded"
+  },
+  "fangbridge_writer.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": [
+     "JULES_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_z3.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_zero_cost.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fangbridge_zeromcp_demo.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "fix_api_keys.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "github_backup.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "FANGBRIDGE_GITHUB_TOKEN"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "google_cloud.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "network_egress",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": [
+     "FIREBASE_BROWSER_KEY",
+     "GOOGLE_CLOUD_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "intent_catalog.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "llm_gateway.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "fs_write",
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": [
+     "AIMLAPI_KEY",
+     "BLUESMINDS_API_KEY",
+     "BYTEZ_API_KEY",
+     "CEREBRAS_API_KEY",
+     "CLOUDFLARE_API_KEY",
+     "COHERE_API_KEY",
+     "DEEPSEEK_API_KEY",
+     "GEMINI_API_KEY"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "mem_context.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "openfang_local.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "picoclaw_agent.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "shell_true"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "preflight_fangbridge.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "network_egress"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "prepare_github.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "rebuild_registry.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "refactor_servers.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "stitch_governance.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "active"
+  },
+  "sys_core.py": {
+   "risk": "network",
+   "data_class_max": "public",
+   "privileges": [
+    "subprocess",
+    "shell_true",
+    "network_egress",
+    "fs_write"
+   ],
+   "signals": {
+    "shell_true": true,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": true,
+    "write": true,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "telegram_bot.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [
+    "env_secret_names_only"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": [
+     "TELEGRAM_BOT_TOKEN"
+    ]
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": "excluded"
+  },
+  "test_fangbridge.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "test_recursive.py": {
+   "risk": "write_local",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  },
+  "verify_handshake.py": {
+   "risk": "system",
+   "data_class_max": "internal",
+   "privileges": [
+    "subprocess"
+   ],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": true,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
+   "catalog_status": null
+  },
+  "zeroclaw_gateway.py": {
+   "risk": "read_only",
+   "data_class_max": "internal",
+   "privileges": [],
+   "signals": {
+    "shell_true": false,
+    "sudo": false,
+    "subprocess": false,
+    "os_system": false,
+    "network": false,
+    "write": false,
+    "env_secret_names": []
+   },
+   "gate": "profilo/restart o opt-in dichiarato",
+   "catalog_status": null
+  }
+ }
+}

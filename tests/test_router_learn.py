@@ -1,21 +1,24 @@
 """Router learning tests."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fangbridge.core.router import IntentRouter
 
 class TestRouterLearn:
     def test_learn_increases_weight(self):
+        # Contratto vNext: overlay learned, niente weights/tassonomia locale.
         r = IntentRouter()
         keyword = "uniquetestword123"
-        before = r.weights.get("code", {}).get(keyword, 0.0)
         asyncio.run(r.learn(f"this is a {keyword} query", "code"))
-        after = r.weights.get("code", {}).get(keyword, 0.0)
-        assert after > before or after == 0.1
+        assert r.learned[f"this is a {keyword} query"] == "code"
+        result = asyncio.run(r.classify(f"this is a {keyword} query please"))
+        assert result["domain"] == "code" and result["reason"] == "learned-overlay"
     
     def test_learn_creates_new_domain_entry(self):
         r = IntentRouter()
-        # "general" domain starts with empty keywords
-        assert "general" in r.weights
+        assert "general" in __import__(
+            "fangbridge.core.router", fromlist=["DOMAINS"]).DOMAINS
+        assert r.weights == {}  # legacy vuoto dichiarato, catalogo unico
     
     def test_classify_returns_confidence(self):
         r = IntentRouter()

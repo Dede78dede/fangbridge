@@ -5,7 +5,7 @@ per larghezze piccole, con stato epistemico esplicito (risultati
 esaustivi dimostrati per la larghezza dichiarata; nessuna estrapolazione).
 
 Con marimo installato (extra opt-in ``notebook`` in pyproject, NON
-installato su dede in Fase 42: wheel 0.26.1 ~38,6 MB + ~17
+installato su local-host in Fase 42: wheel 0.26.1 ~38,6 MB + ~17
 dipendenze su RAM 3,4 GiB)::
 
     marimo edit notebooks/kaprekar_marimo.py   # bind localhost, AI off

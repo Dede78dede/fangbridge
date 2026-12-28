@@ -40,6 +40,8 @@ from fangbridge.skill_registry import scan_roots
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config" / "capability-atlas.toml"
 DEFAULT_STATE = Path.home() / ".local/state/fangbridge/capability-atlas/session.json"
+DEFAULT_CACHE = (Path.home() / ".local/state/fangbridge/capability-atlas"
+                 / "atlas-search-cache.json")
 DATA_CLASSES = ("public", "internal", "secret")
 STATES = ("live", "shadow", "opt_in", "blocked", "excluded")
 CORE_MCP = ("codebase-memory", "Engram", "fangbridge-contract")
@@ -207,6 +209,13 @@ def _enrich(card: dict[str, Any]) -> dict[str, Any]:
         card["deactivate_command"] = (
             f"scripts/fang-capability deactivate {card['id']}")
     card = enrich_card_v2(card, outcome_stats())
+    try:
+        from fangbridge.capability_passport import summary as passport_summary
+        ps = passport_summary(str(card.get("id") or ""))
+        if ps and ps.get("known"):
+            card["passport"] = ps
+    except Exception:
+        pass
     card.setdefault("limits", {
         "ram_mb": card.get("ram_p95_mb", card.get("ram_mb")),
         "schema_tokens": card.get("schema_tokens"),
@@ -418,12 +427,13 @@ def _provider_cards(root: Path) -> list[dict[str, Any]]:
     if free_path.exists():
         cfg = tomllib.loads(free_path.read_text(encoding="utf-8"))
         for name, prov in sorted(cfg.get("providers", {}).items()):
-            blocked = name in ("inferway-free", "malibu-free")
+            shadow = name in ("inferway-free", "malibu-free", "baseten-credits")
+            blocked = False
             card = {
                 "id": f"provider:{name}", "atlas_id": f"provider:{name}",
                 "name": name, "kind": "provider",
-                "state": "blocked" if blocked else "opt_in",
-                "level": "L4" if blocked else "L3",
+                "state": "shadow" if shadow else "opt_in",
+                "level": "L3",
                 "when": f"modello {prov.get('model')} free-pool PUBLIC only",
                 "command": "scripts/fang-provider-shadow status",
                 "data_classes": [prov.get("max_data_class", "public")],
@@ -432,10 +442,12 @@ def _provider_cards(root: Path) -> list[dict[str, Any]]:
                 "trust": "free_remote_public_only",
                 "privileges": ["network_egress_public_only"],
                 "web_egress": True, "free_remote": True,
-                "gate": "registrazione operator chiave assente" if blocked else
+                "gate": "PUBLIC only shadow; crediti/quota; mai SECRET/INTERNAL; promozione gate operator" if shadow else
                         "PUBLIC only; quota/429; mai SECRET/INTERNAL",
-                "doc": "docs/164-fase-registrazione-operator-provider.md"
-                       if blocked else "docs/153-analisi-provider-modelscope-free-trial.md",
+                "doc": "docs/189-baseten-eval-live-shadow.md" if name == "baseten-credits" else
+                       "docs/186-inferway-eval-live-shadow.md" if name == "inferway-free" else
+                       "docs/187-malibu-eval-live-shadow.md" if name == "malibu-free" else
+                       "docs/153-analisi-provider-modelscope-free-trial.md",
                 "last_test": "free-pool config/quota dichiarata",
                 "component_owner": "free-pool-maintenance",
                 "source": "config/free-pool.toml",
@@ -503,7 +515,7 @@ def build_atlas(root: Path = ROOT, *, include_skills: bool = True,
         "total_cards": len(cards),
         "capability_states": dict(Counter(c["state"] for c in capabilities)),
         "all_states": dict(Counter(c["state"] for c in cards)),
-        "kinds": dict(Counter(c["kind"] for c in cards)),
+        "kinds": {str(k): v for k, v in Counter(c.get("kind") for c in cards).items()},
     }
     return {
         "schema": "fangbridge.capability-atlas/1",
@@ -523,9 +535,207 @@ def build_atlas(root: Path = ROOT, *, include_skills: bool = True,
     }
 
 
+def _cache_path(cache_path: Path | str | None = None) -> Path | None:
+    if cache_path:
+        return Path(cache_path).expanduser()
+    env = os.environ.get("FANGBRIDGE_ATLAS_CACHE", "")
+    if env.lower() in ("off", "none", "0"):
+        return None
+    return Path(env).expanduser() if env else DEFAULT_CACHE
+
+
+def _stat_entry(path: Path) -> str:
+    try:
+        st = path.stat()
+        return f"{path}|{st.st_size}|{st.st_mtime_ns}"
+    except OSError:
+        return f"{path}|missing"
+
+
+def _collect_source_paths(root: Path, *, include_skills: bool,
+                          skill_roots: list[Path] | None) -> list[Path]:
+    paths: list[Path] = [root / rel for rel in (
+        "config/tool-catalog.json", "config/component-state.json",
+        "config/capability-atlas.toml", "config/free-pool.toml",
+        "config/budget-policy.toml", "config/capability-passports.json",
+        # candidati locali+esempio: creazione locale invalida anche se
+        # la cache era stata costruita sugli esempi sanitizzati
+        "mcp-catalog.json", "mcp.json",
+        "config/examples/mcp-catalog.json", "config/examples/mcp.json",
+        "mcp-profiles", "config/examples/mcp-profiles")]
+    profiles_dir, _ = resolve_profiles_dir(root)
+    if profiles_dir.is_dir():
+        paths += sorted(profiles_dir.glob("*.json"))
+    here = Path(__file__).resolve().parent
+    paths += [here / name for name in (
+        "capability_atlas.py", "p2_card_skill.py",
+        "capability_passport.py", "skill_registry.py",
+        "lazy_integration.py", "discoverability.py", "cohesion_check.py")]
+    paths.append(Path.home() / ".local/state/fangbridge/outcome-ab.sqlite3")
+    if include_skills:
+        for skill_root in _skill_roots(root, skill_roots):
+            paths.append(skill_root)
+            if not skill_root.is_dir():
+                continue
+            for dirpath, _dirnames, filenames in os.walk(skill_root):
+                # dir incluse: add/remove skill cambia mtime del padre
+                paths.append(Path(dirpath))
+                if "SKILL.md" in filenames:
+                    paths.append(Path(dirpath) / "SKILL.md")
+    return paths
+
+
+def _fingerprint_entries(paths: list[Path], *,
+                         include_skills: bool) -> tuple[str, list[str]]:
+    entries = [_stat_entry(p) for p in paths]
+    entries.append(f"date|{time.strftime('%Y-%m-%d')}")
+    entries.append(f"include_skills|{include_skills}")
+    entries.sort()
+    return hashlib.sha256("\n".join(entries).encode()).hexdigest(), entries
+
+
+def atlas_sources_fingerprint(root: Path = ROOT, *,
+                              include_skills: bool = True,
+                              skill_roots: list[Path] | None = None
+                              ) -> tuple[str, int]:
+    """Fingerprint mtime/size delle fonti Atlas (Fase216).
+
+    Niente lettura contenuti: stat di config, MCP candidati/profili,
+    dir+SKILL.md, ledger outcome, moduli card e data (freshness
+    passport/decay dipendono dal giorno). mtime+size e' il contratto
+    dichiarato, non hash contenuto (edit a parita' size+mtime_ns non
+    rilevato). Validazione hit: stat della lista salvata in cache,
+    niente walk ricorsivo (18ms -> ~5ms su local-host).
+    """
+    paths = _collect_source_paths(root, include_skills=include_skills,
+                                  skill_roots=skill_roots)
+    digest, entries = _fingerprint_entries(
+        paths, include_skills=include_skills)
+    return digest, len(entries)
+
+
+def _slim_atlas(atlas: dict[str, Any]) -> dict[str, Any]:
+    """Atlas di ricerca: summary card + doc, niente payload pesanti.
+
+    Search/list/index/hook usano solo questi campi; show/plan/activate/
+    use ricostruiscono l'Atlas completo fresco (correttezza > latenza
+    per azioni occasionali). JSON pieno 1,6MB/load ~30ms, slim ~0,3MB.
+    """
+    slim = {k: atlas[k] for k in ("schema", "root", "counts", "mcp",
+                                  "config", "rules")}
+    slim["cards"] = []
+    for c in atlas["cards"]:
+        card = _summary(c) | {"doc": c.get("doc"),
+                              "atlas_id": c.get("atlas_id")}
+        # Indice ricerca precomputato: search non ricostruisce hay/id
+        # lower per 600+ card a ogni query (Fase216 latenza).
+        card["_hay"] = " ".join(str(card.get(k, "")) for k in (
+            "id", "name", "kind", "state", "when", "gate", "doc")).lower()
+        card["_id_low"] = str(card.get("id", "")).lower()
+        slim["cards"].append(card)
+    slim["slim_search_cache"] = True
+    return slim
+
+_CARD_FIELDS = ("id", "name", "kind", "state", "level", "mechanism",
+                "when", "ram_p95_mb", "schema_tokens", "cost",
+                "data_classes", "gate", "restart_required", "doc",
+                "atlas_id", "_hay", "_id_low")
+
+
+def _encode_atlas(atlas: dict[str, Any]) -> dict[str, Any]:
+    """Payload cache compatto: card come array, chiavi una volta sola."""
+    enc = {k: v for k, v in atlas.items() if k != "cards"}
+    enc["card_fields"] = list(_CARD_FIELDS)
+    enc["cards"] = [[c.get(f) for f in _CARD_FIELDS]
+                    for c in atlas["cards"]]
+    return enc
+
+
+def _decode_atlas(enc: dict[str, Any]) -> dict[str, Any]:
+    fields = enc.get("card_fields") or []
+    atlas = {k: v for k, v in enc.items() if k not in ("cards", "card_fields")}
+    atlas["cards"] = [dict(zip(fields, row)) for row in enc["cards"]]
+    return atlas
+
+
+def load_or_build_atlas(root: Path = ROOT, *,
+                        include_skills: bool = True,
+                        skill_roots: list[Path] | None = None,
+                        cache_path: Path | str | None = None,
+                        use_cache: bool = True
+                        ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Atlas slim da cache disco se fingerprint fonti invariato.
+
+    Ritorna (atlas_slim, meta): meta dichiara hit/miss/disabled/corrupt,
+    fingerprint, sorgenti, tempi. Cache fuori repo, dir700/file600,
+    scrittura atomica. Miss/corrupt ricostruisce e riscrive; nessun
+    dato segreto: solo summary card gia' presenti in Atlas.
+    """
+    t0 = time.perf_counter()
+    path = _cache_path(cache_path) if use_cache else None
+    meta: dict[str, Any] = {"cache": "disabled" if path is None else "miss",
+                            "cache_path": str(path) if path else None}
+    if path is not None and path.is_file():
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            atlas = _decode_atlas(payload["atlas"])
+            saved = payload.get("source_entries") or []
+            saved_paths = [Path(e.rsplit("|", 2)[0]) for e in saved
+                           if not e.startswith(("date|", "include_skills|"))]
+            fingerprint, _entries = _fingerprint_entries(
+                saved_paths, include_skills=include_skills)
+            meta.update({"fingerprint": fingerprint[:16],
+                         "sources": len(saved),
+                         "fingerprint_ms": round(
+                             (time.perf_counter() - t0) * 1000, 2)})
+            if (payload.get("schema") == "fangbridge.atlas-search-cache/1"
+                    and payload.get("fingerprint") == fingerprint
+                    and payload.get("root") == str(root)
+                    and payload.get("include_skills") == include_skills
+                    and isinstance(atlas.get("cards"), list)
+                    and atlas.get("slim_search_cache") is True):
+                meta["cache"] = "hit"
+                meta["load_ms"] = round(
+                    (time.perf_counter() - t0) * 1000, 2)
+                return atlas, meta
+        except Exception:
+            meta["cache"] = "corrupt_rebuilt"
+    paths = _collect_source_paths(root, include_skills=include_skills,
+                                  skill_roots=skill_roots)
+    fingerprint, entries = _fingerprint_entries(
+        paths, include_skills=include_skills)
+    meta.update({"fingerprint": fingerprint[:16], "sources": len(entries),
+                 "fingerprint_ms": round(
+                     (time.perf_counter() - t0) * 1000, 2)})
+    t1 = time.perf_counter()
+    atlas = _slim_atlas(build_atlas(root, include_skills=include_skills,
+                                    skill_roots=skill_roots))
+    meta["build_ms"] = round((time.perf_counter() - t1) * 1000, 2)
+    if path is not None:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with contextlib.suppress(OSError):
+                os.chmod(path.parent, 0o700)
+            tmp = path.with_suffix(f".tmp{os.getpid()}")
+            tmp.write_text(json.dumps(
+                {"schema": "fangbridge.atlas-search-cache/1",
+                 "fingerprint": fingerprint, "root": str(root),
+                 "include_skills": include_skills,
+                 "source_entries": entries,
+                 "built_at": int(time.time()), "atlas": _encode_atlas(atlas)},
+                ensure_ascii=False), encoding="utf-8")
+            os.chmod(tmp, 0o600)
+            tmp.replace(path)
+            os.chmod(path, 0o600)
+        except OSError as exc:
+            meta["cache_write_error"] = type(exc).__name__
+    meta["load_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+    return atlas, meta
+
+
 def compact_index(atlas: dict[str, Any] | None = None,
                   root: Path = ROOT) -> str:
-    atlas = atlas or build_atlas(root)
+    atlas = atlas or load_or_build_atlas(root)[0]
     c = atlas["counts"]
     text = (
         "[Capability Atlas FangBridge] "
@@ -595,10 +805,12 @@ def search_cards(atlas: dict[str, Any], query: str, *, limit: int = 3,
             continue
         if state and card["state"] != state:
             continue
-        hay = " ".join(str(card.get(k, "")) for k in (
-            "id", "name", "kind", "state", "when", "gate", "doc")).lower()
-        score = sum(3 if t in str(card.get("id", "")).lower() else 1
-                    for t in terms if t in hay)
+        hay = card.get("_hay") or " ".join(
+            str(card.get(k, "")) for k in (
+                "id", "name", "kind", "state", "when", "gate",
+                "doc")).lower()
+        id_low = card.get("_id_low") or str(card.get("id", "")).lower()
+        score = sum(3 if t in id_low else 1 for t in terms if t in hay)
         if score:
             scored.append((score, card))
     scored.sort(key=lambda x: (-x[0], x[1]["id"]))
@@ -980,7 +1192,7 @@ def hook_block(text: str, *, root: Path = ROOT) -> str:
     intent = chat_intent(text)
     if not intent["action"] and not intent["full_access"]:
         return ""
-    atlas = build_atlas(root, include_skills=True)
+    atlas = load_or_build_atlas(root, include_skills=True)[0]
     lines = ["[Capability Atlas: usa scripts/fang-capability; "
              f"azione={intent['action'] or 'full-access'} "
              f"scope={intent['scope']} full_access={intent['full_access']}]"]

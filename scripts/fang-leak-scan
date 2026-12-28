@@ -30,6 +30,7 @@ def changed_files(ref: str) -> list[str]:
 def tracked_files() -> list[str]:
     return sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
                   if p.is_file() and ".git" not in p.parts
+                  and "__pycache__" not in p.parts
                   and str(p.relative_to(ROOT)) not in EXCLUDE)
 
 def scan(files: list[str]) -> list[str]:

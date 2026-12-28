@@ -425,9 +425,51 @@
       "state": "shadow",
       "detail": "Fase185 Manus API v2 task lite privato clear-connectors PUBLIC only cap crediti locale ledger600 output untrusted chiave operator assente nessuna promozione default",
       "doc": "docs/185-manus-shadow-public.md"
+    },
+    {
+      "id": "baseten-provider",
+      "state": "shadow",
+      "detail": "Fase189 Baseten chiave operator secrets.env600 models200/26 adapter eval PUBLIC3/4 tool-schema/stream OK usage1104 DeepSeek V4 Flash Model APIs only saldo/budget console da confermare shadow",
+      "doc": "docs/189-baseten-eval-live-shadow.md"
+    },
+    {
+      "id": "lane-allocator",
+      "state": "shadow",
+      "detail": "Fase206/211/219 allocatore corsie shadow globale; cella PUBLIC evidence+skeleton promossa gate token33,6% qualita.50->.90 latenza-57,2%; cella INTERNAL discovery complessa promossa operator eccezione latenza assoluta1,4ms token+80,9% qualita pari eligible=false relativa+32,9% FAIL; semplice bypass SECRET blocked rollback promoted=false core-lite",
+      "doc": "docs/219-promozione-internal-discovery-eccezione-latenza.md"
+    },
+    {
+      "id": "capability-passport",
+      "state": "shadow",
+      "detail": "Fase208 Capability Passport 15 record DeepSeek CodeWhale core Atlas allocatore meta-router executor SymPy provider free probe locali zero-pay envelope egress negative TTL gate10 rollback core-lite",
+      "doc": "docs/208-capability-passport-shadow.md"
+    },
+    {
+      "id": "unified-ledger",
+      "state": "shadow",
+      "detail": "Fase214 ledger unico append-only outcome/provider/executor/budget/lane/passport import idempotente sorgenti read-only backup600 dashboard celle TTL gate da ledger; Fase215/216 cella internal_complex_discovery outcome zero-pay eligible=false; Fase219 promoted=true eccezione operator",
+      "doc": "docs/214-ledger-unico-passport-ttl.md"
+    },
+    {
+      "id": "footprint-safe",
+      "state": "shadow",
+      "detail": "Fase222 footprint PSS confini scenari safe-mode read-only drill 4,575s baseline config budget proposto non bloccante gate operator",
+      "doc": "docs/222-footprint-pss-safe-mode.md"
+    },
+    {
+      "id": "ci-safety",
+      "state": "shadow",
+      "detail": "Fase223 nightly 6 lotti 223 file quarantena slow/obsolete coverage ratchet19,5 test-select AST fallback critico",
+      "doc": "docs/223-ci-nightly-ratchet-test-select.md"
+    },
+    {
+      "id": "governance-kpi",
+      "state": "shadow",
+      "detail": "Fasi224-226 superficie frozen one-in-one-out residente KPI ledger decisioni docs vivi6 link-check archive gate operator",
+      "doc": "docs/224-226-governance-kpi-docs-vivi.md"
     }
   ],
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "note": "fonte unica stato live/shadow/opt_in/blocked/excluded; le docs referenziano, non copiano. Shadow/blocked mai dichiarati live.",
   "schema": "fangbridge.component-state/1"
 }

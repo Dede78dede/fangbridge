@@ -83,7 +83,7 @@ from fangbridge.budget_policy import cost_time_gate, load_policy
 gate = cost_time_gate(
     load_policy(), provider="deepseek", model="deepseek-v4-pro",
     allow_peak=os.environ.get("FANGBRIDGE_ALLOW_PEAK") == "1",
-    revoke_ban=os.environ.get("FANGBRIDGE_OPERATOR_REVOKE_BAN") == "1")
+    revoke_ban=os.environ.get("FANGBRIDGE_ANDREA_REVOKE_BAN") == "1")
 for reason in gate["reasons"]:
     print(reason, file=sys.stderr)
 raise SystemExit(0 if gate["allowed"] else 5)
@@ -116,7 +116,7 @@ fi
 
 if [ "$GATE_RC" != 0 ]; then
   echo "Avvio bloccato: divieto CodeWhale temporaneo o DeepSeek peak x2." >&2
-  echo "Override solo operator: FANGBRIDGE_ALLOW_PEAK=1 e/o FANGBRIDGE_OPERATOR_REVOKE_BAN=1" >&2
+  echo "Override solo operator: FANGBRIDGE_ALLOW_PEAK=1 e/o FANGBRIDGE_ANDREA_REVOKE_BAN=1" >&2
   exit 5
 fi
 if port_busy; then

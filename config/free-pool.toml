@@ -171,5 +171,16 @@ max_data_class = "public"
 [providers.malibu-free.quota]
 tpd = 1000000
 verified_on = "2026-12-25"
+[providers.baseten-credits]
+model = "deepseek-ai/DeepSeek-V4-Flash-0731"
+base_url = "https://inference.baseten.co/v1"
+api_key_env = "BASETEN_API_KEY"
+free = false
+max_data_class = "public"
+max_context_tokens = 1048576
+[providers.baseten-credits.quota]
+verified_on = "2026-12-28"
+# crediti iniziali workspace importo non pubblicato: saldo/budget Enforce da console operator
+# pricing models API 2026-12-28: input 0.13 USD/M output 0.26 USD/M cached 0.028 USD/M
 [aliases.shadow-public-eval]
-providers = ["inferway-free", "malibu-free"]
+providers = ["inferway-free", "malibu-free", "baseten-credits"]

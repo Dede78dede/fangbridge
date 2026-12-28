@@ -1,0 +1,683 @@
+{
+  "schema": "fangbridge.capability-passports/1",
+  "date": "2026-12-28",
+  "note": "Shadow zero-pay: probe locali reali, provider evidenza eval cached; passport non promuove, gate outcome10% + operator.",
+  "passports": [
+    {
+      "id": "deepseek-v4-pro-codewhale",
+      "kind": "model",
+      "state": "live",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "pay",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "uso reale CodeWhale; credito operator assente 2026-12-28",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 250000,
+        "timeout_s": 600,
+        "ram_mb": 450,
+        "max_tool_calls": 100,
+        "max_retries": 0,
+        "max_output_tokens": 8000
+      },
+      "egress": [
+        {
+          "destination": "api.deepseek.com",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "chat",
+            "agent"
+          ],
+          "max_payload_kb": 512
+        }
+      ],
+      "negative": [
+        "zero_pay_blocked_no_credit",
+        "no_introspection_weights_config",
+        "secret_values_never_in_prompt",
+        "peak_pricing_double"
+      ],
+      "fallback": "free PUBLIC o locale deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "codewhale-0.10.5",
+      "kind": "agent_runtime",
+      "state": "live",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "probe locale zero-pay 2026-12-28 fase214",
+        "probe_date": "2026-12-28",
+        "ttl_days": 30
+      },
+      "envelope": {
+        "max_tokens": 250000,
+        "timeout_s": 600,
+        "ram_mb": 450,
+        "max_tool_calls": 100,
+        "max_retries": 0,
+        "max_output_tokens": 8000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "mcp_attach_mid_session_not_demonstrated",
+        "no_pre_compact_hook",
+        "interactive_budget_soft_only"
+      ],
+      "fallback": "CLI broker/core-lite",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "git-local",
+      "kind": "deterministic",
+      "state": "live",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "probe locale zero-pay 2026-12-28 fase214",
+        "probe_date": "2026-12-28",
+        "ttl_days": 30
+      },
+      "envelope": {
+        "max_tokens": 0,
+        "timeout_s": 10,
+        "ram_mb": 50,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "no_semantic_judgment",
+        "dirty_content_not_read_by_probe"
+      ],
+      "fallback": "lettura file mirata",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "engram-core",
+      "kind": "mcp",
+      "state": "live",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "core-lite MCP schema/RSS fasi82-168",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 1200,
+        "timeout_s": 15,
+        "ram_mb": 80,
+        "max_tool_calls": 3,
+        "max_retries": 0,
+        "max_output_tokens": 1200
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "secret_not_saved",
+        "stale_memory_possible",
+        "max3_fragments"
+      ],
+      "fallback": "FTS5/file locali",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "codebase-memory",
+      "kind": "mcp",
+      "state": "live",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "core-lite schema dominante fase178",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 3200,
+        "timeout_s": 30,
+        "ram_mb": 250,
+        "max_tool_calls": 10,
+        "max_retries": 0,
+        "max_output_tokens": 4000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "schema_token_heavy",
+        "subset_recall_not_demonstrated"
+      ],
+      "fallback": "ripgrep/Atlas",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "fangbridge-contract",
+      "kind": "mcp",
+      "state": "live",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "core-lite contract fase168",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 800,
+        "timeout_s": 15,
+        "ram_mb": 80,
+        "max_tool_calls": 5,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "not_general_tool_router"
+      ],
+      "fallback": "CLI broker",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "capability-atlas",
+      "kind": "cli",
+      "state": "shadow",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "Atlas 587 card prova10/10 fase168-172",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 1500,
+        "timeout_s": 15,
+        "ram_mb": 80,
+        "max_tool_calls": 3,
+        "max_retries": 0,
+        "max_output_tokens": 1500
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "knowledge_not_benefit_proof",
+        "max3_cards",
+        "shadow_not_default"
+      ],
+      "fallback": "CLI broker/core-lite",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "lane-allocator",
+      "kind": "cli",
+      "state": "shadow",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "probe locale zero-pay 2026-12-28 fase214",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 500,
+        "timeout_s": 5,
+        "ram_mb": 30,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 800
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "router_rules_can_misclassify",
+        "other_cells_shadow_not_promoted_except_public_internal_promoted",
+        "secret_blocked"
+      ],
+      "fallback": "promoted=false + bypass core-lite",
+      "rollback": "promotion_cells.public_evidence_skeleton/internal_complex_discovery.promoted=false; core-lite + CLI broker"
+    },
+    {
+      "id": "metarouter-mcp",
+      "kind": "mcp",
+      "state": "shadow",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "schema314 PSS18.7MB A/B fase177",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 1200,
+        "timeout_s": 30,
+        "ram_mb": 80,
+        "max_tool_calls": 5,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "generic_use_privilege_risk",
+        "attach_mid_session_not_demonstrated",
+        "shadow_only"
+      ],
+      "fallback": "Atlas CLI broker",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "lazy-executor",
+      "kind": "executor",
+      "state": "shadow",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "executor/RAM shadow fase137",
+        "probe_date": "2026-12-28",
+        "ttl_days": 14
+      },
+      "envelope": {
+        "max_tokens": 1000,
+        "timeout_s": 180,
+        "ram_mb": 700,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 4000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "heavy_one_at_a_time",
+        "outcome_unknown_no_blind_retry",
+        "secret_free_web_denied"
+      ],
+      "fallback": "comando manuale operator",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "sympy-local",
+      "kind": "deterministic",
+      "state": "opt_in",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "probe locale zero-pay 2026-12-28 fase214",
+        "probe_date": "2026-12-28",
+        "ttl_days": 30
+      },
+      "envelope": {
+        "max_tokens": 0,
+        "timeout_s": 10,
+        "ram_mb": 120,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "local",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "compute",
+            "search",
+            "status"
+          ],
+          "max_payload_kb": 1024
+        }
+      ],
+      "negative": [
+        "parser_subset_only",
+        "no_eval_import_attributes"
+      ],
+      "fallback": "calcolo manuale/Wolfram PUBLIC",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "inferway-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "eval live fase186 usage783 tool/stream OK",
+        "probe_date": "2026-12-27",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 3,
+        "max_retries": 1,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "inferway-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "explore",
+            "math",
+            "draft"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_only",
+        "internal_secret_pii_denied",
+        "pack_expires_2027-01-25",
+        "reasoning_can_consume_cap"
+      ],
+      "fallback": "deterministico/Malibu/Baseten",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "baseten-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "trial",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "eval live fase189 usage1104; saldo console UNKNOWN",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 3,
+        "max_retries": 1,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "baseten-model-apis",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "explore",
+            "model_api"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_only",
+        "credits_balance_unknown",
+        "dedicated_training_denied",
+        "card_budget_console_unconfirmed"
+      ],
+      "fallback": "Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "malibu-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "eval fase187 429 tool/stream latenza23-29s",
+        "probe_date": "2026-12-27",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 90,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "malibu-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "batch_explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_only",
+        "community_non_tee",
+        "429_all_providers_busy",
+        "high_latency"
+      ],
+      "fallback": "Inferway/Baseten",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "manus-task-shadow",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "measured_prior",
+        "source": "prova PUBLIC minima fase185 credit_usage null",
+        "probe_date": "2026-12-27",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 3000,
+        "timeout_s": 600,
+        "ram_mb": 30,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 4000
+      },
+      "egress": [
+        {
+          "destination": "manus-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "async_task"
+          ],
+          "max_payload_kb": 128
+        }
+      ],
+      "negative": [
+        "public_only",
+        "not_openai_chat",
+        "credit_consumption_unknown",
+        "output_untrusted"
+      ],
+      "fallback": "free-pool chat/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    }
+  ]
+}

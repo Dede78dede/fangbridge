@@ -2,7 +2,7 @@
 
 Data 2026-12-25. operator sceglie: integra executor lazy+RAM shadow.
 Stato: implementato shadow/opt-in, nessuna promozione live/default,
-nessun push, pinning `docs/deepseek-pinning-monitor.md` esclusa sempre,
+nessun push, pinning `docs/local-network-monitor.md` esclusa sempre,
 nessun cambio OOM killer/power/router/sudo/monitor.
 
 ## Executor implementato

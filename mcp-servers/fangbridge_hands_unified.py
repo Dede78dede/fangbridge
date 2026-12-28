@@ -20,7 +20,7 @@ def _ollama_ok():
 
 def _hf_ok():
     try:
-        req=urllib.request.Request("https://huggingface.co/spaces/example-owner/fangbridge-webui",headers={"User-Agent":"FB/8.3"})
+        req=urllib.request.Request("https://huggingface.co/spaces/dede78/fangbridge-webui",headers={"User-Agent":"FB/8.3"})
         with urllib.request.urlopen(req,timeout=3) as r: return {"ok":True,"status":r.status}
     except: return {"ok":False}
 

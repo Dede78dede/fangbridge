@@ -1,25 +1,12 @@
 # FangBridge memory core
 
-Non-authoritative state: verify `config/component-state.json` and runtime.
-Core-lite live is 3 MCP servers: codebase-memory, Engram slim
-search/save, fangbridge-contract. Catalog/profiles/shadow/blocked entries
-are not active by default.
-
-Discoverability: `scripts/fang-discover route "<need>"` returns max 3
-candidates with RAM/schema/token/data-class gates; local skill registry
-max 3, no auto-install. Capability Atlas + broker:
-`scripts/fang-capability search|show|plan|use|status`.
-
-Routing: public data may use free tiers first; internal exploration uses
-a fast paid model; execution and critical/review use the strong model;
-secret data never goes to free/trial/web routes. Local tiny models are
-never the agent.
-
-Budget: headless wrapper hard cap 50k cache-miss per phase; interactive
-session is persistent multi-turn with a 250k cache-miss soft
-alert/checkpoint/auto-compact — never a forced new chat for budget.
-
-The operator owns push/spending/registration/secret gates. The system
-must work standalone under the operator's control; any external reviewer
-is optional, never a bottleneck. Shadow/opt-in promotion requires real
-outcomes and an explicit operator gate.
+Stato non autoritativo: verificare `config/component-state.json` e runtime.
+Core-lite live 3 MCP: codebase-memory, Engram slim search/save,
+fangbridge-contract. Catalogo/profili/shadow/blocked non sono attivi.
+Discoverability: `scripts/fang-discover route "<bisogno>"` max 3 con gate
+RAM/schema/token/classe dati; skill registry locale max 3, no auto-install.
+Routing: public free prima, internal explore Flash, execute Pro low,
+critical/review Pro high, secret mai free/trial/web. Ollama off/tiny: mai
+agente. Budget cap 50k cache-miss/fase, TUI soft 20k/sessione, wrapper
+headless cap duro. operator standalone/gate push-spesa-registrazioni-segreti;
+Muse certificatore opzionale. Pinning esclusa per sempre da commit/push.

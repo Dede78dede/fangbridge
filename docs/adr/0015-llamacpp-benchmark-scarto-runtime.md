@@ -7,7 +7,7 @@
 ## Contesto
 
 Fase 46 chiedeva benchmark micro-task llama.cpp contro Ollama su
-dede: promozione solo se batte Ollama in accuratezza/RAM/latenza,
+local-host: promozione solo se batte Ollama in accuratezza/RAM/latenza,
 altrimenti scarto. Condizioni reali: RAM 3,4 GiB, disponibile
 ~245-313 MB (Chrome operator attivo), swap pieno, CPU Pentium N4200
 senza AVX (backend SSE4.2). llama.cpp Debian 8681 presente in
@@ -43,7 +43,7 @@ Rollback: revert commit Fase 46, nessun config toccato.
 
 Riapertura solo con evidenza nuova sullo stesso dataset/gate:
 RAM disponibile >= ~1 GB con entrambi i runtime eseguiti a stessi
-pesi, oppure modello che su dede misuri accuratezza >= 7/8 e
+pesi, oppure modello che su local-host misuri accuratezza >= 7/8 e
 mediana warm <= 5 s/task. Finestra dedicata/Chrome chiuso o
 macchina esterna per il GGUF 1.5B. Report docs/66.
 

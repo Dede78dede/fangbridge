@@ -12,7 +12,7 @@ prima: avvio mediano < 50 ms e RSS < 15 MB con parità funzionale.
 
 ## Decisione
 
-Gate **superato con margine** su dede (30 run alternati):
+Gate **superato con margine** su local-host (30 run alternati):
 Rust avvio mediano 3,213 ms e RSS 2,416 MB contro Python
 85,967 ms e 12,730 MB (26,8x / 5,3x), parità 5/5. Build
 `cargo -j1` 25,18 s, picco ~258 MB, binario 499 KB; cache crate

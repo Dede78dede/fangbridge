@@ -72,12 +72,12 @@ def token_budget_check() -> dict:
 def check_hf_space() -> dict:
     """Check if HuggingFace Space is online."""
     try:
-        req = urllib.request.Request("https://huggingface.co/spaces/example-owner/fangbridge-webui",
+        req = urllib.request.Request("https://huggingface.co/spaces/dede78/fangbridge-webui",
                                      headers={"User-Agent": "FangBridge/8.2.0"})
         with urllib.request.urlopen(req, timeout=10) as r:
-            return {"reachable": True, "status": r.status, "url": "https://huggingface.co/spaces/example-owner/fangbridge-webui"}
+            return {"reachable": True, "status": r.status, "url": "https://huggingface.co/spaces/dede78/fangbridge-webui"}
     except Exception as e:
-        return {"reachable": False, "error": str(e)[:100], "url": "https://huggingface.co/spaces/example-owner/fangbridge-webui"}
+        return {"reachable": False, "error": str(e)[:100], "url": "https://huggingface.co/spaces/dede78/fangbridge-webui"}
 
 def health_pulse() -> dict:
     """Full health pulse for proactive monitoring."""

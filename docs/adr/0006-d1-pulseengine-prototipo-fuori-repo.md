@@ -6,7 +6,7 @@
 
 ## Contesto
 
-Toolchain rustc/cargo presente su dede; server MCP Python
+Toolchain rustc/cargo presente su local-host; server MCP Python
 stdlib-only funzionanti; nessun collo di bottiglia dimostrato
 CPU-bound in Python (colli reali: rete, contesto LLM, RAM modelli).
 Un binario Rust MCP stdio non ha dipendenze runtime e parte in
