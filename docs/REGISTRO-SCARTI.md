@@ -571,3 +571,36 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
 - Integrati shadow Fase238 doc238: BlockRun anonimo, FreeInference,
   Zhipu BigModel condizionato +39 stop real-name, Merkium, Raon opt-out,
   OpenTyphoon, Plugsky, Mixlayer, Agnes promo 2026-12-31, NovAI.
+
+## Fase245 (2026-12-28) — piattaforme esterne scartate/observe
+
+- Dify: SCARTATA su local-host, minimo 4 GiB stack multi-servizio, licenza
+  Apache modificata, duplica workflow/RAG/meta-router. Solo host separato.
+- Open WebUI: SCARTATA, terza superficie chat/RAG, duplica codewhale web.
+- OpenHands: SCARTATA su local-host, secondo agente coding circa 4 GB.
+- Maxun: SCARTATA, AGPL multi-container, RAM/cap elevati, duplica scraping.
+- Coolify: SCARTATA su local-host, PaaS Docker/root non necessario; solo VPS.
+- Supabase self-host: SCARTATA, minimo 4 GB/raccomandati 8 GB, duplica
+  SQLite/Engram. Cloud observe solo app pubblica nominata.
+- Langflow: OBSERVE, minimo 2 GB/raccomandati 4 GB; solo bisogno builder
+  visuale dimostrato e prova isolata PSS/outcome.
+- Integrati shadow Fase245 doc245: Browser Use (run bloccato sandbox),
+  Crawl4AI libreria one-shot PUBLIC, Stirling PDF on-demand loopback.
+  Nessuno residente/default/live; promozione per cella gate operator.
+
+## Fase247 (2026-12-28) — Sleepytoken/DroidPod/FreeLLMAPI/FireClaw/Firecrawl
+
+- FreeLLMAPI: SCARTATA componente, secondo router/key-store residente,
+  failover senza classe-dato/passport, duplica free-pool/meta-router.
+  Solo eventuale catalogo metadata quarantena per scoperta provider.
+- FireClaw agente Mojo: SCARTATO, secondo agente coding duplica CodeWhale.
+- Firecrawl self-host: SCARTATO su local-host, AGPL stack Docker/Redis/Postgres
+  residente; hosted opt-in PUBLIC tenuto (zero RAM locale).
+- Sleepytoken: OBSERVE componente, pattern adottato Fase247 coda serale
+  seriale approvata operator (niente mining note, merge manuale).
+  Riapertura: abbonamento quota residua + sandbox dimostrata + gate operator.
+- DroidPod: OBSERVE/blocked telefoni personali; solo Android dedicato,
+  account separati, read-only, allowlist app, webhook off, gate operator.
+- FireClaw proxy: OBSERVE componente (AGPL, residente, LLM summarizer);
+  pattern adottato Fase247 sanitizzazione deterministica zero-token.
+- Integrati shadow Fase247 doc247: web-sanitize, evening-queue.

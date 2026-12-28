@@ -431,6 +431,11 @@ pinning esclusa per sempre, sudo/monitor invariati.
 | cohesion-check | live | drift check docs/registry/profili on-demand | docs/101-fase76-coesione-docs-registry-contract.md |
 | openfang | excluded | spento riattivabile, archivio consultabile | docs/OPENFANG-STATO.md |
 | webui | excluded | inattiva per decisione operator, bind localhost | docs/COESIONE.md |
+| webui-readonly | shadow | Fase242 W1 read-only solo PC loopback 8787 manuale opt-in, legacy server.py excluded non importato | docs/242-webui-readonly-w1.md |
+| public-apis-catalog | shadow | Fase243 snapshot public-apis 549fabe MIT 2844 voci FTS offline sponsor esclusi gate per-item | docs/243-public-apis-quarantena-offline.md |
+| browser-use-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
+| crawl4ai-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
+| stirling-pdf-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
 
 
 ## Fase77 budget CodeWhale
@@ -882,3 +887,11 @@ system41/55 baseline abbassata; lotto4 14 file gate+coverage manifest
 371 inCI150 gate109 coverage140; ledger287 outcome161 celle promosse
 invariate critici0; sync238-240 candidato gate operator; key fondo lista.
 Catalogo111 componenti92 passport29 doc240.
+
+## Fase247 — web-sanitize + evening-queue (2026-12-28)
+- web-sanitize shadow: sanitizzazione web deterministica zero token,
+  quarantena injection, integrata Crawl4AI; doc247.
+- evening-queue shadow: coda serale seriale approvata operator, report
+  mattutino, merge manuale, push/deploy vietati; doc247.
+- FreeLLMAPI/FireClaw-MoJo/Firecrawl-self-host scartati;
+  Sleepytoken/DroidPod/FireClaw-proxy observe in REGISTRO-SCARTI.

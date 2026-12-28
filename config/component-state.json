@@ -551,6 +551,48 @@
       "state": "shadow",
       "detail": "Fase238 NovAI glm-4.7-flash 10 chiamate free/giorno, 5 RPM, $2 una tantum 14g non usare paid; chiave assente registrazione operator shadow PUBLIC pubblicabile",
       "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "webui-readonly",
+      "state": "shadow",
+      "detail": "Fase242 W1 read-only solo PC loopback 8787 manuale opt-in, legacy server.py excluded non importato",
+      "doc": "docs/242-webui-readonly-w1.md"
+    },
+    {
+      "id": "public-apis-catalog",
+      "state": "shadow",
+      "detail": "Fase243 snapshot public-apis 549fabe MIT 2844 voci FTS offline, sponsor/MCP esclusi, gate per-item operator",
+      "doc": "docs/243-public-apis-quarantena-offline.md"
+    },
+    {
+      "id": "browser-use-shadow",
+      "state": "shadow",
+      "detail": "Fase245 opt-in shadow gated PSS misurato, fallback playwright-public",
+      "doc": "docs/245-external-tools-shadow.md"
+    },
+    {
+      "id": "crawl4ai-shadow",
+      "state": "shadow",
+      "detail": "Fase245 opt-in shadow gated PSS misurato, fallback firecrawl-public/playwright-public",
+      "doc": "docs/245-external-tools-shadow.md"
+    },
+    {
+      "id": "stirling-pdf-shadow",
+      "state": "shadow",
+      "detail": "Fase245 opt-in shadow gated PSS misurato, fallback pdftotext/markitdown-local",
+      "doc": "docs/245-external-tools-shadow.md"
+    },
+    {
+      "id": "web-sanitize",
+      "state": "shadow",
+      "detail": "Fase247 pattern FireClaw deterministico zero token nei wrapper web, quarantena injection",
+      "doc": "docs/247-web-sanitize-evening-queue.md"
+    },
+    {
+      "id": "evening-queue",
+      "state": "shadow",
+      "detail": "Fase247 pattern Sleepytoken seriale approvata operator, report mattutino, merge manuale",
+      "doc": "docs/247-web-sanitize-evening-queue.md"
     }
   ],
   "date": "2026-12-28",

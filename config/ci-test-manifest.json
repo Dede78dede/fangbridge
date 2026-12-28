@@ -2,16 +2,16 @@
  "schema": "fangbridge.ci-test-manifest/1",
  "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
  "counts": {
-  "total": 370,
-  "in_ci_any": 149,
-  "in_ci_gate": 109,
-  "in_ci_coverage": 139,
+  "total": 375,
+  "in_ci_any": 154,
+  "in_ci_gate": 114,
+  "in_ci_coverage": 144,
   "outside_ci": 221,
   "categories": {
-   "behavior": 209,
+   "behavior": 210,
    "slow_flaky": 14,
-   "critical": 53,
-   "historical": 90,
+   "critical": 54,
+   "historical": 93,
    "obsolete": 4
   }
  },
@@ -937,6 +937,30 @@
    "batch": null
   },
   "test_fase240_hands_ssh_apt.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase243_public_apis_quarantine.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase245_external_tools_shadow.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase246_external_outcome.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase247_web_sanitize_evening_queue.py": {
    "category": "historical",
    "in_ci_gate": true,
    "in_ci_coverage": true,
@@ -2248,6 +2272,12 @@
    "category": "behavior",
    "in_ci_gate": false,
    "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_webui_readonly.py": {
+   "category": "behavior",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
    "batch": null
   },
   "test_wikillm_85.py": {

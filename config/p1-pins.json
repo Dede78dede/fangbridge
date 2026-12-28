@@ -173,5 +173,42 @@
     "status": "blocked",
     "wrapper": "scripts/fang-kokoro",
     "gate": "local-host Python3.14 incompatibile; venv3.13/model q8/RTF/RSS/italiano"
+  },
+  "browser-use": {
+    "artifact": "browser_use-1.0.12-py3-none-any.whl",
+    "version": "1.0.12",
+    "license": "MIT",
+    "sha256": "af66ab646bb28658841d8f047b358e3c99f347531ddc81a54fe30c6d61fd48ce",
+    "size_bytes": 311804,
+    "venv_path": "~/.local/share/fangbridge/p1/browser-use-1.0.12/venv",
+    "status": "shadow",
+    "wrapper": "scripts/fang-browser-use-shadow",
+    "measured": "venv233MB freeze60 probe import PSS82.7MiB 5.7s run blocked sandbox",
+    "gate": "run bloccato sandbox codice modello; mai cloud/login"
+  },
+  "crawl4ai": {
+    "artifact": "crawl4ai-0.9.7-py3-none-any.whl",
+    "version": "0.9.7",
+    "license": "Apache-2.0 + attribuzione",
+    "sha256": "467d24e60e218d1372f5d314dac0faf5e8b6983f4419a0e2a3e2732281cab949",
+    "size_bytes": 512334,
+    "venv_path": "~/.local/share/fangbridge/p1/crawl4ai-0.9.7/venv",
+    "status": "shadow",
+    "wrapper": "scripts/fang-crawl4ai-shadow",
+    "measured": "venv880MB freeze96 sintetico PSS509.6MiB 7.3s md106 example PSS536.2MiB 6.9s md953",
+    "gate": "libreria one-shot PUBLIC, no server/LLM/stealth"
+  },
+  "stirling-pdf": {
+    "artifact": "Stirling-PDF-server.jar",
+    "version": "v3.6.3",
+    "license": "open-core (core MIT)",
+    "sha256": "090d5d8445f658d2c0daba66b60442535b8a7d2ff5d6b4c112192df466d73822",
+    "size_bytes": 260590491,
+    "jar_path": "~/.local/share/fangbridge/p1/stirling-pdf-3.6.3/Stirling-PDF-server.jar",
+    "jre": "Temurin JRE 25.0.5.1+2 isolata sha256 2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf",
+    "status": "shadow",
+    "wrapper": "scripts/fang-stirling-pdf-shadow",
+    "measured": "dir440MB boot33s job pdf-text 3.1s PSS436.1MiB testo corretto",
+    "gate": "on-demand loopback job singolo; OCR esterni assenti"
   }
 }

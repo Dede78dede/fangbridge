@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Fase245 crawl4ai-shadow opt-in shadow gated, nessun residente."""
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.external_tools_shadow import main
+if __name__ == "__main__":
+    raise SystemExit(main("crawl4ai-shadow", sys.argv[1:]))

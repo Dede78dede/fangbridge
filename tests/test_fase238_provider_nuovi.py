@@ -28,9 +28,9 @@ def test_free_pool_and_registries():
     assert set(p+"-free" for p in NEW) <= set(cfg.aliases["shadow-public-eval"])
     cat=json.loads((ROOT/"config/tool-catalog.json").read_text())
     comp=json.loads((ROOT/"config/component-state.json").read_text())
-    assert len(cat["entries"])==111 and len(comp["components"])==92
+    assert len(cat["entries"])==118 and len(comp["components"])==99
     assert validate_registry(root=ROOT)["ok"] is True
-    assert validate_registry(root=ROOT)["passports"]==29
+    assert validate_registry(root=ROOT)["passports"]==32
     assert egress_decision("freeinference-provider","internal","freeinference-api")["allowed"] is False
     assert egress_decision("blockrun-provider","secret","blockrun-api")["allowed"] is False
     reg=(ROOT/"docs/REGISTRO-SCARTI.md").read_text()

@@ -3,6 +3,29 @@
 Curated for the public snapshot. The full operational history stays in
 the private repository; phase/design documents are under `docs/`.
 
+## Unreleased — curated sync candidate, phase 247 (2026-12-28)
+
+- Deterministic web sanitization (phase 247): strip hidden/script
+  content, injection scan, untrusted-data delimiting, quarantine on
+  high findings, no agent bypass; integrated in Crawl4AI shadow.
+- Approved serial evening queue (phase 247): operator-approved tasks
+  only, one running, separate branch, morning report, manual merge,
+  no push/deploy/external actions, no daemon.
+- Discard/observe registry updated (FreeLLMAPI, FireClaw-MoJo,
+  Firecrawl self-host discarded; Sleepytoken/DroidPod/FireClaw-proxy
+  observe gated).
+
+## Unreleased — curated sync candidate, phases 241-246 (2026-12-28)
+
+- Read-only WebUI control plane, loopback only (phase 242): GET-only,
+  token auth, no POST/chat/exec, legacy webui stays excluded.
+- Public-APIs catalog snapshot in offline quarantine (phase 243):
+  pinned, hashed, FTS index, no automatic calls, per-item gate.
+- External tools shadow gated (phase 245): Browser Use run blocked
+  (sandbox unproven), Crawl4AI and Stirling PDF opt-in one-shot.
+- Paired outcomes + Runtime API read-only probe (phase 246): no
+  promotion (latency/RAM regressions declared), GET allowlist only.
+
 ## Unreleased — curated sync candidate, phases 238-240 (2026-12-28)
 
 - New shadow PUBLIC providers integrated (phase 238) and Munito live

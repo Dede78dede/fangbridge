@@ -1296,6 +1296,137 @@
       ],
       "fallback": "Munito/Inferway/deterministico",
       "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "browser-use-shadow",
+      "kind": "tool",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "Fase245 probe su local-host 2026-12-28 doc245",
+        "probe_date": "2026-12-28",
+        "ttl_days": 30
+      },
+      "envelope": {
+        "max_tokens": 0,
+        "timeout_s": 180,
+        "ram_mb": 700,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "public-web-https",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "fetch"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "shadow_only",
+        "no_resident",
+        "no_default",
+        "secret_never"
+      ],
+      "fallback": "playwright-public",
+      "rollback": "rimuovi entry catalogo/componente/passport; venv/jar isolati cancellabili; core-lite invariato"
+    },
+    {
+      "id": "crawl4ai-shadow",
+      "kind": "tool",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "Fase245 probe su local-host 2026-12-28 doc245",
+        "probe_date": "2026-12-28",
+        "ttl_days": 30
+      },
+      "envelope": {
+        "max_tokens": 0,
+        "timeout_s": 180,
+        "ram_mb": 600,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "public-web-https",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "fetch"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "shadow_only",
+        "no_resident",
+        "no_default",
+        "secret_never"
+      ],
+      "fallback": "firecrawl-public/playwright-public",
+      "rollback": "rimuovi entry catalogo/componente/passport; venv/jar isolati cancellabili; core-lite invariato"
+    },
+    {
+      "id": "stirling-pdf-shadow",
+      "kind": "tool",
+      "state": "shadow",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "epistemic": {
+        "status": "measured",
+        "source": "Fase245 probe su local-host 2026-12-28 doc245",
+        "probe_date": "2026-12-28",
+        "ttl_days": 30
+      },
+      "envelope": {
+        "max_tokens": 0,
+        "timeout_s": 180,
+        "ram_mb": 500,
+        "max_tool_calls": 1,
+        "max_retries": 0,
+        "max_output_tokens": 2000
+      },
+      "egress": [
+        {
+          "destination": "local-process",
+          "data_classes": [
+            "public",
+            "internal"
+          ],
+          "purposes": [
+            "pdf-job"
+          ],
+          "max_payload_kb": 51200
+        }
+      ],
+      "negative": [
+        "shadow_only",
+        "no_resident",
+        "no_default",
+        "secret_never"
+      ],
+      "fallback": "pdftotext/markitdown-local",
+      "rollback": "rimuovi entry catalogo/componente/passport; venv/jar isolati cancellabili; core-lite invariato"
     }
   ]
 }

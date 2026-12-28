@@ -1,0 +1,38 @@
+{
+  "schema": "fangbridge.public-apis-manifest/1",
+  "source": "public-apis/public-apis",
+  "source_url": "https://github.com/public-apis/public-apis",
+  "source_commit": "549fabe7ae8938968e2fe3786e621fd1a1ce77ff",
+  "source_date": "2026-12-27T07:32:05Z",
+  "fetched": "2026-12-28",
+  "license": "MIT",
+  "license_path": "data/quarantine/public-apis/LICENSE.upstream",
+  "license_sha256": "07704fa08e479d81930b0ad53c7c1d634c766736d27f725044949f982c1c9447",
+  "snapshot_path": "data/quarantine/public-apis/README.snapshot.md",
+  "snapshot_bytes": 463307,
+  "snapshot_sha256": "39286a167b1c3ae2963631a9acdb191dc2c251fb37482c2015d37959782738ef",
+  "counts": {
+    "rows_total": 2856,
+    "rows_excluded_sponsor_mcp": 136,
+    "rows_unparsed": 0,
+    "duplicates_merged": 12,
+    "conflicts": 8,
+    "categories": 51,
+    "entries_unique": 2844,
+    "marketplace_flagged": 41,
+    "auth_no_https_yes": 1313
+  },
+  "excluded_sections": [
+    "APILayer APIs",
+    "MCP Servers"
+  ],
+  "policy": {
+    "network_at_query": false,
+    "calls_to_listed_apis": false,
+    "auto_update": false,
+    "activation": "gate_operator_per_item",
+    "data_class": "PUBLIC only",
+    "tracking_params_stripped": true,
+    "marketplace_flagged": true
+  }
+}

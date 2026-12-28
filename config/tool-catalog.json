@@ -2653,6 +2653,173 @@
       "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
       "gate": "account operator email no carta; solo PUBLIC pubblicabile; promozione outcome+gate operator",
       "name": "NovAI provider free shadow"
+    },
+    {
+      "id": "webui-readonly",
+      "state": "shadow",
+      "kind": "frontend",
+      "when": "cockpit locale read-only solo PC: health, capacita max3, budget/outcome aggregati, executor admissions",
+      "command": "scripts/fang-webui-readonly",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "webui",
+        "cockpit",
+        "readonly",
+        "dashboard",
+        "locale",
+        "pc",
+        "loopback"
+      ],
+      "doc": "docs/242-webui-readonly-w1.md",
+      "gate": "solo PC loopback token, solo GET, avvio manuale operator; niente chat/exec/remoto",
+      "name": "WebUI W1 read-only solo PC"
+    },
+    {
+      "id": "public-apis-catalog",
+      "state": "shadow",
+      "kind": "catalog",
+      "when": "discovery offline API pubbliche candidate, ricerca FTS locale zero rete",
+      "command": "scripts/fang-public-apis search",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "public-apis",
+        "catalogo",
+        "quarantena",
+        "offline",
+        "fts",
+        "discovery"
+      ],
+      "doc": "docs/243-public-apis-quarantena-offline.md",
+      "gate": "snapshot pinnato hash, sponsor esclusi, nessuna chiamata; attivazione per-item gate operator PUBLIC only",
+      "name": "Catalogo public-apis quarantena offline"
+    },
+    {
+      "id": "browser-use-shadow",
+      "name": "Browser Use shadow gated",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "browser semantico PUBLIC: probe/plan; run bloccato sandbox",
+      "command": "scripts/fang-browser-use-shadow status",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "ram_mb": 700,
+      "schema_tokens": 0,
+      "tags": [
+        "browser-use",
+        "browser",
+        "agent",
+        "shadow",
+        "public"
+      ],
+      "doc": "docs/245-external-tools-shadow.md",
+      "gate": "run bloccato finche sandbox codice modello non dimostrata; mai cloud/login/cookie/CAPTCHA/proxy pay"
+    },
+    {
+      "id": "crawl4ai-shadow",
+      "name": "Crawl4AI libreria shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "markdown pulito una pagina PUBLIC JS, confronto Firecrawl",
+      "command": "scripts/fang-crawl4ai-shadow fetch https://example.com/",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "ram_mb": 600,
+      "schema_tokens": 0,
+      "tags": [
+        "crawl4ai",
+        "crawl",
+        "markdown",
+        "scrape",
+        "shadow"
+      ],
+      "doc": "docs/245-external-tools-shadow.md",
+      "gate": "una pagina PUBLIC, Chrome sistema, no LLM key/server/stealth/proxy/deep-crawl"
+    },
+    {
+      "id": "stirling-pdf-shadow",
+      "name": "Stirling PDF on-demand shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "PDF locale on-demand loopback, confronto MarkItDown/pdftotext",
+      "command": "scripts/fang-stirling-pdf-shadow status",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 500,
+      "schema_tokens": 0,
+      "tags": [
+        "stirling",
+        "pdf",
+        "ocr",
+        "locale",
+        "shadow"
+      ],
+      "doc": "docs/245-external-tools-shadow.md",
+      "gate": "job singolo loopback spegnimento; OCR tool esterni assenti; SECRET mai; heavy RAM manager"
+    },
+    {
+      "id": "web-sanitize",
+      "name": "Sanitizzazione web deterministica",
+      "state": "shadow",
+      "kind": "security",
+      "when": "sanitizzazione deterministica contenuto web prima dell'agente, quarantena injection",
+      "command": "scripts/fang-web-sanitize",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 10,
+      "schema_tokens": 0,
+      "tags": [
+        "web",
+        "sanitize",
+        "injection",
+        "quarantena",
+        "fireclaw-pattern"
+      ],
+      "doc": "docs/247-web-sanitize-evening-queue.md",
+      "gate": "zero rete/token, SECRET mai, findings high=quarantena senza bypass agente"
+    },
+    {
+      "id": "evening-queue",
+      "name": "Coda serale seriale approvata",
+      "state": "shadow",
+      "kind": "orchestration",
+      "when": "coda serale seriale task approvati operator con report mattutino",
+      "command": "scripts/fang-evening-queue",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 10,
+      "schema_tokens": 0,
+      "tags": [
+        "coda",
+        "serale",
+        "seriale",
+        "sleepytoken-pattern",
+        "report"
+      ],
+      "doc": "docs/247-web-sanitize-evening-queue.md",
+      "gate": "solo --operator-ok, un running, merge manuale operator, push/deploy vietati, nessun daemon"
     }
   ]
 }
