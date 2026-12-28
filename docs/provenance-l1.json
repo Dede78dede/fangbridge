@@ -5,7 +5,7 @@
     "buildDefinition": {
       "buildType": "fangbridge:scripts/generate_sbom.py",
       "externalParameters": {
-        "git_commit": "4cc9541",
+        "git_commit": "4cc954199f9f662dcc9ed566c001cbd04c23e838",
         "git_dirty": false,
         "level": "SLSA Build L1 (locale, non firmata)"
       },
