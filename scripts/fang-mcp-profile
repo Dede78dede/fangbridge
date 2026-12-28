@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""FangBridge MCP profiles: core always-on + opt-in profiles.
+
+Usage:
+  fang-mcp-profile list
+  fang-mcp-profile current   (server attivi in mcp.json)
+  fang-mcp-profile show <profile|core>
+  fang-mcp-profile apply <profile|core>
+Apply merges core + profile into ~/.deepseek/mcp.json (core-lite is standalone: 3 server, no core merge) with automatic
+timestamped backup (600) and JSON validation. Restart CodeWhale after apply.
+"""
+import copy, datetime, json, os, pathlib, shutil, sys
+
+DEEP = pathlib.Path.home() / ".deepseek"
+PROFDIR = DEEP / "mcp-profiles"
+MCP = DEEP / "mcp.json"
+
+def load(path):
+    with open(path) as f:
+        return json.load(f)
+
+def write600(path, obj):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
+    os.chmod(tmp, 0o600)
+    tmp.replace(path)
+    os.chmod(path, 0o600)
+
+def profiles():
+    return sorted(p.stem for p in PROFDIR.glob("*.json"))
+
+def main(argv):
+    if len(argv) < 2 or argv[1] not in ("list", "show", "apply", "current"):
+        print(__doc__); return 2
+    cmd = argv[1]
+    if cmd == "list":
+        for name in profiles():
+            servers = load(PROFDIR / f"{name}.json").get("servers", {})
+            print(f"{name}: {len(servers)} server")
+        return 0
+    if cmd == "current":
+        servers = load(MCP).get("servers", {}) if MCP.exists() else {}
+        print(f"mcp.json: {len(servers)} server attivi")
+        for server in servers:
+            print(server)
+        return 0
+    if len(argv) < 3:
+        print("missing profile name"); return 2
+    name = argv[2]
+    path = PROFDIR / f"{name}.json"
+    if not path.exists():
+        print(f"unknown profile: {name}; available: {', '.join(profiles())}")
+        return 2
+    prof = load(path).get("servers", {})
+    if cmd == "show":
+        for server in prof:
+            print(server)
+        return 0
+    core = {} if name == "core-lite" else load(PROFDIR / "core.json").get("servers", {})
+    merged = copy.deepcopy(core)
+    for server, cfg in prof.items():
+        entry = copy.deepcopy(cfg)
+        entry.pop("_profile", None); entry.pop("_status", None)
+        entry["enabled"] = True; entry["disabled"] = False
+        merged[server] = entry
+    json.dumps(merged)  # validate serialisable
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_dir = pathlib.Path.home() / "backups-fangbridge" / f"mcp-apply-{ts}"
+    backup_dir.mkdir(parents=True, exist_ok=True); os.chmod(backup_dir, 0o700)
+    if MCP.exists():
+        shutil.copy2(MCP, backup_dir / "mcp.json")
+        os.chmod(backup_dir / "mcp.json", 0o600)
+    write600(MCP, {"servers": merged})
+    print(f"applied {name}: {len(merged)} server in mcp.json (core {len(core)} + profile {len(prof)})")
+    print(f"backup: {backup_dir}/mcp.json")
+    print("restart CodeWhale to load the new MCP set")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

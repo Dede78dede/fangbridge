@@ -1,0 +1,30 @@
+"""Advanced tests for Gateway module."""
+import sys, os, json, pytest, asyncio
+from unittest.mock import patch, MagicMock
+sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from fangbridge.core.gateway import LLMGateway, get_gateway
+
+class TestGatewayAdvanced:
+    def test_async_call_error_path(self):
+        """Async call handles missing API key gracefully."""
+        gw = LLMGateway()
+        gw.PROVIDERS = [{"name": "test", "free": True, "quota": 999, "url": "http://test"}]
+        result = asyncio.run(gw.call("hello", provider="test"))
+        assert result is not None
+    
+    def test_concurrent_failures(self):
+        """Multiple failures increment counter correctly."""
+        import urllib.request, urllib.error
+        gw = LLMGateway()
+        gw.PROVIDERS = [{"name": "test", "free": True, "quota": 999, "url": "http://test"}]
+        for _ in range(5):
+            with patch.object(urllib.request, 'urlopen', side_effect=urllib.error.URLError("x")):
+                gw._sync_call("test", "hello", "key")
+        assert gw._failures.get("test", 0) == 5
+    
+    def test_singleton_preserves_state(self):
+        """get_gateway returns same instance with preserved state."""
+        gw1 = get_gateway()
+        gw1._usage["test"] = 42
+        gw2 = get_gateway()
+        assert gw2._usage.get("test") == 42

@@ -1,0 +1,9 @@
+name = "lean-minimal"
+version = "0.1.0"
+defaultTargets = ["LeanMinimal"]
+
+# Fase 39: progetto minimo pinnato, nessuna dipendenza, niente Mathlib.
+# Toolchain in lean-toolchain; build/run solo con gate (docs/59).
+
+[[lean_lib]]
+name = "LeanMinimal"

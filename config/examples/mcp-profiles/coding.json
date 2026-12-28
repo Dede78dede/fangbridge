@@ -1,0 +1,28 @@
+{
+  "servers": {
+    "fangbridge-audit": {},
+    "fangbridge-circuit-breaker": {},
+    "fangbridge-code": {},
+    "fangbridge-code-quality": {},
+    "fangbridge-codebase-map": {},
+    "fangbridge-codegraph": {},
+    "fangbridge-contract": {},
+    "fangbridge-diag": {},
+    "fangbridge-doc-converter": {},
+    "fangbridge-epistemic": {},
+    "fangbridge-error-boundary": {},
+    "fangbridge-logging": {},
+    "fangbridge-master-index": {},
+    "fangbridge-math": {},
+    "fangbridge-mega-health": {},
+    "fangbridge-policy": {},
+    "fangbridge-sandbox": {},
+    "fangbridge-security-scan": {},
+    "fangbridge-skill-tracker": {},
+    "fangbridge-snapshot": {},
+    "fangbridge-systemops": {},
+    "fangbridge_auto_audit": {},
+    "fangbridge_auto_discovery": {},
+    "fangbridge_rate_limiter": {}
+  }
+}

@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Fase167 math governata: plan|wolfram|axle|sympy (mai core-lite).
+
+Wolfram/AXLE solo PUBLIC; evaluator Wolfram solo --operator-ok;
+AXLE senza AXLE_API_KEY in secrets.env 600 = blocked dichiarato;
+SymPy locale parser AST bounded, INTERNAL ammesso, SECRET negato.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.math_formal import (AXLE_TOOLS, SYMPY_OPS, axle_call,
+                                    plan, sympy_run, wolfram_query)
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cmd", choices=["plan", "wolfram", "axle", "sympy"])
+    ap.add_argument("action", nargs="?", default="")
+    ap.add_argument("text", nargs="?", default="")
+    ap.add_argument("--data-class", default="public",
+                    choices=["public", "internal", "secret"])
+    ap.add_argument("--operator-ok", action="store_true",
+                    help="approvazione operator per evaluator Wolfram")
+    ap.add_argument("--var", default="x")
+    ap.add_argument("--point", default="0")
+    ap.add_argument("--order", type=int, default=6)
+    ap.add_argument("--statement-file", default="")
+    ap.add_argument("--content-file", default="")
+    args = ap.parse_args()
+    if args.cmd == "plan":
+        print(json.dumps(plan(), indent=2, sort_keys=True))
+        raise SystemExit(0)
+    if args.cmd == "wolfram":
+        result = wolfram_query(args.action, args.text,
+                               data_class=args.data_class,
+                               operator_ok=args.operator_ok)
+    elif args.cmd == "axle":
+        if args.action not in AXLE_TOOLS:
+            print(f"tool AXLE fuori subset {AXLE_TOOLS}", file=sys.stderr)
+            raise SystemExit(2)
+        payload = {}
+        if args.content_file:
+            payload["content"] = Path(args.content_file).read_text(
+                encoding="utf-8")
+        elif args.text:
+            payload["content"] = args.text
+        if args.statement_file:
+            payload["formal_statement"] = Path(
+                args.statement_file).read_text(encoding="utf-8")
+        result = axle_call(args.action, payload,
+                           data_class=args.data_class)
+    else:
+        if args.action not in SYMPY_OPS:
+            print(f"operazione SymPy fuori allowlist {SYMPY_OPS}",
+                  file=sys.stderr)
+            raise SystemExit(2)
+        result = sympy_run(args.action, args.text, var=args.var,
+                           point=args.point, order=args.order,
+                           data_class=args.data_class)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    raise SystemExit(0 if result.get("ok") else 4)

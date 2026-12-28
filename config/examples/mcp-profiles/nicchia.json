@@ -1,0 +1,18 @@
+{
+  "servers": {
+    "fangbridge-context-offloader": {},
+    "fangbridge-enhancements": {},
+    "fangbridge-evo": {},
+    "fangbridge-mcp-generator": {},
+    "fangbridge-ollama-functions": {},
+    "fangbridge-optimizer": {},
+    "fangbridge-ponytail": {},
+    "fangbridge-prompt-opt": {},
+    "fangbridge-prompt-pruner": {},
+    "fangbridge-skill-connector": {},
+    "fangbridge-stitch": {},
+    "fangbridge-tokenflux": {},
+    "fangbridge-zero-cost": {},
+    "stitch_governance": {}
+  }
+}

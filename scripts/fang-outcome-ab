@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+import argparse,json,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"src"))
+from fangbridge.outcome_ab import OutcomeLedger,ab_variant
+ap=argparse.ArgumentParser();ap.add_argument("cmd",choices=["report","import-budget","record","variant"])
+ap.add_argument("--experiment",default="cascade");ap.add_argument("--task",default="")
+ap.add_argument("--route",default="flash");ap.add_argument("--outcome",default="ok")
+ap.add_argument("--data-class",default="internal");ap.add_argument("--cache-miss",type=int,default=0)
+ap.add_argument("--quality",type=float);ap.add_argument("--critical",action="store_true")
+ap.add_argument("--output-tokens",type=int,default=0);ap.add_argument("--latency-ms",type=float,default=0)
+ap.add_argument("--provider",default="");ap.add_argument("--model",default="")
+ap.add_argument("--verifier",default="");ap.add_argument("--source",default="manual")
+ap.add_argument("--variant",default=None)
+a=ap.parse_args();led=OutcomeLedger()
+try:
+ if a.cmd=="report":print(json.dumps(led.report(a.experiment if a.experiment!="cascade" else None),indent=2))
+ elif a.cmd=="import-budget":print(json.dumps({"imported":led.import_budget(),"report":led.report("codewhale-real-runs")},indent=2))
+ elif a.cmd=="variant":print(json.dumps({"variant":ab_variant(a.experiment,a.task)}))
+ else:print(json.dumps({"id":led.record(task=a.task,route=a.route,outcome=a.outcome,experiment=a.experiment,variant=a.variant,provider=a.provider,model=a.model,data_class=a.data_class,cache_miss=a.cache_miss,output_tokens=a.output_tokens,latency_ms=a.latency_ms,quality=a.quality,verifier=a.verifier,critical=a.critical,source=a.source)}))
+finally:led.close()

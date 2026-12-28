@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Fase79 DBHub opt-in personale: MCP stdio su snapshot SQLite ro.
+
+Uso: scripts/fang-dbhub-snapshot --db copia.db --data-class internal
+Crea snapshot coerente 0444 mode=ro in dir temporanea, config
+generata (execute_sql readonly+max_rows, search_objects, custom
+fang_tables), proxy allowlist + timeout duro. Mai HTTP, mai DSN
+libero, mai DB originale. Exit 2 guard, 3 blocked, 124 timeout.
+"""
+import argparse
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.diffci_dbhub import (dbhub_command, dbhub_config,
+                                     make_snapshot, proxy_dbhub)
+from fangbridge.security_cli import GuardError
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--db", required=True, type=Path)
+    ap.add_argument("--data-class", required=True,
+                    choices=["public", "internal", "secret"])
+    ap.add_argument("--max-rows", type=int, default=100)
+    ap.add_argument("--timeout", type=int, default=10)
+    args = ap.parse_args()
+    if args.data_class == "secret":
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": "data-class secret rifiutata"}),
+              file=sys.stderr)
+        raise SystemExit(2)
+    try:
+        with tempfile.TemporaryDirectory(
+                prefix="fang-dbhub-") as tmp:
+            snap = make_snapshot(args.db, Path(tmp))
+            config = Path(tmp) / "dbhub.toml"
+            config.write_text(dbhub_config(snap, args.max_rows),
+                              encoding="utf-8")
+            Path(tmp).chmod(0o555)
+            try:
+                cmd, env = dbhub_command(config)
+                code = proxy_dbhub(cmd, env, args.timeout)
+            finally:
+                Path(tmp).chmod(0o755)
+                snap.chmod(0o644)
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}), file=sys.stderr)
+        raise SystemExit(2)
+    raise SystemExit(code)

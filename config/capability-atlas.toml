@@ -1,0 +1,17 @@
+# Fasi168-172 Capability Atlas broker unico.
+# Conoscenza completa on-demand, schema residente solo indice compatto.
+[atlas]
+activation_scope_default = "task"
+session_scope_phrase = "per questa sessione"
+index_max_chars = 3600
+card_max_chars = 1400
+shadow_promotion = "never_automatic"
+mcp_attach_mid_session = "not_demonstrated_restart_assisted"
+
+[full_access]
+# Default launcher resta controllato/ask. Libero/full-access solo scelta
+# esplicita operator o FANGBRIDGE_LAUNCHER_PROFILE=libero.
+default_profile = "controllato"
+explicit_only = true
+secret_web = "deny"
+gates = ["push", "spesa", "registrazioni", "cancellazioni definitive", "segreti"]

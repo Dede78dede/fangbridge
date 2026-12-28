@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Fase81 arXiv subset interno (3 tool, API ufficiale, doc106).
+
+  scripts/fang-arxiv search "kaprekar constant" [--category math.NT]
+  scripts/fang-arxiv abstract 1706.03762
+  scripts/fang-arxiv citations 1706.03762 [--format plain]
+  scripts/fang-arxiv --schema | --cache-stats
+
+Solo PUBLIC, limiter globale 1 req/3.1s, cache metadati privata
+TTL 7g cap 50MB, nessun download PDF/LaTeX. Exit 2 guard, 3 upstream.
+Thank you to arXiv for use of its open access interoperability.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.public_research import (ArxivClient, UpstreamError,
+                                        schema)
+from fangbridge.security_cli import GuardError
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("action", nargs="?",
+                    choices=("search", "abstract", "citations"))
+    ap.add_argument("args", nargs="*")
+    ap.add_argument("--category")
+    ap.add_argument("--max-results", type=int, default=5)
+    ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--format", default="bibtex",
+                    choices=("bibtex", "plain"))
+    ap.add_argument("--data-class", default="public")
+    ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--schema", action="store_true")
+    ap.add_argument("--cache-stats", action="store_true")
+    ns = ap.parse_args()
+    client = ArxivClient()
+    try:
+        if ns.schema:
+            result = {k: v for k, v in schema().items()
+                      if k != "tools"}
+            result["tools"] = {k: v for k, v in
+                               schema()["tools"].items()
+                               if k.startswith("arxiv_")}
+        elif ns.cache_stats:
+            result = client.cache.stats()
+        elif ns.action == "search" and ns.args:
+            result = client.search(
+                " ".join(ns.args), max_results=ns.max_results,
+                category=ns.category, start=ns.start,
+                data_class=ns.data_class,
+                use_cache=not ns.no_cache)
+        elif ns.action == "abstract" and len(ns.args) == 1:
+            result = client.abstract(
+                ns.args[0], data_class=ns.data_class,
+                use_cache=not ns.no_cache)
+        elif ns.action == "citations" and ns.args:
+            result = client.citations(
+                ns.args, fmt=ns.format, data_class=ns.data_class,
+                use_cache=not ns.no_cache)
+        else:
+            ap.print_help(sys.stderr)
+            raise SystemExit(2)
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}, ensure_ascii=False),
+              file=sys.stderr)
+        raise SystemExit(2)
+    except UpstreamError as exc:
+        print(json.dumps({"status": "upstream_error",
+                          "detail": str(exc)}, ensure_ascii=False),
+              file=sys.stderr)
+        raise SystemExit(3)
+    print(json.dumps(result, ensure_ascii=False, indent=2))

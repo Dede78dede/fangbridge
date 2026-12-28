@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Least-privilege MCP launcher: load only named secrets, then exec server.
+
+Usage: fang-mcp-run <server> -- <command> [args...]
+Map: ~/.config/fangbridge/mcp-secret-map.json  {"server": ["VAR", ...]}
+Secrets: ~/.config/fangbridge/secrets.env (600). Audit names only, never values.
+"""
+import json, os, sys, pathlib, datetime
+
+HOME = pathlib.Path.home()
+SECRETS = HOME / ".config/fangbridge/secrets.env"
+MAP = HOME / ".config/fangbridge/mcp-secret-map.json"
+AUDIT = HOME / ".deepseek/logs/secret-access.jsonl"
+
+def load_env(path):
+    env = {}
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        env[k.strip()] = v.strip().strip('"').strip("'")
+    return env
+
+def main():
+    if len(sys.argv) < 4 or sys.argv[2] != "--":
+        print("usage: fang-mcp-run <server> -- <command> [args...]", file=sys.stderr)
+        return 2
+    server, cmd = sys.argv[1], sys.argv[3:]
+    mapping = json.loads(MAP.read_text()) if MAP.exists() else {}
+    names = mapping.get(server, [])
+    secrets = load_env(SECRETS) if names else {}
+    missing = [n for n in names if n not in secrets]
+    for n in names:
+        if n in secrets:
+            os.environ[n] = secrets[n]
+    try:
+        AUDIT.parent.mkdir(parents=True, exist_ok=True)
+        with AUDIT.open("a") as f:
+            f.write(json.dumps({"ts": datetime.datetime.now().astimezone().isoformat(),
+                                "server": server, "vars": names, "missing": missing}) + "\n")
+    except OSError:
+        pass
+    os.execvp(cmd[0], cmd)
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,17 @@
+# SUPERATO Fase78 da config/semgrep-rules.yml + wrapper
+# scripts/fang-semgrep-local. Regole locali proprie: niente
+# --config auto, niente pack registry.
+# Uso: semgrep scan --config config/semgrep-rules.example.yml --metrics=off --disable-version-check --jobs 1 --sarif -o /tmp/semgrep.sarif TARGET
+rules:
+  - id: fangbridge-no-shell-true
+    languages: [python]
+    severity: WARNING
+    message: subprocess con shell=True richiede revisione
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: os.system(...)
+  - id: fangbridge-no-pickle-loads
+    languages: [python]
+    severity: WARNING
+    message: pickle su input non fidato
+    pattern: pickle.loads(...)

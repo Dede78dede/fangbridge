@@ -1,0 +1,118 @@
+# Fase77 — policy budget CodeWhale automatica/dinamica.
+# Default provider/modello CodeWhale invariati: il wrapper sceglie per-run.
+schema = "fangbridge.budget-policy/1"
+enabled = true
+phase_cache_miss_cap = 50000
+# Fase184: soglia SOFT di alert/checkpoint per la chat interattiva di
+# operator, NON un cap di stop: superarla non richiede mai nuova sessione.
+# 20k era sotto il costo freddo di 1-2 turni reali (13-19k miss) e
+# rendeva la chat inutilizzabile. Auto-compact 10% (~100k contesto)
+# + checkpoint governano la lunghezza; wrapper headless invariato.
+interactive_session_cache_miss_cap = 250000
+max_ram_mb_default = 250
+max_schema_tokens_default = 3500
+warn_ratios = [0.70, 0.90, 1.00]
+# Solo wrapper headless Muse per fase; mai regola per la chat
+# interattiva operator, che resta persistente multi-turno.
+fresh_session_per_phase = true
+core_lite_servers = ["codebase-memory", "Engram", "fangbridge-contract"]
+checkpoint_max_chars = 4000
+compress_prompt_chars = 12000
+
+ledger_path = "~/.local/state/fangbridge/codewhale-budget-ledger.sqlite3"
+checkpoint_dir = "~/.local/state/fangbridge/budget-checkpoints"
+alert_path = "~/.local/state/fangbridge/codewhale-budget-alert.json"
+
+# Fase140: prompt-file/autoanalisi mai compressi di default. La cache
+# reversibile Fase72 e' volatile/in-process: exact retrieval verificata
+# nel wrapper, ma CodeWhale non puo' recuperare l'originale da handle.
+[prompt_compression]
+mode = "auto"
+prompt_file_mode = "never"
+autoanalysis_mode = "never"
+autoanalysis_markers = ["autoanalisi profonda", "prompt autoanalisi", "autoanalisi-profonda"]
+autoanalysis_cap_cache_miss = 35000
+autoanalysis_max_output_tokens = 12000
+autoanalysis_target_output_tokens = 8000
+autoanalysis_max_turns = 6
+autoanalysis_max_total_tool_calls = 8
+required_sections = ["Verdetto", "Evidenze live", "Self-model", "Formalizzazione", "Tabella estensioni", "Scenari", "PASS / FAIL / BLOCKED / UNKNOWN", "Metriche", "Decisioni per il prossimo prompt", "Conferma finale"]
+
+[classes.explore_public]
+provider = "openrouter"
+model = "openrouter/free"
+reasoning = "low"
+max_turns = 6
+max_tool_calls = 8
+tool_output_chars = 4000
+data_classes = ["public"]
+
+[classes.explore]
+provider = "deepseek"
+model = "deepseek-v4-flash"
+reasoning = "low"
+max_turns = 6
+max_tool_calls = 8
+tool_output_chars = 4000
+data_classes = ["public", "internal"]
+
+[classes.execute]
+provider = "deepseek"
+model = "deepseek-v4-pro"
+reasoning = "low"
+max_turns = 8
+max_tool_calls = 8
+tool_output_chars = 4000
+data_classes = ["public", "internal", "secret"]
+
+[classes.critical]
+provider = "deepseek"
+model = "deepseek-v4-pro"
+reasoning = "high"
+max_turns = 10
+max_tool_calls = 8
+tool_output_chars = 6000
+data_classes = ["public", "internal", "secret"]
+
+[classes.review]
+provider = "deepseek"
+model = "deepseek-v4-pro"
+reasoning = "high"
+max_turns = 6
+max_tool_calls = 8
+tool_output_chars = 4000
+data_classes = ["public", "internal", "secret"]
+
+# Fase90: DeepSeek peak lun-ven 01:00-04:00 e 06:00-10:00 UTC,
+# prezzo doppio; weekend/festivita cinesi off-peak. Display Europe/Rome.
+[peak_pricing]
+enabled = true
+timezone = "Europe/Rome"
+action = "block"
+multiplier = 2.0
+utc_weekdays = [0, 1, 2, 3, 4]
+utc_windows = [["01:00", "04:00"], ["06:00", "10:00"]]
+providers = ["deepseek"]
+openrouter_deepseek_peak = true
+chinese_public_holidays = []
+source = "DeepSeek Models & Pricing / API Docs updates"
+verified = "2026-12-25"
+
+# Prezzi off-peak USD/1M token verificati 2026-12-25; peak x2 sopra.
+# Stima wrapper, non fattura: cache-hit/miss/output da stream-json.
+[pricing."deepseek-v4-pro"]
+cache_miss = 0.66
+cache_hit = 0.022
+output = 1.98
+
+[pricing."deepseek-v4-flash"]
+cache_miss = 0.15
+cache_hit = 0.003
+output = 0.60
+
+# Divieto temporaneo operator revocato 2026-12-25 16:09 CET ("Fine revoca").
+# Meccanismo resta disponibile: riattivare enabled=true con until/reason nuovi.
+[codewhale_ban]
+enabled = false
+until = "2026-12-26T00:00:00+01:00"
+reason = "revocato da operator 2026-12-25 16:09 CET"

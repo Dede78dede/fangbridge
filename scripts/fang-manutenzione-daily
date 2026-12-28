@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""FangBridge manutenzione giornaliera — decisione operator 2026-12-22.
+
+Regole:
+- una sola esecuzione al giorno (timer systemd daily, Persistent);
+- MAI token a pagamento: le chiavi API vengono rimosse dall'ambiente dei
+  sottoprocessi, nessun passo chiama un LLM remoto;
+- passi con modello solo se locale e gratuito verificato (Ollama su
+  localhost gia' in ascolto): se non disponibile, il passo viene saltato
+  e loggato, senza avviare servizi pesanti;
+- provider-health usa solo HEAD senza autenticazione (0 token);
+- log JSONL append-only, lock anti-sovrapposizione, timeout per passo.
+Uso: fang-manutenzione-daily [--dry-run]
+"""
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+HOME = Path.home()
+BASE = HOME / ".deepseek"
+LOG = BASE / "logs" / "manutenzione-daily.jsonl"
+LOCK = BASE / "logs" / ".manutenzione-daily.lock"
+PAID_KEYS = ("DEEPSEEK_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY",
+             "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY",
+             "MISTRAL_API_KEY", "NVIDIA_API_KEY", "ZAI_API_KEY",
+             "CONTEXT7_API_KEY")
+
+
+def log(rec):
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), **rec}
+    with LOG.open("a") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(json.dumps(rec, ensure_ascii=False))
+
+
+def clean_env():
+    env = dict(os.environ)
+    for k in list(env):
+        if k in PAID_KEYS or k.endswith("_API_KEY"):
+            del env[k]
+    env["FANGBRIDGE_MANUTENZIONE"] = "daily-free-only"
+    return env
+
+
+def ollama_local_free():
+    """True solo se Ollama locale risponde gia' (gratuito, 0 token remoti)."""
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=3) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def rpc(tool):
+    return json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": tool, "arguments": {}}}) + "\n"
+
+
+# (nome, comando, stdin, timeout_s, richiede_locale_gratuito)
+STEPS = [
+    ("provider-health-head-0token", ["python3", str(BASE / "mcp-servers/fangbridge_provider_health.py")], None, 120, False),
+    ("sentinel-locale", ["python3", str(BASE / "mcp-servers/fangbridge_sentinel.py")], None, 300, False),
+    ("health-stato", ["python3", str(BASE / "mcp-servers/fangbridge_unified.py")], rpc("stato"), 60, False),
+    ("self-healing", ["python3", str(BASE / "mcp-servers/fangbridge_self_healing.py")], rpc("self_healing_run"), 120, False),
+    ("log-analyzer", ["python3", str(BASE / "mcp-servers/fangbridge_log_analyzer.py")], None, 180, False),
+    ("quota-optimizer-locale", ["python3", str(BASE / "mcp-servers/fangbridge_quota_optimizer.py")], None, 60, False),
+    ("hands-health", ["python3", "-c",
+     "import sys,asyncio; sys.path.insert(0,'%s/src'); "
+     "from fangbridge.hands.scheduler import get_scheduler; "
+     "asyncio.run(get_scheduler().run_hand('health'))" % BASE], None, 180, False),
+    ("rule-learner", ["python3", str(BASE / "automations/rule_learner.py")], None, 120, False),
+    ("jules-scheduler", ["python3", str(BASE / "automations/jules_scheduler.py")], None, 120, False),
+    ("db-vacuum", ["python3", "-c",
+     "import sqlite3; c=sqlite3.connect('%s/data/fangbridge.db'); "
+     "c.execute('PRAGMA optimize'); c.execute('VACUUM'); c.close(); print('VACUUM done')" % BASE], None, 300, False),
+    ("retention-programmata", [str(BASE / "scripts/fang-retention"), "--apply"], None, 600, False),
+    ("cache-warmer-embedding-locali", ["python3", str(BASE / "mcp-servers/fangbridge_cache_warmer.py")], None, 300, True),
+]
+
+
+def free_pool_maintenance(env, dry):
+    """Passo Fase 52b: osservazione daily sul free-pool (reversibile).
+
+    Segreti risolti per NOME (mai valori) dal wrapper esistente
+    ``fangbridge_secrets`` caricato dentro il sottoprocesso; la config
+    ``enabled=false`` produce skip+log senza consumare il pool. Mai paid:
+    l'ambiente resta ripulito (clean_env) e il pool seleziona solo provider
+    ``free=true`` (paid_fallback=false). Ritorna (ok, skip, fail).
+    """
+    name = "free-pool-maintenance"
+    mcp_servers = str(BASE / "mcp-servers")
+    src_root = str(BASE / "src")
+    code = (
+        f"import sys, json\n"
+        f"sys.path.insert(0, {mcp_servers!r})   # mcp-servers: wrapper fangbridge_secrets\n"
+        f"sys.path.insert(0, {src_root!r})   # src: fangbridge.free_pool\n"
+        "import fangbridge_secrets  # noqa: F401  risolve segreti per NOME (mai valori)\n"
+        "from fangbridge.free_pool.maintenance import run_maintenance_pool\n"
+        "print(json.dumps(run_maintenance_pool(), default=str))\n"
+    )
+    if dry:
+        log({"passo": name, "esito": "dry-run", "cmd": "run_maintenance_pool"})
+        return 1, 0, 0
+    t0 = time.time()
+    try:
+        r = subprocess.run(["python3", "-c", code], capture_output=True, text=True,
+                           timeout=120, env=env, cwd=str(BASE))
+    except subprocess.TimeoutExpired:
+        log({"passo": name, "esito": "timeout", "secondi": 120})
+        return 0, 0, 1
+    try:
+        res = json.loads((r.stdout or "").strip() or "{}")
+    except json.JSONDecodeError:
+        res = {}
+    status = res.get("status")
+    elapsed = round(time.time() - t0, 1)
+    if r.returncode == 0 and status == "ok":
+        log({"passo": name, "esito": "ok", "provider": res.get("provider"),
+             "model": res.get("model"), "outcome": res.get("outcome"),
+             "secondi": elapsed})
+        return 1, 0, 0
+    if r.returncode == 0 and status == "skipped":
+        log({"passo": name, "esito": "saltato", "motivo": res.get("reason"),
+             "secondi": elapsed})
+        return 0, 1, 0
+    log({"passo": name, "esito": "errore", "rc": r.returncode,
+         "status": status, "secondi": elapsed,
+         "out": (r.stdout or r.stderr).strip()[:200]})
+    return 0, 0, 1
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    lock_f = LOCK.open("w")
+    try:
+        fcntl.flock(lock_f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        log({"evento": "skip", "motivo": "gia in esecuzione"})
+        return 0
+    env = clean_env()
+    free_local = ollama_local_free()
+    log({"evento": "start", "dry_run": dry, "token_pagamento": "vietati",
+         "chiavi_api_rimosse": True, "locale_gratuito_disponibile": free_local})
+    ok = skip = fail = 0
+    for name, cmd, stdin, timeout, needs_free in STEPS:
+        if needs_free and not free_local:
+            skip += 1
+            log({"passo": name, "esito": "saltato",
+                 "motivo": "provider locale gratuito non disponibile; nessun fallback a pagamento"})
+            continue
+        if dry:
+            log({"passo": name, "esito": "dry-run", "cmd": cmd[1][:80]})
+            ok += 1
+            continue
+        t0 = time.time()
+        try:
+            r = subprocess.run(cmd, input=stdin, capture_output=True, text=True,
+                               timeout=timeout, env=env, cwd=str(BASE))
+            esito = "ok" if r.returncode == 0 else "errore"
+            if r.returncode == 0:
+                ok += 1
+            else:
+                fail += 1
+            log({"passo": name, "esito": esito, "rc": r.returncode,
+                 "secondi": round(time.time() - t0, 1),
+                 "out": (r.stdout or r.stderr).strip()[:200]})
+        except subprocess.TimeoutExpired:
+            fail += 1
+            log({"passo": name, "esito": "timeout", "secondi": timeout})
+    mo, ms, mf = free_pool_maintenance(env, dry)
+    ok += mo
+    skip += ms
+    fail += mf
+    log({"evento": "fine", "ok": ok, "saltati": skip, "errori": fail})
+    return 0 if fail == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

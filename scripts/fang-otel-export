@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Fase 41 — CLI export JSONL OTel GenAI (off di default, stdlib-only).
+
+Senza ``--enable`` (o env FANG_OTEL_GENAI_EXPORT=1) non scrive nulla
+ed esce 2: accendere l'export e' un atto esplicito. Nessuna rete,
+nessun collector: produce un file JSONL locale 0600 con schema
+``fangbridge.otel-genai/1`` dalle metriche esistenti in logs/
+(allowlist-only, zero prompt/segreti: vedi
+src/fangbridge/utils/otel_genai.py e docs/61-fase41-otel-schema.md).
+
+Uso:
+  fang-otel-export --list-sources
+  fang-otel-export --enable --out ~/otel-genai.jsonl
+  fang-otel-export --enable --source turn_usage --limit 100 --out out.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from fangbridge.utils import otel_genai  # noqa: E402
+
+DEFAULT_LOGS = Path.home() / ".deepseek/logs"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--enable", action="store_true",
+                        help="accende l'export (default: spento, non scrive)")
+    parser.add_argument("--out", help="file JSONL di destinazione (0600)")
+    parser.add_argument("--logs-dir", default=str(DEFAULT_LOGS))
+    parser.add_argument("--source", action="append", dest="sources",
+                        help="sorgente da esportare (ripetibile; default: tutte)")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="max righe per sorgente")
+    parser.add_argument("--list-sources", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.list_sources:
+        for name, (filename, _) in sorted(otel_genai.SOURCES.items()):
+            print(f"{name}\t{filename}")
+        return 0
+    if not args.enable and not otel_genai.export_enabled():
+        print("export spento di default: usare --enable oppure "
+              f"{otel_genai.ENV_FLAG}=1 (nessun file scritto)",
+              file=sys.stderr)
+        return 2
+    if not args.out:
+        print("--out obbligatorio con export acceso", file=sys.stderr)
+        return 2
+    try:
+        stats = otel_genai.export(args.logs_dir, args.out,
+                                  sources=args.sources,
+                                  limit_per_source=args.limit,
+                                  enabled=args.enable)
+    except (PermissionError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(json.dumps(stats, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

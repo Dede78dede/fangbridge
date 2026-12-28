@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""vNext R4 memory/storage audit and safe migration CLI."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from fangbridge.memory_storage import (audit_storage, data_lifecycle_gate,
+                                       migrate_memory_db,
+                                       secure_db_permissions)  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("audit", help="read-only metadata/owner/overlap audit")
+    mig = sub.add_parser("migrate", help="additive memory.db migration")
+    mig.add_argument("path", nargs="?", default="~/.deepseek/data/memory.db")
+    mig.add_argument("--apply", action="store_true",
+                     help="apply after automatic SQLite backup; default dry-run")
+    mig.add_argument("--backup-dir")
+    sec = sub.add_parser("secure-permissions",
+                         help="personal DB chmod 600 (dry-run default)")
+    sec.add_argument("--apply", action="store_true")
+    gate = sub.add_parser("gate", help="evaluate irreversible-action evidence gate")
+    gate.add_argument("action")
+    gate.add_argument("--explicit-gate", action="store_true")
+    gate.add_argument("--backup-verified", action="store_true")
+    gate.add_argument("--rollback-plan", default="")
+    args = parser.parse_args()
+    if args.cmd == "audit":
+        print(json.dumps(audit_storage(), indent=2, ensure_ascii=False))
+        return 0
+    if args.cmd == "secure-permissions":
+        result = secure_db_permissions(dry_run=not args.apply)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 1 if result["errors"] else 0
+    if args.cmd == "gate":
+        result = data_lifecycle_gate(
+            args.action, explicit_gate=args.explicit_gate,
+            backup_verified=args.backup_verified,
+            rollback_plan=args.rollback_plan)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0 if result["allowed"] else 2
+    result = migrate_memory_db(
+        args.path, dry_run=not args.apply, backup_dir=args.backup_dir)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

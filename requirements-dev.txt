@@ -1,0 +1,24 @@
+bandit==1.9.4
+coverage==7.14.0  # Fase35 branch coverage (versione verificata su local-host)
+# FangBridge dev/quality tools (Fase 4, 2026-12-21) - versioni verificate su local-host
+fastapi==0.168.4
+httpx==0.28.1  # compat python-telegram-bot22.8 httpx<0.29
+hypothesis==6.177.1
+mypy==2.5.0
+numpy==2.5.5
+Pint==0.26.2
+psutil==7.2.2
+pydantic==2.14.4
+pytest==9.2.0
+python-telegram-bot==22.8
+PyYAML==6.0.5
+ruff==0.17.8
+starlette==1.11.2
+# Fase32 matematica: sympy in user site-packages (python3 di sistema),
+# z3-solver nel venv esistente ~/kaprekar1/.venv; hypothesis gia' pinnata sopra
+sympy==1.14.0
+textual==8.2.8
+z3-solver==5.3.2.0
+# Fase40 Sphinx build-check (ADR 0011): versioni verificate su local-host
+myst-parser==5.2.1
+sphinx==8.2.3

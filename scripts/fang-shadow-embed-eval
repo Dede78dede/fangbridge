@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Shadow embed PUBLIC: Cloudflare bge-m3 vs Cohere vs FTS5, holdout ampio.
+
+Corpus pubblico sintetico discriminante (near-duplicate, IT/EN, parafrasi).
+Cache+ledger EmbedShadow fuori repo. Nessun default/MCP residente.
+Uso: fang-shadow-embed-eval [--offline] [--per-query N]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import resource
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from fangbridge.retrieval import (  # noqa: E402
+    CloudflareRetrieval, CohereRetrieval, DataClass, Doc, EmbedShadow,
+    Fts5Index, ProviderError, Query, metrics, rank_by_embedding,
+)
+
+TOPICS = [
+    ("photosynthesis", "Photosynthesis in leaves converts sunlight water carbon dioxide into glucose and oxygen using chlorophyll.", "how green plants make sugar from light and release oxygen"),
+    ("hash-table", "A hash table maps keys to buckets and handles collisions by chaining or open addressing.", "data structure key lookup collision buckets"),
+    ("kaprekar", "Kaprekar routine sorts four digits descending minus ascending reaching 6174 fixed point.", "digit subtraction iteration converges four digit constant"),
+    ("sourdough", "Sourdough starter is flour water culture of yeast and lactobacilli fed regularly.", "keeping bread culture alive feeding flour"),
+    ("firewall", "A firewall filters packets by address port protocol state between trusted and untrusted networks.", "blocking unwanted network packets rules ports"),
+    ("mitochondria", "Mitochondria produce ATP through oxidative phosphorylation in inner membrane cristae.", "cell organelle energy ATP production"),
+    ("violin", "Violin viola cello double bass form bowed string family tuned fifths and fourths.", "bowed string instruments family tuning"),
+    ("fts5", "SQLite FTS5 inverted index supports BM25 ranking phrase prefix and boolean full text queries.", "embedded database keyword search BM25 inverted index"),
+    ("glaze", "Ceramic glaze melts in kiln firing forming glassy coating; cooling cracks create crackle.", "ceramic coating kiln melting crackle surface"),
+    ("bst", "Binary search tree stores smaller keys left larger right enabling ordered traversal.", "ordered tree smaller left larger right lookup"),
+    ("tides", "Ocean tides arise mainly from Moon gravitational pull and Earth rotation bulges.", "why sea level rises falls moon gravity"),
+    ("pubkey", "Public key cryptography encrypts with public key and decrypts only with private key.", "anyone encrypts owner alone decrypts asymmetric"),
+    ("embeddings", "Text embeddings map meaning to vectors so semantic similarity becomes cosine distance.", "semantic vectors similarity meaning retrieval"),
+    ("rate-limit", "Rate limiting caps API requests per minute returning HTTP 429 with retry guidance.", "too many API requests throttling 429"),
+    ("golden", "Golden ratio phi appears in pentagram diagonals and Fibonacci ratio limits.", "phi pentagram Fibonacci proportions"),
+    ("microtonal", "Microtonal music uses intervals smaller than semitone dividing octave unequally.", "tuning intervals beyond twelve semitones octave"),
+    ("breaker", "Circuit breaker opens after failures stops calls during cooldown then half-open probes.", "stop calling failing service cooldown probe"),
+    ("clay", "Clay bodies shrink drying firing; absorption test tiles measure porosity and maturity.", "ceramic clay shrinkage absorption test tiles"),
+    ("rerank", "Cross encoder reranking scores query document pairs jointly to reorder candidates.", "reorder candidates query document relevance model"),
+    ("tailscale", "Tailscale mesh VPN over WireGuard connects devices with NAT traversal relays.", "private encrypted overlay devices WireGuard"),
+    ("token-budget", "Token budgets cap model context to control cost latency and truncation risk.", "limit language model context expense speed"),
+    ("ledger", "A ledger records calls quota outcomes errors timestamps for audit and billing.", "audit record quota usage errors calls"),
+    ("cache", "Exact cache keyed by content hash returns stored result avoiding recomputation.", "reuse stored result hash avoid recompute"),
+    ("queue", "Message queue decouples producers consumers with acknowledgements retries dead letters.", "async producers consumers ack retry dead letter"),
+    ("raft", "Raft consensus elects leader replicates log entries majority commits safely.", "distributed consensus leader log replication majority"),
+    ("btree", "B-tree index keeps sorted keys in balanced pages for range scans disk databases.", "database index balanced pages range scan"),
+    ("tls", "TLS handshake negotiates cipher certificates keys encrypting transport channel.", "secure transport handshake certificate cipher"),
+    ("dns", "DNS resolves names to addresses through recursive authoritative caching resolvers.", "name resolution address recursive resolver cache"),
+    ("git-rebase", "Git rebase replays commits onto new base rewriting history for linear branch.", "replay commits new base linear history"),
+    ("docker", "Container image layers filesystem process isolation namespaces cgroups runtime.", "isolated process image layers namespaces"),
+    ("osmosis", "Osmosis water moves across semipermeable membrane toward higher solute concentration.", "water membrane solute concentration movement"),
+    ("antibiotics", "Antibiotics inhibit bacterial growth targets cell wall protein synthesis DNA replication.", "drugs stop bacteria cell wall protein"),
+    ("volcano", "Volcano eruption magma gas pressure vents lava ash pyroclastic flows.", "magma eruption lava ash mountain"),
+    ("glacier", "Glacier ice flows under gravity carving valleys depositing moraine sediment.", "slow ice river carves valley moraine"),
+    ("photosynth-bacteria", "Cyanobacteria perform oxygenic photosynthesis in water using chlorophyll a phycobilins.", "blue green bacteria oxygen photosynthesis water"),
+    ("hash-crypto", "Cryptographic hash function gives fixed digest preimage resistance avalanche effect.", "digest fingerprint preimage resistance avalanche"),
+    ("yeast-beer", "Brewing yeast ferments wort sugars into ethanol carbon dioxide beer flavour.", "ferment wort sugar alcohol beer yeast"),
+    ("packet-switch", "Packet switching splits data routed independently reassembled destination network.", "data packets routed independently reassembled"),
+    ("chloroplast", "Chloroplast thylakoid membranes host light reactions producing ATP NADPH.", "plant organelle thylakoid light reactions ATP"),
+    ("queue-priority", "Priority queue heap extracts highest priority element logarithmic insertion deletion.", "heap extract maximum priority logarithmic"),
+]
+DOCS = [Doc(f"d{i+1:02d}-{slug}", text) for i, (slug, text, _) in enumerate(TOPICS)]
+QUERIES = [Query(f"q{i+1:02d}", q, frozenset({f"d{i+1:02d}-{slug}"}))
+           for i, (slug, _, q) in enumerate(TOPICS)]
+# Query italiane parafrasate aggiuntive su sottoinsieme
+IT = [(0, "come le piante producono zucchero con la luce"), (7, "ricerca per parole chiave in database incorporato"),
+      (12, "vettori semantici per trovare testi simili"), (19, "rete privata cifrata tra dispositivi"),
+      (26, "connessione sicura certificati e cifratura"), (31, "farmaci che fermano i batteri")]
+QUERIES += [Query(f"qit{i}", text, frozenset({DOCS[idx].doc_id})) for i, (idx, text) in enumerate(IT)]
+
+
+def load_secrets() -> None:
+    path = Path.home() / ".config/fangbridge/secrets.env"
+    if path.exists():
+        for line in path.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                name, value = line.split("=", 1)
+                os.environ.setdefault(name.strip(), value.strip().strip('"').strip("'"))
+
+
+def eval_provider(name, provider, per_query: int) -> dict:
+    shadow = EmbedShadow(provider)
+    start = time.perf_counter()
+    try:
+        doc_vecs = shadow.embed([d.text for d in DOCS], "search_document", DataClass.PUBLIC)
+        query_vecs = shadow.embed([q.text for q in QUERIES], "search_query", DataClass.PUBLIC)
+        rankings = {q.query_id: rank_by_embedding(DOCS, doc_vecs, qv)
+                    for q, qv in zip(QUERIES, query_vecs)}
+        r5, r10, mrr = metrics(rankings, QUERIES)
+        # secondo passaggio: cache hit totale atteso
+        t2 = time.perf_counter()
+        shadow.embed([d.text for d in DOCS], "search_document", DataClass.PUBLIC)
+        cache_ms = (time.perf_counter() - t2) * 1000
+        # latenza singola query non cache: testi nuovi pubblici
+        singles = []
+        for i in range(per_query):
+            t3 = time.perf_counter()
+            try:
+                shadow.embed([f"public shadow latency probe {name} {i} retrieval"], "search_query", DataClass.PUBLIC)
+                singles.append((time.perf_counter() - t3) * 1000)
+            except ProviderError:
+                singles.append((time.perf_counter() - t3) * 1000)
+                break
+        singles_sorted = sorted(singles)
+        def pct(p):
+            return round(singles_sorted[min(len(singles_sorted)-1, int(round(p*(len(singles_sorted)-1))))], 1) if singles_sorted else None
+        return {"name": name, "status": "ok", "recall_at_5": round(r5, 3),
+                "recall_at_10": round(r10, 3), "mrr": round(mrr, 3),
+                "batch_total_ms": round((time.perf_counter()-start)*1000, 1),
+                "cache_replay_ms": round(cache_ms, 1),
+                "single_query_p50_ms": pct(0.5), "single_query_p95_ms": pct(0.95),
+                "dim": len(doc_vecs[0]) if doc_vecs else 0, **shadow.summary()}
+    except ProviderError as exc:
+        return {"name": name, "status": f"error_{exc.status}", "detail": exc.detail[:120],
+                **shadow.summary()}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--per-query", type=int, default=6)
+    args = parser.parse_args()
+    load_secrets()
+    start = time.perf_counter()
+    index = Fts5Index(DOCS)
+    rankings = {q.query_id: index.search(q.text) for q in QUERIES}
+    r5, r10, mrr = metrics(rankings, QUERIES)
+    results = [{"name": "fts5", "status": "ok", "recall_at_5": round(r5, 3),
+                "recall_at_10": round(r10, 3), "mrr": round(mrr, 3),
+                "batch_total_ms": round((time.perf_counter()-start)*1000, 1), "calls": 0}]
+    if not args.offline:
+        results.append(eval_provider("cloudflare-bge-m3", CloudflareRetrieval(), args.per_query))
+        results.append(eval_provider("cohere-embed", CohereRetrieval(), args.per_query))
+    print(json.dumps({"corpus": "public-synthetic-shadow", "docs": len(DOCS),
+                      "queries": len(QUERIES),
+                      "rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024, 1),
+                      "results": results}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

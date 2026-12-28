@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Fase63 benchmark retrieval: corpus pubblico sintetico, provider free public-only.
+
+Carica segreti per nome da fonte unificata nel processo, mai stampa valori.
+Uso: fang-fase63-retrieval-benchmark [--offline]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import resource
+import sys
+import time
+from dataclasses import asdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from fangbridge.retrieval import (  # noqa: E402
+    BenchResult, CloudflareRetrieval, CohereRetrieval, Doc, Fts5Index,
+    NvidiaRetrieval, Query, bench_embed, bench_rerank, metrics,
+)
+
+DOCS = [
+    Doc("d01", "Photosynthesis converts sunlight water and carbon dioxide into oxygen and glucose in plant leaves."),
+    Doc("d02", "A hash table stores key value pairs and resolves collisions with chaining or open addressing."),
+    Doc("d03", "The Kaprekar routine sorts digits descending and ascending then subtracts until reaching 6174."),
+    Doc("d04", "Sourdough starter needs flour water warmth and regular feeding to keep yeast active."),
+    Doc("d05", "A firewall filters network traffic using rules on addresses ports and protocols."),
+    Doc("d06", "Mitochondria generate most chemical energy needed to power biochemical reactions in cells."),
+    Doc("d07", "The violin family includes violin viola cello and double bass tuned in fifths or fourths."),
+    Doc("d08", "SQLite full text search uses an inverted index and BM25 ranking for keyword queries."),
+    Doc("d09", "Glaze firing temperature affects ceramic surface melting colour and crackle patterns."),
+    Doc("d10", "A binary search tree keeps smaller keys left and larger keys right for ordered lookup."),
+    Doc("d11", "Tides are caused mainly by gravitational pull of the Moon on ocean water."),
+    Doc("d12", "Public key cryptography lets anyone encrypt with a public key while only owner decrypts."),
+    Doc("d13", "Vector embeddings place similar meanings close together in high dimensional space."),
+    Doc("d14", "A sourdough loaf improves with long fermentation, steam in oven and thorough cooling."),
+    Doc("d15", "Rate limiting protects APIs by capping requests per minute and returning HTTP 429."),
+    Doc("d16", "The golden ratio appears in Fibonacci ratios and pentagram geometry."),
+    Doc("d17", "Microtonal tuning divides octave into intervals beyond twelve equal semitones."),
+    Doc("d18", "A circuit breaker stops calls to a failing service for a cooldown period."),
+    Doc("d19", "Clay bodies shrink during drying and firing, so test tiles measure absorption."),
+    Doc("d20", "Reranking reorders candidate documents with a cross encoder for relevance."),
+    Doc("d21", "Tailscale builds a private mesh network over WireGuard between devices."),
+    Doc("d22", "Chlorophyll absorbs blue and red light, reflecting green wavelengths."),
+    Doc("d23", "Token budgets limit context sent to a language model to control cost and latency."),
+    Doc("d24", "A ledger records calls, quota usage, outcomes and errors for audit."),
+]
+QUERIES = [
+    Query("q01", "how plants turn light into food and release oxygen", frozenset({"d01", "d22"})),
+    Query("q02", "data structure for fast lookup by key with collisions", frozenset({"d02"})),
+    Query("q03", "digit subtraction process converging to a fixed four digit number", frozenset({"d03"})),
+    Query("q04", "keeping a bread culture alive with feeding", frozenset({"d04", "d14"})),
+    Query("q05", "blocking unwanted packets between networks", frozenset({"d05"})),
+    Query("q06", "cell organelle producing energy", frozenset({"d06"})),
+    Query("q07", "keyword search ranking inside an embedded database", frozenset({"d08"})),
+    Query("q08", "ceramic coating melting and cracks after kiln", frozenset({"d09", "d19"})),
+    Query("q09", "semantic similarity representation for text retrieval", frozenset({"d13", "d20"})),
+    Query("q10", "too many API requests throttling response", frozenset({"d15", "d18"})),
+    Query("q11", "private encrypted overlay connecting my computers", frozenset({"d21"})),
+    Query("q12", "controlling model context expense and speed", frozenset({"d23", "d24"})),
+]
+
+
+def load_secrets() -> None:
+    path = Path.home() / ".config/fangbridge/secrets.env"
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            name, value = line.split("=", 1)
+            os.environ.setdefault(name.strip(), value.strip().strip('"').strip("'"))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args()
+    load_secrets()
+    results: list[BenchResult] = []
+    start = time.perf_counter()
+    index = Fts5Index(DOCS)
+    rankings = {q.query_id: index.search(q.text) for q in QUERIES}
+    r5, r10, mrr = metrics(rankings, QUERIES)
+    results.append(BenchResult("fts5", r5, r10, mrr,
+                               (time.perf_counter() - start) * 1000, 0, "ok",
+                               f"docs={len(DOCS)} queries={len(QUERIES)}"))
+    if not args.offline:
+        cohere, cloudflare, nvidia = CohereRetrieval(), CloudflareRetrieval(), NvidiaRetrieval()
+        results.append(bench_embed("cohere-embed", cohere, DOCS, QUERIES))
+        results.append(bench_rerank("cohere-rerank-fts5", CohereRetrieval(), DOCS, QUERIES, rankings))
+        results.append(bench_embed("cloudflare-embed", cloudflare, DOCS, QUERIES))
+        results.append(bench_rerank("cloudflare-rerank-fts5", CloudflareRetrieval(), DOCS, QUERIES, rankings))
+        results.append(bench_embed("nvidia-embed", nvidia, DOCS, QUERIES))
+    out = {
+        "corpus": "public-synthetic", "docs": len(DOCS), "queries": len(QUERIES),
+        "rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+        "results": [asdict(r) for r in results],
+    }
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

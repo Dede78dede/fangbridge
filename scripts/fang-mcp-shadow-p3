@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Fase183 P3 MCP shadow: conformance|ab|discover, nessuna promozione."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.mcp_shadow_p3 import conformance, discover_payload, run_ab  # noqa: E402  # noqa: E402
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["conformance", "ab", "discover"])
+a = p.parse_args()
+out = {"conformance": conformance, "ab": run_ab, "discover": discover_payload}[a.cmd]()
+print(json.dumps(out, indent=2, ensure_ascii=False))

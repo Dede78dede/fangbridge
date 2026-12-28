@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Fase83 CLI shadow: eval baseline, route, context compiler."""
+import argparse, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from fangbridge.eval_cascade import EvalTask, cascade_route, compile_context, load_tasks, run_baseline
+
+p = argparse.ArgumentParser()
+p.add_argument("command", choices=["run", "route", "context"])
+p.add_argument("--dataset", default="evals/fase83-personal-baseline.json")
+p.add_argument("--prompt", default="")
+p.add_argument("--data-class", default="internal", choices=["public", "internal", "secret"])
+a = p.parse_args()
+if a.command == "run":
+    result = run_baseline(load_tasks(Path(a.dataset)))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    raise SystemExit(0 if result["pass"] else 2)
+if a.command == "route":
+    task = EvalTask("adhoc", "adhoc", a.prompt, a.data_class, "flash", "manual", 5000)
+    print(json.dumps(cascade_route(task), ensure_ascii=False))
+else:
+    print(json.dumps(compile_context(a.prompt, [a.prompt * 20]), ensure_ascii=False))

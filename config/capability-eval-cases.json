@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "label": "capability-discovery-eval",
+    "doc": "86-integrazione-capability-discovery.md",
+    "note": "Query reali etichettate derivate da note catalogo mcp-catalog.json, classifica-99-server.csv, trigger meta-router. Fonte dichiarata per caso. Solo id canonici, mai valori/segreti.",
+    "budget_tokens": 5000
+  },
+  "cases": [
+    {"query": "arxiv paper scientific search", "expected_ids": ["web.fangbridge-arxiv"], "source": "catalogo note web.fangbridge-arxiv"},
+    {"query": "dictionary english italian terms", "expected_ids": ["web.fangbridge-it-en-dict"], "source": "catalogo note web.fangbridge-it-en-dict"},
+    {"query": "geocoding openstreetmap address coordinates", "expected_ids": ["web.fangbridge-geocoding"], "source": "catalogo note web.fangbridge-geocoding"},
+    {"query": "duckduckgo web search free", "expected_ids": ["web.fangbridge-websearch"], "source": "catalogo note web.fangbridge-websearch"},
+    {"query": "markitdown convert file markdown", "expected_ids": ["web.fangbridge-markitdown"], "source": "catalogo note web.fangbridge-markitdown"},
+    {"query": "circuit breaker api status", "expected_ids": ["coding.fangbridge-circuit-breaker"], "source": "catalogo note coding.fangbridge-circuit-breaker"},
+    {"query": "code quality complexity pep8 smells", "expected_ids": ["coding.fangbridge-code-quality"], "source": "catalogo note coding.fangbridge-code-quality"},
+    {"query": "codegraph ast structural map", "expected_ids": ["coding.fangbridge-codegraph"], "source": "catalogo note coding.fangbridge-codegraph"},
+    {"query": "contract validate payload commands", "expected_ids": ["coding.fangbridge-contract"], "source": "catalogo note coding.fangbridge-contract"},
+    {"query": "diagnostics system network checks", "expected_ids": ["coding.fangbridge-diag"], "source": "catalogo note coding.fangbridge-diag"},
+    {"query": "security scan secrets vulns audit", "expected_ids": ["coding.fangbridge-security-scan"], "source": "catalogo note coding.fangbridge-security-scan"},
+    {"query": "sympy symbolic math parser", "expected_ids": ["matematica.fangbridge-sympy"], "source": "catalogo note matematica.fangbridge-sympy"},
+    {"query": "z3 smt constraints counterexamples", "expected_ids": ["matematica.fangbridge-z3"], "source": "catalogo note matematica.fangbridge-z3"},
+    {"query": "lean lsp diagnostics goals", "expected_ids": ["matematica.fangbridge-lean"], "source": "catalogo note matematica.fangbridge-lean"},
+    {"query": "ortools knapsack optimization", "expected_ids": ["matematica.fangbridge-ortools"], "source": "catalogo note matematica.fangbridge-ortools"},
+    {"query": "engram knowledge extract save session", "expected_ids": ["memoria.fangbridge-engram-knowledge"], "source": "catalogo note memoria.fangbridge-engram-knowledge"},
+    {"query": "memory rules engine priorities triggers", "expected_ids": ["memoria.fangbridge-memory"], "source": "catalogo note memoria.fangbridge-memory"},
+    {"query": "semantic cache sha256 embedding fallback", "expected_ids": ["memoria.fangbridge-semantic-cache"], "source": "catalogo note memoria.fangbridge-semantic-cache"},
+    {"query": "tokenflux compression long prompts", "expected_ids": ["nicchia.fangbridge-tokenflux"], "source": "catalogo note nicchia.fangbridge-tokenflux"},
+    {"query": "ollama function calling mcp tools", "expected_ids": ["nicchia.fangbridge-ollama-functions"], "source": "catalogo note nicchia.fangbridge-ollama-functions"},
+    {"query": "shell execute system command process", "expected_ids": [], "expect_blocked": ["privilegiato.fangbridge-shell"], "source": "gate L1 doc86 policy due punti"},
+    {"query": "google cloud credentials auth", "expected_ids": [], "expect_blocked": ["privilegiato.fangbridge-google"], "source": "gate L1 doc86 policy due punti"}
+  ]
+}

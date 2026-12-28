@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FangBridge v4.10 — Dashboard</title>
+<style>
+:root{--bg:#0a0a0f;--fg:#e0e0e0;--accent:#00d4aa;--warn:#f0a030;--err:#e04040;--card:#141420;--border:#222233}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,monospace;background:var(--bg);color:var(--fg);padding:12px;min-height:100vh}
+h1{color:var(--accent);font-size:1.3em;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:10px}
+.card h2{font-size:0.9em;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.row{display:flex;justify-content:space-between;padding:2px 0;font-size:0.85em}
+.val{color:var(--accent)}
+.warn{color:var(--warn)}
+.err{color:var(--err)}
+#alerts li{font-size:0.8em;padding:2px 0;color:var(--warn)}
+.bar{height:4px;background:var(--border);border-radius:2px;margin:4px 0}
+.bar-fill{height:100%;border-radius:2px;transition:width 1s}
+.green{background:var(--accent)} .yellow{background:var(--warn)} .red{background:var(--err)}
+</style>
+</head>
+<body>
+<h1>⚡ FangBridge v8.2.1 — Live Dashboard</h1>
+<div class="grid" id="grid"></div>
+<div style="text-align:center;margin-top:12px;font-size:0.75em;color:#666">
+  <span id="ws-status">🔌 WebSocket: connecting...</span> |
+  <span id="last-trace">trace_id: —</span> |
+  <span id="sentinel-status">🛡️ Sentinel: —</span>
+</div>
+<script>
+const SSE_URL = "http://localhost:4203/status";
+const WS_URL = "ws://localhost:4204";
+
+function pct(val,max){return Math.min(100,Math.max(0,(parseFloat(val)||0)/max*100))}
+function bar(val,max,cls){
+    const p=pct(val,max);
+    return `<div class="bar"><div class="bar-fill ${cls}" style="width:${p}%"></div></div>`;
+}
+
+function render(data){
+    const sys=data.system||{};
+    const mem=data.memory||{};
+    const net=data.network||{};
+    const al=(data.alerts||[]).map(a=>`<li>${a.msg||a}</li>`).join('');
+
+    const ramUsed=parseFloat(String(sys.ram).match(/([\d.]+)Gi/)?.[1]||0)*1024;
+    const ramTotal=parseFloat(String(sys.ram).match(/([\d.]+)Gi/)?.[2]||3.3)*1024;
+    const diskPct=parseFloat(String(sys.disk).match(/(\d+)%/)?.[1]||0);
+
+    document.getElementById('grid').innerHTML=`
+<div class="card"><h2>🖥 Sistema</h2>
+    <div class="row"><span>OS</span><span class="val">Ubuntu 25.10</span></div>
+    <div class="row"><span>Kernel</span><span class="val">${sys.kernel||'?'}</span></div>
+    <div class="row"><span>Uptime</span><span class="val">${sys.uptime||'?'}</span></div>
+    <div class="row"><span>RAM</span><span class="val">${sys.ram||'?'}</span></div>
+    ${bar(ramUsed,ramTotal,'green')}
+    <div class="row"><span>Disk</span><span class="val">${sys.disk||'?'}</span></div>
+    ${bar(diskPct,100,diskPct>80?'yellow':'green')}
+</div>
+<div class="card"><h2>🧠 Memoria</h2>
+    <div class="row"><span>Records</span><span class="val">${mem.total||0}</span></div>
+    <div class="row"><span>Hippocampal</span><span class="val">${mem.hippocampal||0}</span></div>
+    <div class="row"><span>Neocortical</span><span class="val">${mem.neocortical||0}</span></div>
+    <div class="row"><span>Hebbian links</span><span class="val">${mem.hebbian||0}</span></div>
+</div>
+<div class="card"><h2>🌐 Rete</h2>
+    <div class="row"><span>Online</span><span class="${net.online=='YES'?'val':'err'}">${net.online||'?'}</span></div>
+    <div class="row"><span>DNS</span><span class="val">${net.dns||'?'}</span></div>
+    <div class="row"><span>Gateway</span><span class="val">${net.ip||'?'}</span></div>
+</div>
+<div class="card"><h2>📡 MCP</h2>
+    <div class="row"><span>Servers</span><span class="val">${data.mcp?.fangbridge_servers||'?'}</span></div>
+    <div class="row"><span>Total</span><span class="val">${data.mcp?.total_mcp||'?'}</span></div>
+    <div class="row"><span>LLM Free</span><span class="val">${data.llm?.free||7}/9</span></div>
+</div>
+<div class="card"><h2>⏱ Timers</h2>
+    ${Object.entries(data.timers||{}).map(([k,v])=>`<div class="row"><span>${k.replace('fangbridge-','').replace('.timer','')}</span><span class="${v=='active'?'val':'err'}">${v||'?'}</span></div>`).join('')}
+</div>
+${al?`<div class="card"><h2>⚠️ Alerts</h2><ul id="alerts">${al}</ul></div>`:''}
+    `;
+}
+
+let lastTraceId = '—';
+
+async function refresh(){
+    try{
+        const r=await fetch(SSE_URL,{signal:AbortSignal.timeout(5000)});
+        const d=await r.json();
+        render(d.sections||d);
+        document.title=`FangBridge | ${d.sections?.system?.ram||d.ram||'?'}`;
+        if(d.trace_id) { lastTraceId = d.trace_id; document.getElementById('last-trace').textContent = `trace_id: ${lastTraceId}`; }
+        if(d.sentinel) { document.getElementById('sentinel-status').textContent = `🛡️ Sentinel: ${d.sentinel}`; }
+    }catch(e){
+        document.getElementById('grid').innerHTML=`<div class="card"><h2>❌ Offline</h2><p>SSE bridge :4203 non raggiungibile</p></div>`;
+    }
+}
+refresh();
+setInterval(refresh,5000);
+
+// WebSocket for real-time events (tracing, sentinel)
+try{
+    const ws = new WebSocket(WS_URL);
+    ws.onopen = () => { document.getElementById('ws-status').innerHTML = '🔌 WebSocket: <span style="color:#00d4aa">LIVE</span>'; };
+    ws.onmessage = (e) => {
+        try {
+            const d = JSON.parse(e.data);
+            if(d.trace_id) { lastTraceId = d.trace_id; document.getElementById('last-trace').textContent = `trace_id: ${lastTraceId}`; }
+            if(d.type === 'sentinel_scan') { document.getElementById('sentinel-status').textContent = `🛡️ Sentinel: ${d.errors||0} errors, ${d.warnings||0} warnings`; }
+            if(d.type === 'autoheal') { document.getElementById('sentinel-status').textContent = `🛡️ Sentinel: healed (${d.actions?.length||0} actions)`; }
+            render(d.sections||d);
+        } catch(ex) {}
+    };
+    ws.onerror = () => { document.getElementById('ws-status').textContent = '🔌 WebSocket: offline'; };
+    ws.onclose = () => { document.getElementById('ws-status').textContent = '🔌 WebSocket: disconnected'; };
+} catch(ex) {}
+
+// SSE fallback for live updates
+try{
+    const evt=new EventSource("http://localhost:4203/sse");
+    evt.addEventListener("stats",e=>{
+        try{render(JSON.parse(e.data).sections||JSON.parse(e.data))}catch(ex){}
+    });
+    evt.onerror=()=>{/* fallback to polling */};
+}catch(ex){/* no SSE, use polling */}
+</script>
+<div style="margin-top:20px;padding:10px;background:#667eea;border-radius:8px;text-align:center"><a href="https://huggingface.co/spaces/example-owner/fangbridge-webui" target="_blank" style="color:white;text-decoration:none;font-weight:bold">🐾 FangBridge WebUI — Apri nel Browser</a></div>
+</body>
+</html>

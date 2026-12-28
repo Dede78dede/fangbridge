@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Fase79 DiffCI opt-in personale: observe/select/explain soltanto.
+
+Uso: scripts/fang-diffci-observe observe --repo .
+     scripts/fang-diffci-observe select --repo . --base HEAD~1
+     scripts/fang-diffci-observe explain --repo . --test tests/x.py
+Mai init/hook/check/verify/run/MCP, nessun passthrough.
+Telemetria spenta da env (DO_NOT_TRACK/DIFFCI_NO_SEND) + --no-send.
+Gate backtest non passato (doc104): disabilitato di default,
+serve FANG_DIFFCI_ENABLE=1 esplicito. Exit 2 guard, 3 blocked.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.diffci_dbhub import diffci_command, run_diffci
+from fangbridge.security_cli import GuardError
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("action", choices=["observe", "select", "explain"])
+    ap.add_argument("--repo", type=Path, default=Path("."))
+    ap.add_argument("--base")
+    ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--test")
+    ap.add_argument("--paths", nargs="*")
+    ap.add_argument("--timeout", type=int, default=120)
+    args = ap.parse_args()
+    try:
+        cmd, env = diffci_command(args.action, args.repo, args.base,
+                                  args.head, args.test, args.paths)
+        result = run_diffci(cmd, env, args.timeout)
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}), file=sys.stderr)
+        raise SystemExit(2)
+    if result.get("stdout"):
+        sys.stdout.write(result["stdout"])
+    if result.get("stderr"):
+        sys.stderr.write(result["stderr"])
+    print(json.dumps({k: v for k, v in result.items()
+                      if k not in ("stdout", "stderr")}),
+          file=sys.stderr)
+    raise SystemExit(result["exit_code"])

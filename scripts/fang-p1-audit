@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Fase73 audit P1 offline: non installa/scarica/esegue candidati."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.p1_gate import audit, hashes, load_registry
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument("--hashes", action="store_true")
+    args = ap.parse_args()
+    root = Path(args.root)
+    findings = audit(root)
+    if args.hashes:
+        print(json.dumps(hashes(root), indent=2))
+    registry = load_registry(root)
+    print(f"candidati: {len(registry['candidates'])} "
+          f"({', '.join(c['id'] + '=' + c['verdict'] for c in registry['candidates'])})")
+    if findings:
+        print("FINDING:")
+        for finding in findings:
+            print(f"- {finding}")
+        raise SystemExit(1)
+    print("OK: gate registry P1 coerente, nessun pattern pericoloso, "
+          "nessun segreto; semgrep/safedep/dbhub/playwright/arxiv/"
+          "exa/firecrawl opt-in, diffci/serena blocked, kokoro "
+          "non installato.")

@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Sandbox Bubblewrap opt-in FangBridge (Fase 34) — fail-closed.
+
+Uso:
+  scripts/fang-sandbox [--workspace DIR] [--ro SRC[:DST]]... [--rw SRC[:DST]]...
+                       [--env KEY=VAL]... [--allow-net] [--timeout SEC]
+                       [--print-command] -- comando [args...]
+
+Default (niente flag = massima chiusura):
+- rete OFF (namespace net vuoto), home invisibile, env ripulita
+  (nessun segreto ereditato), /workspace rw (tmpfs se non indicato),
+  /usr /lib /lib64 /bin /sbin read-only, /tmp tmpfs, capability droppate,
+  --die-with-parent, nuova sessione.
+- MCP sperimentale stdio, esempio:
+    scripts/fang-sandbox --ro ~/.deepseek/mcp-servers:/opt/mcp -- \
+        python3 /opt/mcp/fangbridge_sympy.py
+  Server che serve dati: aggiungere --rw esplicito solo per quella dir.
+- Bind rifiutati anche read-only: /, home, ~/.deepseek (radice repo:
+  contiene mcp.json), ~/.config, ~/.ssh, file segreti. Sottodirectory
+  di codice (es. mcp-servers) sono ammesse.
+- Se bwrap manca: exit 127, il comando NON viene eseguito fuori sandbox.
+- Il gate L1 resta invariato: questo wrapper non lo bypassa; chiamarlo
+  da exec_shell/MCP passa comunque da hooks/tool_call_before_gate.py.
+"""
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+FORBIDDEN_BINDS = {
+    Path("/"),
+    HOME,
+    HOME / ".deepseek",
+    HOME / ".config",
+    HOME / ".config" / "fangbridge",
+    HOME / ".ssh",
+    HOME / ".deepseek" / "secrets.env",
+    HOME / ".deepseek" / "mcp.json",
+    HOME / ".config" / "fangbridge" / "secrets.env",
+}
+SYSTEM_RO = ["/usr", "/lib", "/lib64", "/bin", "/sbin"]
+
+
+def _parse_bind(spec, mode):
+    src, sep, dst = spec.partition(":")
+    src_path = Path(src).expanduser().resolve()
+    # Sensibile prima di esistenza: rifiuto fail-closed anche se il
+    # percorso non esiste su questa macchina (CI/checkout pulito).
+    if src_path in FORBIDDEN_BINDS:
+        raise SystemExit(
+            f"fang-sandbox: bind {mode} rifiutato (percorso sensibile): {src_path}"
+        )
+    if not src_path.exists():
+        raise SystemExit(f"fang-sandbox: bind {mode} inesistente: {src}")
+    dst_path = dst if sep and dst else str(src_path)
+    if not dst_path.startswith("/"):
+        raise SystemExit(f"fang-sandbox: destinazione bind non assoluta: {dst}")
+    return src_path, dst_path
+
+
+def _bind_args(args):
+    cmd = []
+    if args.workspace:
+        workspace = Path(args.workspace).expanduser().resolve()
+        if not workspace.is_dir():
+            raise SystemExit(f"fang-sandbox: workspace non e' una dir: {workspace}")
+        if workspace in FORBIDDEN_BINDS:
+            raise SystemExit("fang-sandbox: workspace sensibile rifiutato")
+        cmd += ["--bind", str(workspace), "/workspace"]
+    else:
+        cmd += ["--tmpfs", "/workspace"]
+    for spec in args.ro:
+        src, dst = _parse_bind(spec, "ro")
+        cmd += ["--ro-bind", str(src), dst]
+    for spec in args.rw:
+        src, dst = _parse_bind(spec, "rw")
+        cmd += ["--bind", str(src), dst]
+    return cmd
+
+
+def build_command(args, command):
+    bwrap = os.environ.get("FANG_BWRAP") or shutil.which("bwrap")
+    if not bwrap or not Path(bwrap).exists():
+        print("fang-sandbox: bwrap assente, comando NON eseguito (fail-closed)",
+              file=sys.stderr)
+        raise SystemExit(127)
+    cmd = [bwrap, "--die-with-parent", "--new-session", "--cap-drop", "ALL",
+           "--unshare-all"]
+    if args.allow_net:
+        cmd.append("--share-net")
+    for path in SYSTEM_RO:
+        if Path(path).exists():
+            cmd += ["--ro-bind", path, path]
+    cmd += ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            "--dir", "/tmp/home"]
+    cmd += _bind_args(args)
+    cmd += ["--chdir", "/workspace", "--clearenv",
+            "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin",
+            "--setenv", "HOME", "/tmp/home",
+            "--setenv", "LANG", os.environ.get("LANG", "C.UTF-8"),
+            "--setenv", "FANGBRIDGE_SANDBOX", "bubblewrap"]
+    for item in args.env:
+        key, sep, value = item.partition("=")
+        if not sep or not key:
+            raise SystemExit(f"fang-sandbox: --env atteso KEY=VAL: {item}")
+        cmd += ["--setenv", key, value]
+    cmd += ["--"] + command
+    return cmd
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workspace", help="dir host montata rw su /workspace")
+    parser.add_argument("--ro", action="append", default=[],
+                        help="bind read-only SRC[:DST], ripetibile")
+    parser.add_argument("--rw", action="append", default=[],
+                        help="bind read-write SRC[:DST], ripetibile")
+    parser.add_argument("--env", action="append", default=[],
+                        help="variabile esplicita KEY=VAL, ripetibile")
+    parser.add_argument("--allow-net", action="store_true",
+                        help="condivide la rete host (default: rete OFF)")
+    parser.add_argument("--timeout", type=float, default=0,
+                        help="secondi, 0 = nessun timeout (default)")
+    parser.add_argument("--print-command", action="store_true",
+                        help="stampa il comando bwrap senza eseguirlo")
+    parser.add_argument("command", nargs=argparse.REMAINDER,
+                        help="-- comando da eseguire in sandbox")
+    args = parser.parse_args(argv)
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        parser.error("comando mancante: usare -- comando [args...]")
+    cmd = build_command(args, command)
+    if args.print_command:
+        print(" ".join(cmd))
+        return 0
+    try:
+        proc = subprocess.run(cmd, timeout=args.timeout or None)
+    except subprocess.TimeoutExpired:
+        print(f"fang-sandbox: timeout {args.timeout}s, processo terminato",
+              file=sys.stderr)
+        return 124
+    return proc.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

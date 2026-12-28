@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Fase80 Playwright public isolato, opt-in personale semplice.
+
+Uso:
+  scripts/fang-playwright-public open https://example.com
+  scripts/fang-playwright-public open https://a.example \
+      --allow-origin https://b.example
+  scripts/fang-playwright-public snapshot|find <testo>|click <ref>
+  scripts/fang-playwright-public fill <ref> <testo>
+  scripts/fang-playwright-public goto <url-in-allowlist>
+  scripts/fang-playwright-public screenshot|tab-list|status|close
+Locale sintetico: open http://127.0.0.1:PORTA --allow-local
+Chrome di sistema headless, profilo in memoria, una tab, WebMCP
+off, origini allowlist. Mai eval/upload/cookie/storage/login.
+Exit 2 guard, 3 blocked, 124 timeout. Doc105.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.playwright_serena import PW_ACTIONS, run_pw
+from fangbridge.security_cli import GuardError
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("action", help="|".join(PW_ACTIONS))
+    ap.add_argument("args", nargs="*")
+    ap.add_argument("--allow-origin", action="append", default=[])
+    ap.add_argument("--allow-local", action="store_true",
+                    help="solo loopback sintetico http")
+    ap.add_argument("--timeout", type=int, default=60)
+    ns = ap.parse_args()
+    url = None
+    args = list(ns.args)
+    if ns.action in ("open", "goto"):
+        if not args:
+            print(json.dumps({"status": "guard_rejected",
+                              "detail": f"{ns.action} richiede URL"}),
+                  file=sys.stderr)
+            raise SystemExit(2)
+        url, args = args[0], args[1:]
+    try:
+        result = run_pw(ns.action, args, url=url,
+                        allow_origins=ns.allow_origin,
+                        allow_local=ns.allow_local,
+                        timeout=ns.timeout)
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}, ensure_ascii=False),
+              file=sys.stderr)
+        raise SystemExit(2)
+    if result.get("stdout"):
+        print(result["stdout"], end="" if
+              result["stdout"].endswith("\n") else "\n")
+    meta = {k: v for k, v in result.items()
+            if k not in ("stdout", "stderr")}
+    print(json.dumps(meta, ensure_ascii=False), file=sys.stderr)
+    if result.get("stderr"):
+        print(result["stderr"], file=sys.stderr)
+    raise SystemExit(int(result.get("exit_code", 0)))

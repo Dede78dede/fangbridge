@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Fase152 ACI shadow / Plan-Act opt-in / Git proposal (mai auto-commit)."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.aci_plan_git import (ab_offline, edit_check, git_proposal,
+                                     plan_template, search, validate_plan,
+                                     view_file)
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("view"); p.add_argument("path")
+    p.add_argument("--start", type=int, default=1)
+    p.add_argument("--lines", type=int, default=100)
+    p = sub.add_parser("search"); p.add_argument("pattern")
+    p.add_argument("--root", default=str(ROOT))
+    p = sub.add_parser("edit-check"); p.add_argument("path")
+    p.add_argument("--old", required=True); p.add_argument("--new", required=True)
+    p = sub.add_parser("plan-template"); p.add_argument("--title", default="")
+    p = sub.add_parser("plan-validate"); p.add_argument("path")
+    sub.add_parser("git-proposal")
+    sub.add_parser("ab-offline")
+    args = ap.parse_args()
+    if args.cmd == "view":
+        result = view_file(Path(args.path), args.start, args.lines)
+    elif args.cmd == "search":
+        result = search(args.pattern, Path(args.root))
+    elif args.cmd == "edit-check":
+        result = edit_check(Path(args.path), args.old, args.new)
+    elif args.cmd == "plan-template":
+        result = plan_template(args.title)
+    elif args.cmd == "plan-validate":
+        result = validate_plan(json.loads(
+            Path(args.path).read_text(encoding="utf-8")))
+    elif args.cmd == "git-proposal":
+        result = git_proposal(ROOT)
+    else:
+        result = ab_offline(ROOT)
+    print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
+    raise SystemExit(0 if result.get("ok", True) else 4)

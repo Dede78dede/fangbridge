@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "Engram": {},
+    "codebase-memory": {},
+    "fangbridge-contract": {},
+    "fangbridge-diag": {},
+    "fangbridge-meta-router": {},
+    "llm-gateway": {},
+    "sys-core": {}
+  }
+}

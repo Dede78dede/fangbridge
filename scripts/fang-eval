@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Runner eval offline FangBridge (Fase 34) — equivalente locale Promptfoo.
+
+Uso:
+  scripts/fang-eval [--json] [--only router|gate|skill]
+  scripts/fang-eval --write-promptfoo-config   # rigenera evals/promptfooconfig.yaml
+
+Esegue evals/cases.json tramite evals/provider.py (script locale, nessuna
+chiamata LLM/rete/segreto). Exit 0 se tutti i casi passano, 1 altrimenti.
+Promptfoo non e' installato su local-host (pacchetto pesante, vedi
+docs/54-fase34-promptfoo-bubblewrap.md): la config YAML generata e' pronta
+per quando sara' disponibile, i casi restano gli stessi.
+"""
+import argparse
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+CASES = REPO / "evals" / "cases.json"
+PROMPTFOO_CONFIG = REPO / "evals" / "promptfooconfig.yaml"
+
+
+def _load_provider():
+    spec = importlib.util.spec_from_file_location(
+        "fang_eval_provider", REPO / "evals" / "provider.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_expect(actual, expect):
+    """Ritorna lista di fallimenti (vuota = pass). Suffissi: _contains, _min."""
+    failures = []
+    for key, wanted in expect.items():
+        if key.endswith("_contains"):
+            got = actual.get(key[: -len("_contains")]) or []
+            missing = [item for item in wanted if item not in got]
+            if missing:
+                failures.append(f"{key}: mancano {missing} in {got}")
+        elif key.endswith("_min"):
+            got = actual.get(key[: -len("_min")])
+            if got is None or got < wanted:
+                failures.append(f"{key}: {got!r} < {wanted!r}")
+        elif actual.get(key) != wanted:
+            failures.append(f"{key}: {actual.get(key)!r} != {wanted!r}")
+    return failures
+
+
+def _js_assert(expect):
+    parts = []
+    for key, wanted in expect.items():
+        if key.endswith("_contains"):
+            field = key[: -len("_contains")]
+            for item in wanted:
+                parts.append(f"o.{field}.includes({json.dumps(item)})")
+        elif key.endswith("_min"):
+            parts.append(f"o.{key[: -len('_min')]} >= {json.dumps(wanted)}")
+        else:
+            parts.append(f"o.{key} === {json.dumps(wanted)}")
+    return "const o = JSON.parse(output); return " + " && ".join(parts) + ";"
+
+
+def render_promptfoo_config(cases):
+    lines = [
+        "# Generato da scripts/fang-eval --write-promptfoo-config da evals/cases.json.",
+        "# Non editare a mano: modificare cases.json e rigenerare.",
+        "# Provider script locale offline: nessuna chiamata LLM, nessuna rete.",
+        "description: FangBridge regressioni trigger meta-router / gate L1 / skill (Fase 34)",
+        "providers:",
+        "  - id: file://provider.py",
+        "    label: fangbridge-offline",
+        "prompts:",
+        '  - "{{input}}"',
+        "tests:",
+    ]
+    for case in cases:
+        vars_ = {"kind": case["kind"], "input": case["input"]}
+        if case.get("tool_name"):
+            vars_["tool_name"] = case["tool_name"]
+        lines.append(f"  - description: {json.dumps(case['id'])}")
+        lines.append(f"    vars: {json.dumps(vars_, ensure_ascii=False)}")
+        lines.append("    assert:")
+        lines.append("      - type: javascript")
+        lines.append(f"        value: {json.dumps(_js_assert(case['expect']))}")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="output JSON")
+    parser.add_argument("--only", choices=["router", "gate", "skill"])
+    parser.add_argument("--write-promptfoo-config", action="store_true")
+    args = parser.parse_args(argv)
+
+    data = json.loads(CASES.read_text(encoding="utf-8"))
+    cases = data["cases"]
+    if args.write_promptfoo_config:
+        PROMPTFOO_CONFIG.write_text(
+            render_promptfoo_config(cases), encoding="utf-8"
+        )
+        print(f"scritto {PROMPTFOO_CONFIG} ({len(cases)} casi)")
+        return 0
+    if args.only:
+        cases = [c for c in cases if c["kind"] == args.only]
+
+    provider = _load_provider()
+    results = []
+    for case in cases:  # sequenza singola: local-host ha RAM limitata
+        try:
+            actual = provider.run_case(case)
+            failures = check_expect(actual, case["expect"])
+        except Exception as exc:  # caso rotto = FAIL, mai crash del runner
+            actual, failures = {}, [f"eccezione: {exc}"]
+        results.append(
+            {"id": case["id"], "kind": case["kind"], "pass": not failures,
+             "failures": failures, "actual": actual}
+        )
+    passed = sum(1 for r in results if r["pass"])
+    if args.json:
+        print(json.dumps({"passed": passed, "total": len(results),
+                          "results": results}, ensure_ascii=False, indent=2))
+    else:
+        for r in results:
+            print(f"{'PASS' if r['pass'] else 'FAIL'} {r['id']}"
+                  + ("" if r["pass"] else f" — {'; '.join(r['failures'])}"))
+        print(f"eval offline: {passed}/{len(results)} pass")
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

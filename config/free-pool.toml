@@ -1,0 +1,175 @@
+# config/free-pool.toml — Fase 50 (contratto §5.4)
+# Solo nomi env, mai valori chiave. Pool OFF di default (attivato Fase 52b).
+
+[pool]
+enabled = true                 # attivato Fase 52b (2026-12-22)
+maintenance_daily_only = true
+paid_fallback = false           # hard rule: true = errore a load
+default_data_class = "public"
+
+[aliases.maintenance]
+providers = ["ovh-anon", "groq", "cloudflare"]
+
+[aliases.guard]
+providers = ["groq-guard", "ovh-guard"]
+
+[aliases.public-second-opinion]
+providers = ["ovh-anon-120b", "openrouter-free", "nvidia-lightning", "zai-flash", "cohere-trial"]
+
+[providers.ovh-anon]
+model = "gpt-oss-20b"
+base_url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"
+free = true
+max_data_class = "public"      # anonimo, privacy non verificata (§2.5)
+max_context_tokens = 131072
+[providers.ovh-anon.quota]
+rpm = 2
+rpd = 200
+tpd = 2000000
+verified_on = "2026-12-22"
+
+[providers.groq]
+model = "openai/gpt-oss-20b"   # verificato free 2026-12-22 (llama-3.3-70b non più free)
+base_url = "https://api.groq.com/openai/v1"
+api_key_env = "GROQ_API_KEY"
+free = true
+max_data_class = "public"      # public finché ZDR non verificata (Fase 51)
+max_context_tokens = 7000
+[providers.groq.quota]
+rpm = 10
+rpd = 100
+tpm = 8000
+tpd = 200000
+verified_on = "2026-12-22"
+
+[providers.cloudflare]
+model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+base_url = "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1"
+# Fase 51: il repo chiede CLOUDFLARE_API_TOKEN; la fonte segreti espone
+# CLOUDFLARE_API_KEY. Alias risolto in free_pool.pool.ENV_ALIASES (solo nomi).
+api_key_env = "CLOUDFLARE_API_TOKEN"
+free = true
+max_data_class = "public"      # privacy in console non verificata (§2.5)
+[providers.cloudflare.quota]
+rpm = 60
+rpd = 500
+tpd = 1000000
+neurons_daily = 10000          # Workers AI free dichiarato: 10.000 Neurons/giorno
+verified_on = "2026-12-22"
+
+[providers.ovh-anon-120b]
+model = "gpt-oss-120b"
+base_url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"
+free = true
+max_data_class = "public"
+[providers.ovh-anon-120b.quota]
+rpm = 2
+rpd = 100
+tpd = 2000000
+verified_on = "2026-12-22"
+
+[providers.openrouter-free]
+model = "openrouter/free"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+free = true
+max_data_class = "public"
+data_collection = "deny"
+[providers.openrouter-free.quota]
+rpm = 20
+rpd = 50
+tpd = 1000000
+verified_on = "2026-12-26"
+
+[providers.groq-guard]
+model = "meta-llama/llama-prompt-guard-2-86m"
+base_url = "https://api.groq.com/openai/v1"
+api_key_env = "GROQ_API_KEY"
+free = true
+max_data_class = "public"      # guard: privacy non verificata (§2.5)
+[providers.groq-guard.quota]
+rpm = 10
+rpd = 100
+tpd = 500000
+verified_on = "2026-12-22"
+
+[providers.ovh-guard]
+model = "Qwen3Guard-Gen-8B"
+base_url = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1"
+free = true
+max_data_class = "public"      # guard: anonimo, privacy non verificata (§2.5)
+[providers.ovh-guard.quota]
+rpm = 2
+rpd = 200
+tpd = 2000000
+verified_on = "2026-12-22"
+
+[providers.nvidia-lightning]
+model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+free = true
+max_data_class = "public"      # trial/prototyping, contenuti usabili per miglioramento NVIDIA
+[providers.nvidia-lightning.quota]
+rpm = 40
+rpd = 500
+verified_on = "2026-12-23"
+
+[providers.zai-flash]
+model = "glm-4.6v-flash"
+base_url = "https://api.z.ai/api/paas/v4"
+api_key_env = "ZAI_API_KEY"
+free = true
+max_data_class = "public"      # Flash free, 429 overload possibile, breaker latenza
+[providers.zai-flash.quota]
+rpm = 5
+rpd = 200
+verified_on = "2026-12-23"
+
+[providers.cohere-trial]
+model = "command-r7b-12-2024"
+base_url = "https://api.cohere.com/compatibility/v1"
+api_key_env = "COHERE_API_KEY"
+free = true
+max_data_class = "public"      # trial non produzione, embed/rerank separati
+[providers.cohere-trial.quota]
+rpm = 20
+rpd = 100
+verified_on = "2026-12-23"
+
+[aliases.code-public-fast]
+providers = ['nvidia-lightning', 'zai-flash', 'groq', 'cloudflare']
+
+[aliases.review-public]
+providers = ['ovh-anon-120b', 'openrouter-free', 'cohere-trial', 'nvidia-lightning']
+
+[aliases.vision-public]
+providers = ['zai-flash']
+
+[aliases.emergency-public]
+providers = ['openrouter-free', 'nvidia-lightning', 'zai-flash', 'cohere-trial', 'groq', 'cloudflare', 'ovh-anon']
+
+# Fase91 shadow PUBLIC eval: alias separato, mai emergency/live finche
+# registrazione operator + eval reale + gate. Chiavi assenti = blocked.
+[providers.inferway-free]
+model = "qwen/qwen4-35b-a3b-uncensored"
+base_url = "https://api.inferway.ai/v1"
+api_key_env = "INFERWAY_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 500000
+[providers.inferway-free.quota]
+tpd = 1500000
+verified_on = "2026-12-27"
+# account operator: pack regalo 20M token-equivalents scade 2027-01-25, shadow PUBLIC
+[providers.malibu-free]
+model = "glm-5.3-flash-uncensored"
+base_url = "https://api.malibu.tech/v1"
+api_key_env = "MALIBU_API_KEY"
+free = true
+max_data_class = "public"
+[providers.malibu-free.quota]
+tpd = 1000000
+verified_on = "2026-12-25"
+[aliases.shadow-public-eval]
+providers = ["inferway-free", "malibu-free"]

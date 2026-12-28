@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""CLI shadow skill registry: scan/search/audit/schema, nessun live."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from fangbridge.skill_registry import SkillRegistry, scan_roots, schema_tokens
+
+p = argparse.ArgumentParser()
+p.add_argument("cmd", choices=["scan", "search", "audit", "schema"])
+p.add_argument("query", nargs="?", default="")
+p.add_argument("--root", action="append", default=[])
+a = p.parse_args()
+roots = [Path(r).expanduser() for r in a.root] or [
+    Path.home() / ".deepseek" / "skills",
+    Path.home() / ".codewhale" / "skills",
+]
+manifests = scan_roots(roots)
+reg = SkillRegistry(manifests)
+if a.cmd == "scan":
+    print(json.dumps([m.summary() for m in manifests], indent=2))
+elif a.cmd == "search":
+    print(json.dumps(reg.search(a.query), indent=2))
+elif a.cmd == "audit":
+    print(json.dumps(reg.audit(), indent=2))
+else:
+    print(json.dumps({"tools": 3, "schema_tokens_approx": schema_tokens()}))

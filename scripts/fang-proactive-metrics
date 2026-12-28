@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Metriche proposte/outcome meta-router (Fase 48: outcome espliciti)."""
+import collections, json, os, pathlib
+def load(env, default):
+    p = pathlib.Path(os.environ.get(env, pathlib.Path.home() / default)).expanduser()
+    if not p.exists():
+        return None, []
+    rows = []
+    for line in p.read_text(errors="ignore").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except Exception:
+            pass
+    return p, rows
+_, props = load("FANG_PROACTIVE_PROPOSALS", ".deepseek/logs/proactive-proposals.jsonl")
+opath, outs = load("FANG_PROACTIVE_OUTCOMES", ".deepseek/logs/proactive-outcomes.jsonl")
+print(f"proposte {len(props)}")
+print("profili", dict(collections.Counter(r.get("profile") for r in props)))
+print("categorie", dict(collections.Counter(r.get("category") for r in props)))
+print("stati", dict(collections.Counter(r.get("status") for r in props)))
+print("server", dict(collections.Counter(s for r in props for s in r.get("servers", [])).most_common(15)))
+if opath is None:
+    print("outcome 0 (file assente: accettazione NON misurabile; registrare con fang-proactive-outcome)")
+else:
+    print(f"outcome {len(outs)}", dict(collections.Counter(r.get("outcome") for r in outs)))
+    if props:
+        print(f"copertura outcome/proposte {len(outs)}/{len(props)} = {len(outs)/len(props):.2f}")

@@ -1,0 +1,31 @@
+{
+  "name": "demo_hello",
+  "version": "1.0.0",
+  "description": "Simple hello world demo plugin",
+  "tools": [
+    {
+      "name": "hello",
+      "description": "Returns a greeting",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "echo",
+      "description": "Echoes back the input",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

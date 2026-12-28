@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+import argparse,json,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/"src"))
+from fangbridge.memory_merge import plan,apply_copy,apply_real
+ap=argparse.ArgumentParser();ap.add_argument("cmd",choices=["plan","apply-copy","apply-real"])
+ap.add_argument("--source",default=str(Path.home()/".deepseek/data/fangbridge.db"))
+ap.add_argument("--target",default=str(Path.home()/".deepseek/data/memory.db"))
+ap.add_argument("--out",default=str(Path.home()/".local/state/fangbridge/memory-merge-copy.db"))
+ap.add_argument("--confirm-operator",action="store_true",help="richiesto per apply-real")
+a=ap.parse_args()
+if a.cmd=="apply-real" and not a.confirm_operator:
+ ap.error("apply-real richiede --confirm-operator")
+result=(plan(a.source,a.target) if a.cmd=="plan" else
+        apply_copy(a.source,a.target,a.out) if a.cmd=="apply-copy" else
+        apply_real(a.source,a.target))
+print(json.dumps(result,indent=2))

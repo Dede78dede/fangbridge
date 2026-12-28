@@ -1,0 +1,2152 @@
+{
+  "schema": "fangbridge.tool-catalog/1",
+  "date": "2026-12-27",
+  "note": "Catalogo occasionale: stato da component-state dove presente; valore se usabile entro gate RAM/schema/token/quota/classe. Blocked/excluded mai suggeriti di default.",
+  "gates": {
+    "default_max_ram_mb": 250,
+    "default_max_schema_tokens": 3500,
+    "max_results": 3,
+    "interactive_miss_cap": 20000,
+    "phase_miss_cap": 50000
+  },
+  "entries": [
+    {
+      "id": "discoverability",
+      "state": "live",
+      "kind": "cli",
+      "when": "trovare tool/skill/profilo giusto max3 con gate",
+      "command": "scripts/fang-discover route \"<bisogno>\" --data-class internal",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "discover",
+        "catalogo",
+        "routing",
+        "tool",
+        "skill",
+        "quando"
+      ],
+      "doc": "docs/107-fase82-discoverability-coesione.md",
+      "gate": ""
+    },
+    {
+      "id": "engram-core",
+      "state": "live",
+      "kind": "mcp",
+      "when": "memoria persistente search/save decisioni durevoli",
+      "command": "MCP engram_search / engram_save",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 300,
+      "tags": [
+        "memoria",
+        "engram",
+        "ricorda",
+        "save",
+        "search",
+        "contesto"
+      ],
+      "doc": "docs/107-fase82-discoverability-coesione.md",
+      "gate": "no secret; save solo durevole"
+    },
+    {
+      "id": "codebase-memory",
+      "state": "live",
+      "kind": "mcp",
+      "when": "grafo codice, architettura, trace, snippet",
+      "command": "MCP search_graph/get_architecture/trace_path",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 80,
+      "schema_tokens": 2999,
+      "tags": [
+        "codice",
+        "grafo",
+        "architettura",
+        "trace",
+        "snippet"
+      ],
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "gate": ""
+    },
+    {
+      "id": "fangbridge-contract",
+      "state": "live",
+      "kind": "mcp",
+      "when": "validare payload/comando prima azioni rischiose",
+      "command": "MCP validate_payload/validate_command",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 173,
+      "tags": [
+        "contratto",
+        "validazione",
+        "sicurezza",
+        "comando"
+      ],
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "gate": ""
+    },
+    {
+      "id": "budget-policy",
+      "state": "live",
+      "kind": "cli",
+      "when": "cap token miss routing pay/free autoanalisi Pro target8k cap12k metriche wrapper checklist report",
+      "command": "scripts/fang-codewhale-budget plan|run|status --compression never --report-file <report>",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "budget",
+        "token",
+        "costo",
+        "cap",
+        "quota",
+        "free",
+        "flash",
+        "pro"
+      ],
+      "doc": "docs/142-chiusura-integrazione-skeleton.md",
+      "gate": "override solo operator; prompt-file/autoanalisi never default"
+    },
+    {
+      "id": "observability",
+      "state": "live",
+      "kind": "cli",
+      "when": "outcome/latenza/alert provider e shadow",
+      "command": "scripts/fang-observability --days 14",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "osservabilita",
+        "outcome",
+        "alert",
+        "latenza",
+        "provider",
+        "ledger"
+      ],
+      "doc": "docs/100-fase75-osservabilita-outcome-alert.md",
+      "gate": ""
+    },
+    {
+      "id": "cohesion-check",
+      "state": "live",
+      "kind": "cli",
+      "when": "drift docs/registry/profili/catalogo/config",
+      "command": "scripts/fang-cohesion-check",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "coesione",
+        "drift",
+        "registry",
+        "catalogo",
+        "verifica"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": ""
+    },
+    {
+      "id": "quality-baseline",
+      "state": "live",
+      "kind": "cli",
+      "when": "baseline qualita AST except/subprocess/funzioni",
+      "command": "scripts/fang-quality-baseline",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 60,
+      "schema_tokens": 0,
+      "tags": [
+        "qualita",
+        "ast",
+        "except",
+        "subprocess",
+        "debito"
+      ],
+      "doc": "docs/99-fase74-qualita-baseline-lotto.md",
+      "gate": ""
+    },
+    {
+      "id": "free-pool-maintenance",
+      "state": "live",
+      "kind": "automation",
+      "when": "manutenzione giornaliera solo free",
+      "command": "scripts/fang-manutenzione-daily",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 60,
+      "schema_tokens": 0,
+      "tags": [
+        "manutenzione",
+        "daily",
+        "free",
+        "pool"
+      ],
+      "doc": "docs/89-fase66-osservabilita.md",
+      "gate": "max 1/giorno, mai paid fallback"
+    },
+    {
+      "id": "skill-registry",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "discovery skill max3 trigger derivati trust risk",
+      "command": "scripts/fang-skill-registry search \"memory recall\"; scripts/fang-skill-registry audit",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "skill",
+        "registry",
+        "discovery",
+        "trigger"
+      ],
+      "doc": "docs/131-fase93-discovery-skill-memory-merge.md",
+      "gate": "shadow; injection esclusa; promozione gate",
+      "name": "Skill registry shadow"
+    },
+    {
+      "id": "capability-discovery",
+      "state": "shadow",
+      "kind": "library",
+      "when": "selezionare MCP catalogo entro schema budget",
+      "command": "python capability_discovery / fang-discover route",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 897,
+      "tags": [
+        "capability",
+        "mcp",
+        "catalogo",
+        "discovery",
+        "schema"
+      ],
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "gate": "no privilegiati auto"
+    },
+    {
+      "id": "meta-router",
+      "state": "shadow",
+      "kind": "mcp-profile",
+      "when": "proporre rotta tool senza dispatch live",
+      "command": "profilo core opt-in: fang_shadow_decision",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 80,
+      "schema_tokens": 1200,
+      "tags": [
+        "meta",
+        "router",
+        "routing",
+        "tool",
+        "proposta"
+      ],
+      "doc": "docs/83-fase61-meta-router-shadow.md",
+      "gate": "shadow, outcome reali prima live"
+    },
+    {
+      "id": "transcript-recall",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "richiamare transcript locali redatti",
+      "command": "scripts/fang-transcript-recall",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 50,
+      "schema_tokens": 0,
+      "tags": [
+        "transcript",
+        "sessione",
+        "recall",
+        "memoria",
+        "ricerca"
+      ],
+      "doc": "docs/96-fase71-transcript-recall-deja-vu.md",
+      "gate": "solo locale/redatto"
+    },
+    {
+      "id": "context-compression",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "comprimere prompt/log lunghi reversible opt-in; mai prompt-file autoanalisi default",
+      "command": "scripts/fang-context-compression",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 50,
+      "schema_tokens": 0,
+      "tags": [
+        "compressione",
+        "contesto",
+        "token",
+        "log",
+        "prompt"
+      ],
+      "doc": "docs/140-compressione-prompt-autoanalisi.md",
+      "gate": "exact retrieval + sezioni obbligatorie; prompt-file never"
+    },
+    {
+      "id": "embed-shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "retrieval semantico public Cohere/Cloudflare vs FTS5",
+      "command": "scripts/fang-shadow-embed-eval",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 60,
+      "schema_tokens": 0,
+      "tags": [
+        "embedding",
+        "retrieval",
+        "semantico",
+        "cohere",
+        "cloudflare"
+      ],
+      "doc": "docs/86-shadow-embed-cloudflare-cohere.md",
+      "gate": "FTS5 default internal"
+    },
+    {
+      "id": "proxy-shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "proxy OpenAI-compatibile locale shadow",
+      "command": "scripts/fang-proxy-shadow --smoke",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "proxy",
+        "openai",
+        "provider",
+        "streaming",
+        "toolcall"
+      ],
+      "doc": "docs/88-fase65-proxy-shadow.md",
+      "gate": "no live/default"
+    },
+    {
+      "id": "mcp-free-router",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "chat/search/docs/STT/guard free public",
+      "command": "profilo opt-in fangbridge-free-router",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 60,
+      "schema_tokens": 351,
+      "tags": [
+        "free",
+        "chat",
+        "search",
+        "docs",
+        "stt",
+        "guard",
+        "provider"
+      ],
+      "doc": "docs/82-fase60-free-router.md",
+      "gate": "quota/429, solo public"
+    },
+    {
+      "id": "core-7",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "diagnostica/meta-router/gateway temporanea",
+      "command": "scripts/fang-mcp-profile apply core",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 180,
+      "schema_tokens": 6206,
+      "tags": [
+        "core",
+        "diagnostica",
+        "meta",
+        "gateway",
+        "profilo"
+      ],
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "gate": "schema alto; ritorno core-lite"
+    },
+    {
+      "id": "profile-coding",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "coding/review/security temporaneo",
+      "command": "scripts/fang-mcp-profile show coding; apply coding",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 220,
+      "schema_tokens": 5000,
+      "tags": [
+        "coding",
+        "review",
+        "security",
+        "profilo"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-memoria",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "memoria/semantic cache temporanea",
+      "command": "scripts/fang-mcp-profile show memoria; apply memoria",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 180,
+      "schema_tokens": 4000,
+      "tags": [
+        "memoria",
+        "semantic",
+        "profilo"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-web",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "web/search/docs temporaneo",
+      "command": "scripts/fang-mcp-profile show web; apply web",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 220,
+      "schema_tokens": 4000,
+      "tags": [
+        "web",
+        "search",
+        "docs",
+        "profilo"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-proattivo",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "diag/skill tracker/systemops temporaneo",
+      "command": "scripts/fang-mcp-profile show proattivo; apply proattivo",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 200,
+      "schema_tokens": 4000,
+      "tags": [
+        "proattivo",
+        "diag",
+        "system",
+        "profilo"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-matematica",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "sympy/z3/lean/kaprekar occasionale",
+      "command": "scripts/fang-mcp-profile show matematica; apply matematica",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 220,
+      "schema_tokens": 3500,
+      "tags": [
+        "matematica",
+        "sympy",
+        "z3",
+        "lean",
+        "kaprekar"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-nicchia",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "tool sperimentali occasionali valutati",
+      "command": "scripts/fang-mcp-profile show nicchia; apply nicchia",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 220,
+      "schema_tokens": 4000,
+      "tags": [
+        "nicchia",
+        "sperimentale",
+        "profilo"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-telefono",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "android/telefono occasionale",
+      "command": "scripts/fang-mcp-profile show telefono; apply telefono",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 120,
+      "schema_tokens": 2500,
+      "tags": [
+        "telefono",
+        "android",
+        "sms",
+        "profilo"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite"
+    },
+    {
+      "id": "profile-privilegiato",
+      "state": "opt_in",
+      "kind": "mcp-profile",
+      "when": "shell/db/google/ssh privilegiato",
+      "command": "scripts/fang-mcp-profile show privilegiato; apply privilegiato",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 250,
+      "schema_tokens": 6000,
+      "tags": [
+        "privilegiato",
+        "shell",
+        "db",
+        "google",
+        "ssh"
+      ],
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "gate": "backup/restart/ritorno core-lite; gate operator"
+    },
+    {
+      "id": "arxiv-subset",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "paper/metadati arXiv public",
+      "command": "scripts/fang-arxiv search \"<query>\"",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 35,
+      "schema_tokens": 40,
+      "tags": [
+        "arxiv",
+        "paper",
+        "ricerca",
+        "scientifico"
+      ],
+      "doc": "docs/106-fase81-arxiv-exa-firecrawl.md",
+      "gate": "limiter 3.1s"
+    },
+    {
+      "id": "exa-public",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "web search/fetch public keyless",
+      "command": "scripts/fang-exa-public search \"<query>\"",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 35,
+      "schema_tokens": 40,
+      "tags": [
+        "exa",
+        "web",
+        "search",
+        "fetch",
+        "ricerca"
+      ],
+      "doc": "docs/106-fase81-arxiv-exa-firecrawl.md",
+      "gate": "quota keyless"
+    },
+    {
+      "id": "firecrawl-public",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "web search/scrape public keyless",
+      "command": "scripts/fang-firecrawl-public search \"<query>\"",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 35,
+      "schema_tokens": 40,
+      "tags": [
+        "firecrawl",
+        "web",
+        "scrape",
+        "search",
+        "ricerca"
+      ],
+      "doc": "docs/106-fase81-arxiv-exa-firecrawl.md",
+      "gate": "mai parse/interact"
+    },
+    {
+      "id": "semgrep-local",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "scan sicurezza locale regole proprie",
+      "command": "scripts/fang-semgrep-local",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 140,
+      "schema_tokens": 0,
+      "tags": [
+        "semgrep",
+        "sicurezza",
+        "scan",
+        "sast",
+        "codice"
+      ],
+      "doc": "docs/103-fase78-semgrep-safedep-optin.md",
+      "gate": ""
+    },
+    {
+      "id": "safedep-vet",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "malware manifest public",
+      "command": "scripts/fang-safedep-public",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 140,
+      "schema_tokens": 0,
+      "tags": [
+        "safedep",
+        "malware",
+        "supply",
+        "dipendenze",
+        "sicurezza"
+      ],
+      "doc": "docs/103-fase78-semgrep-safedep-optin.md",
+      "gate": "solo manifest public fuori repo sotto /tmp; executor allowlist Fase139"
+    },
+    {
+      "id": "dbhub-snapshot",
+      "state": "opt_in",
+      "kind": "mcp",
+      "when": "query SQLite snapshot readonly",
+      "command": "scripts/fang-dbhub-snapshot",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 140,
+      "schema_tokens": 500,
+      "tags": [
+        "dbhub",
+        "sqlite",
+        "database",
+        "query",
+        "readonly"
+      ],
+      "doc": "docs/104-fase79-diffci-dbhub-optin.md",
+      "gate": "snapshot 0444 mode=ro"
+    },
+    {
+      "id": "playwright-public",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "browser public isolato quando serve davvero",
+      "command": "scripts/fang-playwright-public",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "ram_mb": 419,
+      "schema_tokens": 0,
+      "tags": [
+        "playwright",
+        "browser",
+        "web",
+        "pagina",
+        "screenshot"
+      ],
+      "doc": "docs/105-fase80-playwright-serena.md",
+      "gate": "heavy RAM; no login/cookie/upload"
+    },
+    {
+      "id": "codewhale-web",
+      "state": "opt_in",
+      "kind": "frontend",
+      "when": "frontend integrato loopback con operator presente",
+      "command": "codewhale web",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "pay",
+      "ram_mb": 300,
+      "schema_tokens": 0,
+      "tags": [
+        "frontend",
+        "web",
+        "ui",
+        "codewhale",
+        "browser"
+      ],
+      "doc": "docs/107-fase82-discoverability-coesione.md",
+      "gate": "loopback, prova operator, budget soft"
+    },
+    {
+      "id": "native-web-search",
+      "state": "opt_in",
+      "kind": "tool",
+      "when": "ricerca web nativa/Tavily public",
+      "command": "web_search CodeWhale",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 1000,
+      "tags": [
+        "web",
+        "search",
+        "ricerca",
+        "notizie",
+        "tavily"
+      ],
+      "doc": "docs/90-fase67-api-runbook.md",
+      "gate": "contenuto untrusted"
+    },
+    {
+      "id": "diffci-observe",
+      "state": "blocked",
+      "kind": "cli",
+      "when": "DiffCI observe blocked",
+      "command": "FANG_DIFFCI_ENABLE=1 scripts/fang-diffci-observe observe --repo .",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "diffci",
+        "test",
+        "selection"
+      ],
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "gate": "FULL/UNSAFE no promotion",
+      "name": "DiffCI observe blocked"
+    },
+    {
+      "id": "serena-readonly",
+      "state": "blocked",
+      "kind": "cli",
+      "when": "Serena readonly blocked",
+      "command": "scripts/fang-serena-readonly --project .",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 278,
+      "schema_tokens": 0,
+      "tags": [
+        "serena",
+        "lsp",
+        "symbol"
+      ],
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "gate": "RAM FAIL disabled",
+      "name": "Serena readonly blocked"
+    },
+    {
+      "id": "deja-vu",
+      "state": "blocked",
+      "kind": "cli",
+      "when": "recall transcript esterno se pin/hash approvato",
+      "command": "deja-vu esterno",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 100,
+      "schema_tokens": 477,
+      "tags": [
+        "deja",
+        "transcript",
+        "recall",
+        "memoria"
+      ],
+      "doc": "docs/96-fase71-transcript-recall-deja-vu.md",
+      "gate": "download pinnato+hash operator"
+    },
+    {
+      "id": "headroom",
+      "state": "blocked",
+      "kind": "library",
+      "when": "compressione esterna se wheel pinnata",
+      "command": "headroom esterno",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 100,
+      "schema_tokens": 0,
+      "tags": [
+        "headroom",
+        "compressione",
+        "contesto",
+        "token"
+      ],
+      "doc": "docs/97-fase72-compressione-reversibile-headroom.md",
+      "gate": "wheel pinnata+hash operator"
+    },
+    {
+      "id": "kokoro",
+      "state": "blocked",
+      "kind": "cli",
+      "when": "Kokoro voice blocked",
+      "command": "scripts/fang-kokoro",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "kokoro",
+        "tts",
+        "voice",
+        "onnx"
+      ],
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "gate": "Python3.13/model/RTF/RSS/italiano",
+      "name": "Kokoro voice blocked"
+    },
+    {
+      "id": "mcpproxy-go",
+      "state": "excluded",
+      "kind": "gateway",
+      "when": "riferimento quarantine, non residente",
+      "command": "mcpproxy-go shadow fermato",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 156,
+      "schema_tokens": 7972,
+      "tags": [
+        "mcpproxy",
+        "gateway",
+        "quarantine",
+        "discovery"
+      ],
+      "doc": "docs/94-fase70-mcpproxy-shadow.md",
+      "gate": "RSS/schema FAIL"
+    },
+    {
+      "id": "ollama-local",
+      "state": "excluded",
+      "kind": "runtime",
+      "when": "embedding/tiny occasionale, mai agente CodeWhale",
+      "command": "ollama on-demand manuale",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 800,
+      "schema_tokens": 0,
+      "tags": [
+        "ollama",
+        "locale",
+        "embedding",
+        "tiny"
+      ],
+      "doc": "docs/107-fase82-discoverability-coesione.md",
+      "gate": "off; modelli tiny"
+    },
+    {
+      "id": "eval-cascade-context",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "outcome reali A/B uso reale dashboard readiness promozione checklist operator",
+      "command": "scripts/fang-real-use report; scripts/fang-real-use checklist; scripts/fang-outcome-ab report; scripts/fang-eval-cascade run",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "eval",
+        "cascade",
+        "context",
+        "outcome",
+        "ab",
+        "shadow"
+      ],
+      "doc": "docs/130-fase92-outcome-ab-cascade.md",
+      "gate": ">=25/variante zero critici qualita/miss e gate operator",
+      "name": "Eval cascade context outcome A/B"
+    },
+    {
+      "id": "discovery-quality",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "qualita discovery skill memoria dedup trigger recall budget",
+      "command": "scripts/fang-quality-gate report",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "quality",
+        "discovery",
+        "skill",
+        "memoria",
+        "dedup",
+        "recall"
+      ],
+      "doc": "docs/111-fase85-discovery-skill-memory-quality.md",
+      "gate": "on-demand"
+    },
+    {
+      "id": "launcher-dashboard",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "frontend launcher dashboard stato budget component doctor read-only",
+      "command": "scripts/fangbridge-launcher --dashboard-json",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "frontend",
+        "launcher",
+        "dashboard",
+        "contract",
+        "loopback"
+      ],
+      "doc": "docs/112-fase86-launcher-dashboard-contract.md",
+      "gate": "read-only loopback"
+    },
+    {
+      "id": "sandbox-quota",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "sandbox profili quota free rate limit degradazione retry",
+      "command": "scripts/fang-quota-plan quota --data-class public",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "sandbox",
+        "quota",
+        "free",
+        "rate",
+        "profilo",
+        "sicurezza"
+      ],
+      "doc": "docs/113-fase87-sandbox-quota-planner.md",
+      "gate": "internal mai free"
+    },
+    {
+      "id": "gap-check",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "gap kokoro voce code intelligence jscpd markitdown diffci serena",
+      "command": "scripts/fang-gap-check",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 25,
+      "schema_tokens": 0,
+      "tags": [
+        "kokoro",
+        "voce",
+        "tts",
+        "code",
+        "gap",
+        "jscpd",
+        "markitdown"
+      ],
+      "doc": "docs/114-fase88-kokoro-code-gap.md",
+      "gate": "no install senza pin/hash"
+    },
+    {
+      "id": "malibu-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC Malibu GLM chiave installata non-TEE",
+      "command": "scripts/fang-provider-shadow status --provider malibu; scripts/fang-provider-shadow eval --live --provider malibu",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "malibu",
+        "free",
+        "provider",
+        "shadow",
+        "public",
+        "non-tee"
+      ],
+      "doc": "docs/187-malibu-eval-live-shadow.md",
+      "gate": "registrazione operator completata; PUBLIC only mai INTERNAL/SECRET/PII non-TEE; 429/latenza breaker; promozione outcome+gate operator",
+      "name": "Malibu provider free shadow"
+    },
+    {
+      "id": "inferway-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC eval Inferway Qwen4 chiave installata",
+      "command": "scripts/fang-provider-shadow status --provider inferway; scripts/fang-provider-shadow eval --live --provider inferway",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "inferway",
+        "free",
+        "provider",
+        "shadow",
+        "public"
+      ],
+      "doc": "docs/186-inferway-eval-live-shadow.md",
+      "gate": "registrazione operator completata; PUBLIC only; shadow eval; pack20M scade2027-01-25; promozione outcome+gate operator",
+      "name": "Inferway provider free shadow"
+    },
+    {
+      "id": "freelm-pool",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "freelm pool shadow",
+      "command": "scripts/fang-freelm --help",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "freelm",
+        "free",
+        "router",
+        "shadow"
+      ],
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "gate": "PUBLIC A/B gate keyless off",
+      "name": "freelm pool shadow"
+    },
+    {
+      "id": "oneai-provider",
+      "state": "blocked",
+      "kind": "provider",
+      "when": "provider openai compatibile free daily piano verified osservare audit identita termini upstream",
+      "command": "scripts/fang-discover --include-blocked show oneai-provider",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "pay",
+      "ram_mb": 0,
+      "schema_tokens": 0,
+      "tags": [
+        "oneai",
+        "provider",
+        "observe",
+        "public",
+        "openai",
+        "audit"
+      ],
+      "doc": "docs/115-fase89-provider-free-da-provare.md",
+      "gate": "osserva; nessuna spesa/registrazione senza audit identita/termini/upstream e gate operator"
+    },
+    {
+      "id": "janus-agent",
+      "state": "blocked",
+      "kind": "agent-pattern",
+      "when": "agente router free manifest cooldown failover pattern discovery osservare",
+      "command": "scripts/fang-discover --include-blocked show janus-agent",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 80,
+      "schema_tokens": 0,
+      "tags": [
+        "janus",
+        "agent",
+        "router",
+        "free",
+        "cooldown",
+        "failover",
+        "observe"
+      ],
+      "doc": "docs/115-fase89-provider-free-da-provare.md",
+      "gate": "osserva pattern; installazione solo pin+hash/sandbox public/gate operator; non sostituisce CodeWhale"
+    },
+    {
+      "id": "prometheus-cli",
+      "state": "blocked",
+      "kind": "agent-pattern",
+      "when": "agente cli pool chiavi free failover cascade ispirazione osservare",
+      "command": "scripts/fang-discover --include-blocked show prometheus-cli",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 80,
+      "schema_tokens": 0,
+      "tags": [
+        "prometheus",
+        "agent",
+        "cli",
+        "pool",
+        "free",
+        "failover",
+        "cascade",
+        "observe"
+      ],
+      "doc": "docs/115-fase89-provider-free-da-provare.md",
+      "gate": "osserva pattern; quota teorica aggregata non propria; installazione solo pin+hash/sandbox public/gate operator"
+    },
+    {
+      "id": "opencode-console",
+      "state": "blocked",
+      "kind": "agent",
+      "when": "agente separato modelli free public console osservare shadow",
+      "command": "scripts/fang-discover --include-blocked show opencode-console",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 150,
+      "schema_tokens": 0,
+      "tags": [
+        "opencode",
+        "agent",
+        "free",
+        "public",
+        "console",
+        "observe",
+        "shadow"
+      ],
+      "doc": "docs/115-fase89-provider-free-da-provare.md",
+      "gate": "osserva/shadow agente separato public; pin+hash/sandbox; non provider gratuito per CodeWhale; privacy per modello"
+    },
+    {
+      "id": "apinex-provider",
+      "state": "excluded",
+      "kind": "provider",
+      "when": "provider top-up check-in token scartato operatore giovane prezzi anomali",
+      "command": "scripts/fang-discover show apinex-provider",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "pay",
+      "ram_mb": 0,
+      "schema_tokens": 0,
+      "tags": [
+        "apinex",
+        "provider",
+        "excluded",
+        "pay",
+        "public"
+      ],
+      "doc": "docs/115-fase89-provider-free-da-provare.md",
+      "gate": "scartato ora; riattivazione solo audit identita/giurisdizione/upstream e gate spesa operator; mai INTERNAL/SECRET"
+    },
+    {
+      "id": "mforege-agent",
+      "state": "excluded",
+      "kind": "agent",
+      "when": "agente personale groq openrouter ollama duplicato maturita limitata scartato",
+      "command": "scripts/fang-discover show mforege-agent",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 80,
+      "schema_tokens": 0,
+      "tags": [
+        "mforege",
+        "agent",
+        "excluded",
+        "free",
+        "public"
+      ],
+      "doc": "docs/115-fase89-provider-free-da-provare.md",
+      "gate": "scartato duplicato; riattivazione solo pattern UI diff/sessioni dimostrato e gate operator"
+    },
+    {
+      "id": "peak-cost-warning",
+      "state": "live",
+      "kind": "cli",
+      "when": "avviso/blocco DeepSeek peak x2 e divieto CodeWhale temporaneo",
+      "command": "scripts/fang-codewhale-budget plan|status; scripts/fangbridge-launcher --status|--dry-run",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "budget",
+        "costo",
+        "peak",
+        "orari",
+        "deepseek",
+        "warning"
+      ],
+      "doc": "docs/116-fase90-avviso-orari-costo.md",
+      "gate": "override peak/revoca divieto solo operator"
+    },
+    {
+      "id": "roadmap-future",
+      "name": "Roadmap future FangBridge",
+      "state": "opt_in",
+      "when": "pianificare fasi successive e gate",
+      "command": "less docs/117-roadmap-future-fangbridge-codewhale.md",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 5,
+      "schema_tokens": 0,
+      "tags": [
+        "roadmap",
+        "fasi",
+        "gate",
+        "provider",
+        "eval"
+      ],
+      "doc": "docs/117-roadmap-future-fangbridge-codewhale.md",
+      "gate": "push/live/spesa solo operator"
+    },
+    {
+      "id": "vnext-p0-policy",
+      "name": "vNext P0 policy/cache/dispatch",
+      "state": "live",
+      "kind": "library",
+      "when": "verificare policy remota fail-closed e gate dispatch meta-router",
+      "command": "python3 -m pytest tests/test_fase118_vnext_p0.py -q",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "policy",
+        "security",
+        "cache",
+        "dispatch",
+        "meta-router"
+      ],
+      "doc": "docs/118-vnext-crosswalk-p0-policy-cache-dispatch.md",
+      "gate": "local operator full-access; remote fail-closed"
+    },
+    {
+      "id": "vnext-r2-runtime",
+      "state": "live",
+      "doc": "docs/119-vnext-r2-process-health-registry.md",
+      "command": "python3 -m unittest tests.test_fase119_vnext_r2",
+      "cost": "local",
+      "ram_mb": 50,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "process",
+        "registry",
+        "mcp"
+      ],
+      "when": "processo MCP/health/registry bounded",
+      "name": "vNext R2 process/health/registry",
+      "kind": "library",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "gate": "bounded local; discovery read-only, writer esplicito"
+    },
+    {
+      "id": "vnext-r3-intent",
+      "state": "live",
+      "doc": "docs/120-vnext-r3-intent-routing.md",
+      "command": "python3 -m unittest tests.test_fase120_vnext_r3; scripts/fang-discover route \"paper arxiv\" --data-class public",
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "intent",
+        "routing",
+        "meta-router",
+        "discovery"
+      ],
+      "when": "classificare intent/route canonica con confidence negazioni",
+      "name": "vNext R3 intent routing",
+      "kind": "library",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "gate": "semantic route non decide security; dispatch gated"
+    },
+    {
+      "id": "vnext-r4-memory-storage",
+      "name": "vNext R4 memory/storage",
+      "state": "live",
+      "kind": "cli",
+      "when": "audit owner DB memoria migrazione sicura retention recall budget",
+      "command": "scripts/fang-memory-storage audit; scripts/fang-memory-storage migrate --apply solo gate operator; python3 -m unittest tests.test_fase121_vnext_r4",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "memory",
+        "storage",
+        "engram",
+        "retention",
+        "migration"
+      ],
+      "doc": "docs/121-vnext-r4-memory-storage.md",
+      "gate": "no merge/purge/chmod reali senza operator; retention dry-run default"
+    },
+    {
+      "id": "vnext-r3-r4-residual",
+      "name": "vNext R3/R4 residual",
+      "state": "live",
+      "kind": "library",
+      "when": "orchestrator/recursive budget deadline cancel; DB personali chmod gate merge purge",
+      "command": "python3 -m unittest tests.test_fase122_vnext_r3_r4_residual; scripts/fang-memory-storage secure-permissions",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "orchestrator",
+        "recursive",
+        "budget",
+        "cancellation",
+        "memory",
+        "chmod",
+        "gate"
+      ],
+      "doc": "docs/122-vnext-r3-r4-residual.md",
+      "gate": "merge/purge/ingestione solo evidence+backup+operator; chmod dry-run default"
+    },
+    {
+      "id": "vnext-r5-gateway",
+      "name": "vNext R5 gateway/provider",
+      "state": "opt_in",
+      "kind": "library",
+      "when": "audit catalogo provider free-first quota reservation retry breaker SSE",
+      "command": "python3 -m unittest tests.test_fase123_vnext_r5_gateway; scripts/fang-quota-plan quota --data-class public",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "gateway",
+        "provider",
+        "quota",
+        "retry",
+        "circuit",
+        "sse",
+        "free-first"
+      ],
+      "doc": "docs/123-vnext-r5-gateway-provider.md",
+      "gate": "free solo public; paid solo force esplicito; live provider nuovi gate operator Fase91"
+    },
+    {
+      "id": "vnext-r6-hooks",
+      "name": "vNext R6 hook/resource/observability",
+      "state": "live",
+      "kind": "library",
+      "when": "hook bounded deadline atomic tail sqlite-ro resource RAM observability ledger",
+      "command": "python3 -m unittest tests.test_fase124_vnext_r6_hooks; scripts/fang-observability --days 14",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "hook",
+        "resource",
+        "observability",
+        "budget",
+        "health",
+        "fail-open"
+      ],
+      "doc": "docs/124-vnext-r6-hook-resource-observability.md",
+      "gate": "fail-open bounded; nessun monitor residente"
+    },
+    {
+      "id": "vnext-r7-packaging",
+      "name": "vNext R7 packaging/CI",
+      "state": "live",
+      "kind": "cli",
+      "when": "wheel packaging CI mypy ratchet secret leak scan changed files",
+      "command": "python3 -m unittest tests.test_fase125_vnext_r7_packaging; scripts/fang-leak-scan --ref HEAD",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "packaging",
+        "ci",
+        "mypy",
+        "wheel",
+        "secret",
+        "quality"
+      ],
+      "doc": "docs/125-vnext-r7-packaging-ci.md",
+      "gate": "secret storici rotazione operator; lock rigenerazione gate"
+    },
+    {
+      "id": "vnext-r8-e2e",
+      "name": "vNext R8 E2E/soak/restore",
+      "state": "live",
+      "kind": "cli",
+      "when": "verifica E2E offline coesione discover budget quota gateway hook restore soak",
+      "command": "scripts/fang-e2e-check --json; scripts/fang-restore-drill; python3 -m unittest tests.test_fase126_vnext_r8_e2e",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 50,
+      "schema_tokens": 0,
+      "tags": [
+        "vnext",
+        "e2e",
+        "soak",
+        "restore",
+        "backup",
+        "verify",
+        "offline"
+      ],
+      "doc": "docs/126-vnext-r8-e2e-soak-restore.md",
+      "gate": "soak live/restore reale solo gate; default sintetico offline"
+    },
+    {
+      "id": "consolidamento-vnext",
+      "name": "Consolidamento e preparazione push finale",
+      "state": "live",
+      "kind": "cli",
+      "when": "consolidamento CI hermetic coverage subset checkout pulito fixture MCP agents wheel intent catalog path configurabili",
+      "command": "less docs/148-hermetic-coverage-subset.md; scripts/fang-e2e-check --json",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "consolidamento",
+        "roadmap",
+        "push",
+        "test",
+        "gate"
+      ],
+      "doc": "docs/148-hermetic-coverage-subset.md",
+      "gate": "push solo conferma operator; pinning esclusa; PRIVATE gia verificata primo push"
+    },
+    {
+      "id": "memory-merge-copy",
+      "name": "Memory merge copy plan",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "merge DB memoria additive su copia backup conflict",
+      "command": "scripts/fang-memory-merge plan; scripts/fang-memory-merge apply-copy",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "memory",
+        "merge",
+        "db",
+        "backup",
+        "dedup"
+      ],
+      "doc": "docs/131-fase93-discovery-skill-memory-merge.md",
+      "gate": "apply reale/purge/transcript/vector gate operator"
+    },
+    {
+      "id": "tui-budget-hook",
+      "name": "TUI budget hook dinamico",
+      "state": "live",
+      "kind": "cli",
+      "when": "budget TUI alert checkpoint 70 90 100 peak",
+      "command": "python3 -m unittest tests.test_fase94_tui_budget; scripts/fang-codewhale-budget status --phase interactive",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "budget",
+        "tui",
+        "hook",
+        "checkpoint",
+        "peak"
+      ],
+      "doc": "docs/132-fase94-standalone-tui-budget.md",
+      "gate": "soft TUI; hard cap wrapper; operator decide gate"
+    },
+    {
+      "id": "jscpd-clones",
+      "name": "jscpd clones opt-in",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "jscpd clones opt-in",
+      "command": "scripts/fang-jscpd src --min-lines 5",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 49,
+      "schema_tokens": 0,
+      "tags": [
+        "jscpd",
+        "clone",
+        "code"
+      ],
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "gate": "occasionale isolato"
+    },
+    {
+      "id": "markitdown-local",
+      "name": "MarkItDown locale opt-in",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "MarkItDown locale opt-in",
+      "command": "scripts/fang-markitdown file.html",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 106,
+      "schema_tokens": 0,
+      "tags": [
+        "markitdown",
+        "convert",
+        "document"
+      ],
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "gate": "file locale no URL/login"
+    },
+    {
+      "id": "quality-security-backup",
+      "name": "Qualita sicurezza backup Fase96",
+      "state": "live",
+      "kind": "cli",
+      "when": "mypy lock SBOM CI SHA soak restore maintenance",
+      "command": "scripts/fang-soak-bounded --iterations 5; scripts/fang-restore-drill; python3 scripts/generate_sbom.py --check",
+      "data_classes": [
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "quality",
+        "mypy",
+        "sbom",
+        "ci",
+        "soak",
+        "restore",
+        "security"
+      ],
+      "doc": "docs/134-fase96-qualita-sicurezza-backup.md",
+      "gate": "CI remota dopo push operator; restore reale gate"
+    },
+    {
+      "id": "lazy-integration",
+      "name": "Self-model + selector lazy dry-run",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "self-model selector lazy report skeleton deterministico prompt v2 chiusura integrazione",
+      "command": "scripts/fang-lazy-select self-model|skeleton|validate-report; scripts/fang-lazy-select plan \"<bisogno>\" --data-class internal",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "lazy",
+        "selector",
+        "self-model",
+        "discover",
+        "admission",
+        "core-lite",
+        "shadow",
+        "opt-in",
+        "integrazione"
+      ],
+      "doc": "docs/142-chiusura-integrazione-skeleton.md",
+      "gate": "shadow dry-run; promozione live solo outcome reali/A-B e gate operator"
+    },
+    {
+      "id": "ram-manager",
+      "name": "RAM manager dinamico shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "budget RAM dinamico MemAvailable PSI swap zram admission heavy uno alla volta",
+      "command": "scripts/fang-ram-manager status; scripts/fang-ram-manager admit --ram-mb 700",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "ram",
+        "memory",
+        "psi",
+        "cgroup",
+        "systemd",
+        "oom",
+        "zram",
+        "admission",
+        "heavy"
+      ],
+      "doc": "docs/139-gap-autoanalisi-lazy-executor.md",
+      "gate": "shadow dry-run; enforcement cgroup/systemd solo outcome e gate operator"
+    },
+    {
+      "id": "lazy-executor",
+      "name": "Executor lazy+RAM shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "eseguire allowlist CLI one-shot admission RAM state-dir approvata outcome A/B/C/D",
+      "command": "scripts/fang-lazy-executor run --id cohesion-check --data-class internal; scripts/fang-lazy-executor shortlist \"<bisogno>\" --data-class internal; scripts/fang-lazy-executor status",
+      "data_classes": [
+        "public",
+        "internal",
+        "secret"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "lazy",
+        "executor",
+        "ram",
+        "admission",
+        "systemd",
+        "cgroup",
+        "outcome",
+        "shadow",
+        "opt-in",
+        "one-shot"
+      ],
+      "doc": "docs/139-gap-autoanalisi-lazy-executor.md",
+      "gate": "shadow; state ~/.local/state/fangbridge 700/600 --add-dir; policy protette diff operator; xheavy>900 gate; promozione outcome/A-B operator"
+    },
+    {
+      "id": "dsh-launcher-headless",
+      "name": "DSH launcher ufficiale headless",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "secondo harness DSH headless task public confronto A/B",
+      "command": "scripts/fang-dsh-shadow plan; scripts/fang-dsh-shadow run-headless --task '<public>'",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "pay",
+      "ram_mb": 350,
+      "schema_tokens": 0,
+      "tags": [
+        "dsh",
+        "harness",
+        "shadow",
+        "acp",
+        "secondo-agente"
+      ],
+      "doc": "docs/149-dsh-shadow-lazy.md",
+      "gate": "gate operator connect; PUBLIC only; rollback integrations dsh remove; mai residente/default"
+    },
+    {
+      "id": "dsh-agent-acp",
+      "name": "DSH agente esterno ACP CodeWhale client",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "codewhale agent dsh acp singolo task public eval",
+      "command": "codewhale --agent dsh exec '<public>' (solo eval Fase149)",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "pay",
+      "ram_mb": 350,
+      "schema_tokens": 0,
+      "tags": [
+        "dsh",
+        "acp",
+        "shadow",
+        "eval"
+      ],
+      "doc": "docs/149-dsh-shadow-lazy.md",
+      "gate": "shadow eval PUBLIC only; promozione outcome gate operator; serve-acp vietato"
+    },
+    {
+      "id": "aci-feedback",
+      "name": "ACI feedback ridotto shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "view100 search50 edit-check lint copia feedback limitato token errori",
+      "command": "scripts/fang-aci-plan-git view <file>; scripts/fang-aci-plan-git search <pattern>; scripts/fang-aci-plan-git edit-check <file> --old <old> --new <new>",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "aci",
+        "view",
+        "search",
+        "edit",
+        "lint",
+        "shadow",
+        "token"
+      ],
+      "doc": "docs/152-aci-plan-git.md",
+      "gate": "shadow A/B outcome reali; file sensibili rifiutati; mai scrive originale"
+    },
+    {
+      "id": "plan-act-structured",
+      "name": "Plan/Act piano strutturato opt-in",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "piano strutturato editabile validate ok operator prima implementazione",
+      "command": "scripts/fang-aci-plan-git plan-template --title <titolo>; scripts/fang-aci-plan-git plan-validate <piano.json>",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 15,
+      "schema_tokens": 0,
+      "tags": [
+        "plan",
+        "act",
+        "piano",
+        "gate",
+        "operator",
+        "validate"
+      ],
+      "doc": "docs/152-aci-plan-git.md",
+      "gate": "opt-in; ready_to_act solo ok operator; Plan nativo confine"
+    },
+    {
+      "id": "git-proposal",
+      "name": "Git proposal assistita opt-in",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "proposta commit diff stat messaggio checklist fine task",
+      "command": "scripts/fang-aci-plan-git git-proposal",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 15,
+      "schema_tokens": 0,
+      "tags": [
+        "git",
+        "commit",
+        "proposal",
+        "diff",
+        "checklist"
+      ],
+      "doc": "docs/152-aci-plan-git.md",
+      "gate": "proposta soltanto; mai auto-commit/merge/push; gate operator separati"
+    },
+    {
+      "id": "wolfram-public",
+      "name": "Wolfram MCP pubblico governato",
+      "state": "opt_in",
+      "kind": "cli",
+      "when": "calcolo simbolico matematica integrali serie teoria numeri knowledgebase wolfram cross-check",
+      "command": "scripts/fang-math wolfram alpha \"<query public>\"; evaluator solo --operator-ok",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "wolfram",
+        "math",
+        "matematica",
+        "knowledge",
+        "web",
+        "shadow"
+      ],
+      "doc": "docs/167-wolfram-axle-sympy.md",
+      "gate": "opt-in L3 PUBLIC only; gate operator per evaluator; quota UNKNOWN; mai core-lite"
+    },
+    {
+      "id": "axle-lean",
+      "name": "AXLE Lean verifica formale shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "lean4 verifica prova formale verify_proof check extract repair mathlib",
+      "command": "scripts/fang-math axle verify_proof --statement-file <s.lean> --content-file <p.lean>",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 20,
+      "schema_tokens": 0,
+      "tags": [
+        "axle",
+        "lean",
+        "formal",
+        "proof",
+        "web",
+        "shadow"
+      ],
+      "doc": "docs/188-axle-eval-live-shadow.md",
+      "gate": "chiave operator secrets.env600; PUBLIC only; share_url vietato; failed_declarations vuoto; promozione outcome+gate operator"
+    },
+    {
+      "id": "sympy-local",
+      "name": "SymPy locale sicuro shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "sympy calcolo simbolico locale simplify factor solve diff integrate series limit matematica",
+      "command": "scripts/fang-math sympy simplify \"<expr>\" --data-class internal",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 80,
+      "schema_tokens": 0,
+      "tags": [
+        "sympy",
+        "math",
+        "matematica",
+        "symbolic",
+        "local",
+        "shadow"
+      ],
+      "doc": "docs/167-wolfram-axle-sympy.md",
+      "gate": "shadow A/B outcome reali; parser AST bounded niente eval; SECRET negato"
+    },
+    {
+      "id": "capability-atlas",
+      "name": "Capability Atlas broker unico",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "conoscere tutti tool server shadow opt-in skill provider limiti attivare usare disattivare chat full access",
+      "command": "scripts/fang-capability list|search|show|plan|activate|use|deactivate|status",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "atlas",
+        "capability",
+        "tool",
+        "server",
+        "skill",
+        "shadow",
+        "opt-in",
+        "activate",
+        "full-access",
+        "limiti"
+      ],
+      "doc": "docs/168-capability-atlas.md",
+      "gate": "shadow broker; shadow/opt-in richiesta operator scope task; MCP restart; SECRET mai web; nessuna promozione default"
+    },
+    {
+      "id": "metarouter-mcp",
+      "name": "Meta-router ibrido MCP shadow",
+      "state": "shadow",
+      "kind": "mcp",
+      "when": "meta-router scoprire usare capability atlas tool shadow opt-in skill provider limiti gate con skill light entrypoint mcp 5 tool",
+      "command": "python3 mcp-servers/fangbridge_metarouter.py; fallback scripts/fang-capability search|show|plan|use|status",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 314,
+      "tags": [
+        "metarouter",
+        "meta-router",
+        "atlas",
+        "mcp",
+        "shadow",
+        "skill",
+        "capability",
+        "gate"
+      ],
+      "doc": "docs/175-metarouter-ibrido-mcp-shadow.md",
+      "gate": "shadow profilo metarouter esplicito mai core-lite; operator_ok shadow/opt-in scope task; SECRET mai web/free/skill; rollback rimuovi entry profilo"
+    },
+    {
+      "id": "gateway-patterns",
+      "name": "Pattern gateway locali",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "gateway fingerprint rug-pull profili dichiarativi registry quarantine audit isolamento mcp",
+      "command": "scripts/fang-gateway-patterns profiles|fingerprint|verify|approve|quarantine|isolation-plan",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "gateway",
+        "fingerprint",
+        "rug-pull",
+        "profili",
+        "registry",
+        "quarantine",
+        "audit",
+        "mcp"
+      ],
+      "doc": "docs/180-pattern-gateway-locali.md",
+      "gate": "shadow; approve solo operator; quarantine offline no download/esecuzione; SECRET mai web; nessun gateway residente/promozione"
+    },
+    {
+      "id": "p2-card-skill",
+      "name": "P2 card v2 skill precision",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "card esempi anti-uso failure fallback p95 decay definition-hash protocol profile skill precision conflict selezione",
+      "command": "scripts/fang-p2-card-skill eval|card|conflicts|stats",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "p2",
+        "card",
+        "skill",
+        "precision",
+        "conflict",
+        "p95",
+        "decay",
+        "fallback"
+      ],
+      "doc": "docs/182-p2-card-skill.md",
+      "gate": "shadow; dataset dichiarato non outcome; promozione 25 reali/variante+gate operator; SECRET mai web/free/skill"
+    },
+    {
+      "id": "mcp-shadow-p3",
+      "name": "P3 MCP stateless shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "MCP stateless 2026 discover meta legacy fallback list cache hash drift MRTR cancel Skills digest Tasks OAuth CIMD conformance",
+      "command": "scripts/fang-mcp-shadow-p3 conformance|ab|discover",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 30,
+      "schema_tokens": 314,
+      "tags": [
+        "p3",
+        "mcp",
+        "stateless",
+        "discover",
+        "mrtr",
+        "skills-digest",
+        "tasks",
+        "oauth",
+        "cimd"
+      ],
+      "doc": "docs/183-p3-mcp-shadow.md",
+      "gate": "shadow profilo metarouter; Tasks solo dichiarata; OAuth direct no plugin; promozione 25 reali/variante+gate operator; rollback legacy/core-lite"
+    },
+    {
+      "id": "manus-task-shadow",
+      "name": "Manus task API v2 shadow PUBLIC",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "task delegato pubblico ricerca report prototipo Manus crediti free lite",
+      "command": "scripts/fang-manus status|install-key|mock-eval|run",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free-credits-capped",
+      "ram_mb": 30,
+      "schema_tokens": 0,
+      "tags": [
+        "manus",
+        "task",
+        "shadow",
+        "public",
+        "free-credits",
+        "lite"
+      ],
+      "doc": "docs/185-manus-shadow-public.md",
+      "gate": "shadow; chiave operator secrets.env600; PUBLIC only; cap locale 100/task 300/giorno 1500/mese; output untrusted; promozione outcome+gate operator"
+    }
+  ]
+}

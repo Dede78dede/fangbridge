@@ -1,0 +1,27 @@
+# DBHub 2.6.0 opt-in Fase79 (doc104): SOLO stdio, SOLO snapshot copia.
+# La config reale e' generata da scripts/fang-dbhub-snapshot su snapshot
+# SQLite 0444 mode=ro; questo e' solo esempio di forma. Mai HTTP/DSN libero.
+# readonly e' guardrail, non boundary: boundary = snapshot 0444 + mode=ro.
+[[sources]]
+id = "snapshot"
+dsn = "sqlite:///PERCORSO/SNAPSHOT.db?mode=ro"
+connection_timeout = 5
+query_timeout = 5
+
+[[tools]]
+name = "execute_sql"
+source = "snapshot"
+readonly = true
+max_rows = 100
+
+[[tools]]
+name = "search_objects"
+source = "snapshot"
+
+[[tools]]
+name = "fang_tables"
+source = "snapshot"
+description = "Elenca tabelle dello snapshot (sola lettura)"
+statement = "SELECT name, type FROM sqlite_master WHERE type IN ('table','view') ORDER BY name LIMIT 100"
+readonly = true
+max_rows = 100

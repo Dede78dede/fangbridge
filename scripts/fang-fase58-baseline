@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Fase 58 C0 — baseline da fonti dati esistenti (sola lettura, stdlib).
+
+Emette SOLO aggregati: nessun contenuto di prompt, nessun valore segreto.
+Fonti lette (read-only, mai modificate):
+  - mcp-profiles/*.json               -> numero server per profilo
+  - logs/free-pool-contract-ledger.sqlite3 -> chiamate per provider/alias/esito
+  - logs/gateway-router-metrics.jsonl -> eventi server/tool/provider + latenza
+  - data/gateway_usage.json           -> totali uso provider gateway
+  - logs/manutenzione-daily.jsonl     -> run/passi/esiti manutenzione daily
+  - logs/proactive-proposals.jsonl    -> proposte meta-router/trigger
+  - ~/.codewhale/sessions/.late-usage/*.json -> token/turno/outcome per turno
+
+Percorsi sovrascrivibili via env: FANG_REPO, FANG_CW_SESSIONS.
+Uso:  python3 scripts/fang-fase58-baseline
+"""
+
+from __future__ import annotations
+
+import collections
+import json
+import os
+import sqlite3
+
+HOME = os.path.expanduser("~")
+REPO = os.environ.get("FANG_REPO", os.path.join(HOME, ".deepseek"))
+CW_SESSIONS = os.environ.get("FANG_CW_SESSIONS", os.path.join(HOME, ".codewhale", "sessions"))
+
+
+def _read_jsonl(path):
+    rows = []
+    if not os.path.exists(path):
+        return rows
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+
+def _pct(part, whole):
+    return 0.0 if not whole else round(100.0 * part / whole, 1)
+
+
+def _percentiles(values):
+    if not values:
+        return {}
+    s = sorted(values)
+    n = len(s)
+
+    def q(p):
+        idx = min(n - 1, int(n * p))
+        return s[idx]
+
+    return {"min": s[0], "p50": q(0.50), "p95": q(0.95), "max": s[-1], "n": n, "sum": sum(s)}
+
+
+def profile_servers(repo=REPO):
+    """{profilo: [server...]} da mcp-profiles/*.json (solo nomi)."""
+    out = {}
+    base = os.path.join(repo, "mcp-profiles")
+    if not os.path.isdir(base):
+        return out
+    for name in sorted(os.listdir(base)):
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(base, name), encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, json.JSONDecodeError):
+            continue
+        servers = data.get("servers", {}) if isinstance(data, dict) else {}
+        keys = sorted(servers.keys()) if isinstance(servers, dict) else []
+        out[name[:-5]] = keys
+    return out
+
+
+def ledger(repo=REPO):
+    """Aggregato chiamate free-pool: per provider/esito, totale."""
+    path = os.path.join(repo, "logs", "free-pool-contract-ledger.sqlite3")
+    if not os.path.exists(path):
+        return {"n_calls": 0, "providers": {}, "outcomes": {}, "aliases": {}, "n_breakers": 0}
+    con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        cur = con.cursor()
+        rows = cur.execute(
+            "SELECT provider, alias, status, outcome FROM calls"
+        ).fetchall()
+        n_breakers = cur.execute("SELECT COUNT(*) FROM breakers").fetchone()[0]
+    finally:
+        con.close()
+    providers = collections.Counter()
+    outcomes = collections.Counter()
+    aliases = collections.Counter()
+    statuses = collections.Counter()
+    for provider, alias, status, outcome in rows:
+        providers[provider] += 1
+        outcomes[outcome] += 1
+        aliases[alias] += 1
+        statuses[status] += 1
+    return {
+        "n_calls": len(rows),
+        "providers": dict(providers),
+        "outcomes": dict(outcomes),
+        "aliases": dict(aliases),
+        "statuses": dict(statuses),
+        "n_breakers": n_breakers,
+    }
+
+
+def gateway_metrics(repo=REPO):
+    """Aggregato metriche gateway/router."""
+    rows = _read_jsonl(os.path.join(repo, "logs", "gateway-router-metrics.jsonl"))
+    servers = collections.Counter(r.get("server") for r in rows)
+    tools = collections.Counter(r.get("tool") for r in rows)
+    providers = collections.Counter(r.get("provider") or "none" for r in rows)
+    ok = collections.Counter(bool(r.get("ok")) for r in rows)
+    lat = [
+        r["latency_ms"]
+        for r in rows
+        if r.get("latency_ms") is not None
+        and r.get("tool") == "llm_gateway_call"
+        and r.get("ok")
+    ]
+    return {
+        "n": len(rows),
+        "servers": dict(servers),
+        "tools": dict(tools),
+        "providers": dict(providers),
+        "ok": dict(ok),
+        "gateway_call_latency_ms": _percentiles(lat),
+    }
+
+
+def gateway_usage(repo=REPO):
+    """Totali uso provider dal gateway (data/gateway_usage.json)."""
+    path = os.path.join(repo, "data", "gateway_usage.json")
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data.get("total", {})
+
+
+def maintenance(repo=REPO):
+    """Aggregato log manutenzione daily."""
+    rows = _read_jsonl(os.path.join(repo, "logs", "manutenzione-daily.jsonl"))
+    passi = collections.Counter(r.get("passo") or r.get("evento") for r in rows)
+    esiti = collections.Counter(r.get("esito", "?") for r in rows)
+    runs = sum(1 for r in rows if r.get("evento") == "fine")
+    tss = sorted(r.get("ts", "") for r in rows)
+    return {
+        "n_lines": len(rows),
+        "runs": runs,
+        "passi": dict(passi),
+        "esiti": dict(esiti),
+        "ts_first": tss[0] if tss else None,
+        "ts_last": tss[-1] if tss else None,
+    }
+
+
+def trigger_proposals(repo=REPO):
+    """Conteggio proposte meta-router/trigger."""
+    rows = _read_jsonl(os.path.join(repo, "logs", "proactive-proposals.jsonl"))
+    status = collections.Counter(r.get("status", "?") for r in rows)
+    return {"n": len(rows), "status": dict(status)}
+
+
+def late_usage(sessions=CW_SESSIONS):
+    """Token/turno/outcome per turno da .late-usage (CodeWhale)."""
+    base = os.path.join(sessions, ".late-usage")
+    recs = []
+    if os.path.isdir(base):
+        for name in os.listdir(base):
+            if not name.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(base, name), encoding="utf-8") as fh:
+                    data = json.load(fh)
+            except (OSError, json.JSONDecodeError):
+                continue
+            recs.extend(data.get("records", []))
+    ins, outs, chit, cmiss, reas = [], [], [], [], []
+    models = collections.Counter()
+    providers = collections.Counter()
+    coverage = collections.Counter()
+    n_unknown = 0
+    for r in recs:
+        u = r.get("usage") or {}
+        def _add(dst, v):
+            if isinstance(v, (int, float)):
+                dst.append(v)
+        _add(ins, u.get("input_tokens"))
+        _add(outs, u.get("output_tokens"))
+        _add(chit, u.get("prompt_cache_hit_tokens"))
+        _add(cmiss, u.get("prompt_cache_miss_tokens"))
+        _add(reas, u.get("reasoning_tokens"))
+        route = r.get("route") or {}
+        models[route.get("model")] += 1
+        providers[route.get("provider")] += 1
+        coverage[(r.get("settlement") or {}).get("coverage", "?")] += 1
+        if r.get("reason") == "request_outcome_unknown":
+            n_unknown += 1
+    return {
+        "n_records": len(recs),
+        "models": dict(models),
+        "providers": dict(providers),
+        "coverage": dict(coverage),
+        "outcome_unknown": n_unknown,
+        "outcome_unknown_pct": _pct(n_unknown, len(recs)),
+        "input_tokens": _percentiles(ins),
+        "output_tokens": _percentiles(outs),
+        "cache_hit_tokens": _percentiles(chit),
+        "cache_miss_tokens": _percentiles(cmiss),
+        "reasoning_tokens": _percentiles(reas),
+    }
+
+
+def main():
+    prof = profile_servers()
+    led = ledger()
+    gw = gateway_metrics()
+    usage = gateway_usage()
+    man = maintenance()
+    trig = trigger_proposals()
+    late = late_usage()
+
+    print("== C0 baseline Fase 58 (sola lettura, aggregati) ==")
+    print()
+    print("[Profili MCP] server per profilo:")
+    for p, servers in prof.items():
+        print(f"  {p}: {len(servers)} -> {', '.join(servers) if servers else '-'}")
+    print()
+    print(f"[Ledger free-pool] chiamate={led['n_calls']} "
+          f"esiti={led['outcomes']} alias={led['aliases']} breaker_aperti={led['n_breakers']}")
+    print(f"  provider={led['providers']}")
+    print()
+    print(f"[Gateway/router metrics] eventi={gw['n']} server={gw['servers']} tool={gw['tools']}")
+    print(f"  provider_call={gw['providers']} ok={gw['ok']} latenza_call_ms={gw['gateway_call_latency_ms']}")
+    print()
+    print(f"[Gateway usage totali] {usage}")
+    print()
+    print(f"[Manutenzione daily] righe={man['n_lines']} run={man['runs']} esiti={man['esiti']}")
+    print(f"  passi={man['passi']} ts={man['ts_first']}..{man['ts_last']}")
+    print()
+    print(f"[Trigger/meta-router] proposte={trig}")
+    print()
+    print(f"[CodeWhale .late-usage] record={late['n_records']} "
+          f"outcome_unknown={late['outcome_unknown']} ({late['outcome_unknown_pct']}%)")
+    print(f"  modelli={late['models']}")
+    print(f"  provider={late['providers']} coverage={late['coverage']}")
+    print(f"  input={late['input_tokens']}")
+    print(f"  cache_miss={late['cache_miss_tokens']}")
+    print(f"  output={late['output_tokens']}")
+
+
+if __name__ == "__main__":
+    main()

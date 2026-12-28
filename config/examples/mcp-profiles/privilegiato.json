@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "claw-ssh": {},
+    "fangbridge-apt": {},
+    "fangbridge-autonomy": {},
+    "fangbridge-chrome-manager": {},
+    "fangbridge-credentials": {},
+    "fangbridge-db": {},
+    "fangbridge-dbus-bridge": {},
+    "fangbridge-engram-sync": {},
+    "fangbridge-export": {},
+    "fangbridge-google": {},
+    "fangbridge-hotreload": {},
+    "fangbridge-os": {},
+    "fangbridge-pr-automation": {},
+    "fangbridge-shell": {},
+    "fangbridge-ssh-remote": {},
+    "fangbridge-telegram-gateway": {},
+    "fangbridge_auth": {},
+    "fangbridge_memory_sync": {},
+    "google_cloud": {}
+  }
+}

@@ -1,0 +1,22 @@
+# Fase185 Manus shadow PUBLIC. Nessun segreto in questo file.
+enabled = true
+state = "shadow"
+data_class = "public"
+base_url = "https://api.manus.ai"
+api_key_env = "MANUS_API_KEY"
+agent_profile = "lite"
+share_visibility = "private"
+clear_connectors = true
+allow_connectors = false
+allow_device = false
+allow_files = false
+allow_skills = false
+credit_cap_task_default = 100
+credit_cap_daily = 300
+credit_cap_monthly = 1500
+# L'API non garantisce un hard-cap preventivo: serve conferma operator
+# del saldo free prima di ogni task live. Ledger locale pessimistico.
+require_operator_ok = true
+require_free_balance_confirmed = true
+output_untrusted = true
+promotion = "none_without_outcomes_and_operator_gate"

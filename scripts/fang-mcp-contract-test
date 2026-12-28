@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""FangBridge MCP contract test: initialize + tools/list per profile server.
+
+Usage: fang-mcp-contract-test [profile ...]   (default: coding memoria web telefono privilegiato)
+No tool is called, no secret values are passed (KEY/TOKEN/SECRET/PASSWORD env stripped).
+Exit 0 if all pass, 1 otherwise.
+"""
+import json, os, pathlib, signal, subprocess, sys, time
+
+DEEP = pathlib.Path.home() / ".deepseek"
+MSGS = [
+    {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+     "params": {"protocolVersion": "2024-11-05", "capabilities": {},
+                "clientInfo": {"name": "fang-mcp-contract-test", "version": "1.0"}}},
+    {"jsonrpc": "2.0", "method": "notifications/initialized"},
+    {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+]
+PAYLOAD = ("\n".join(json.dumps(m) for m in MSGS) + "\n").encode()
+
+def test_server(cfg, env):
+    try:
+        proc = subprocess.Popen([cfg["command"]] + (cfg.get("args") or []),
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, env=env, cwd=str(DEEP),
+                                start_new_session=True)
+    except OSError as exc:  # Fase32: binario assente = FAIL, non crash del runner
+        return False, None, f"spawn error: {exc}"
+    try:
+        out, err = proc.communicate(PAYLOAD, timeout=25 if cfg["command"] == "npx" else 15)
+        detail = ""
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except Exception:
+            pass
+        out, err = proc.communicate()
+        detail = "timeout"
+    objs = {}
+    for line in out.decode(errors="replace").splitlines():
+        try:
+            o = json.loads(line.strip())
+            if o.get("id") in (1, 2):
+                objs[o["id"]] = o
+        except Exception:
+            pass
+    if "result" in objs.get(1, {}) and "result" in objs.get(2, {}):
+        return True, len(objs[2]["result"].get("tools", [])), ""
+    e = err.decode(errors="replace").strip().replace("\n", " ")[-200:]
+    return False, None, (detail + " " + e).strip()
+
+def main(argv):
+    profiles = argv[1:] or ["coding", "memoria", "web", "telefono", "privilegiato"]
+    env = {k: v for k, v in os.environ.items()
+           if not any(s in k for s in ("KEY", "TOKEN", "SECRET", "PASSWORD"))}
+    total = passed = 0
+    for pn in profiles:
+        path = DEEP / "mcp-profiles" / f"{pn}.json"
+        if not path.exists():
+            print(f"{pn}: profilo sconosciuto"); continue
+        servers = json.loads(path.read_text()).get("servers", {})
+        for name, cfg in servers.items():
+            total += 1
+            t0 = time.time()
+            ok, ntools, detail = test_server(cfg, env)
+            passed += ok
+            print(f"{pn} {name} {'pass' if ok else 'FAIL'} tools={ntools} "
+                  f"{round(time.time()-t0,1)}s {detail[:160]}", flush=True)
+    print(f"PASS {passed}/{total}")
+    return 0 if passed == total else 1
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

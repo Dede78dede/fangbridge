@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Offline E2E contract check: no network, no CodeWhale, no real-data writes.
+
+Exercises cohesion/discover/budget/quota/memory-gate/gateway-catalog/
+hook-smoke/restore-drill as one coherent surface and reports PASS/FAIL
+per check with evidence counts only.
+"""
+from __future__ import annotations
+import argparse, json, os, subprocess, sys, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(ROOT / "mcp-servers"))
+
+def check(name, fn):
+    try:
+        evidence = fn()
+        return {"name": name, "ok": True, "evidence": evidence}
+    except Exception as exc:
+        return {"name": name, "ok": False, "error": f"{type(exc).__name__}: {str(exc)[:160]}"}
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+    checks = []
+    def cohesion():
+        from fangbridge.cohesion_check import check as cohesion_check
+        r = cohesion_check(ROOT); assert r["ok"], r["findings"]
+        return {"components": len(r["components"]), "docs": len(r["docs_numbered"])}
+    checks.append(check("cohesion", cohesion))
+    def discover():
+        from fangbridge.discoverability import audit, route
+        a = audit(ROOT); assert a["ok"], a["findings"]
+        r = route("gateway quota memory hook", data_class="internal")
+        assert len(r["tools"]) <= 3
+        return {"entries": a["entries"], "route_tools": len(r["tools"])}
+    checks.append(check("discover", discover))
+    def budget_quota():
+        from fangbridge.budget_policy import load_policy, make_plan
+        from fangbridge.quota_planner import quota_plan
+        plan = make_plan(load_policy(), phase="e2e-offline", prompt="check",
+                         task_class="execute", data_class="internal")
+        quota = quota_plan("internal", "execute")
+        assert quota["paid_fallback"] is False and not quota["free"]
+        return {"budget_provider": getattr(plan, "provider", None), "budget_model": getattr(plan, "model", None), "quota_route": quota["route"]}
+    checks.append(check("budget_quota", budget_quota))
+    def memory_gate():
+        from fangbridge.memory_storage import data_lifecycle_gate
+        assert not data_lifecycle_gate("merge")["allowed"]
+        assert data_lifecycle_gate("chmod_personal_db", explicit_gate=True)["allowed"]
+        return {"merge_without_evidence": "denied"}
+    checks.append(check("memory_gate", memory_gate))
+    def gateway_catalog():
+        import llm_gateway as gw
+        audit = gw.gateway_catalog_audit(); assert audit["ok"], audit["findings"]
+        return {"providers": audit["providers"], "priority": len(audit["priority"])}
+    checks.append(check("gateway_catalog", gateway_catalog))
+    def hook_smoke():
+        env = {**os.environ, "HOME": tempfile.mkdtemp(prefix="fang-e2e-home-")}
+        proc = subprocess.run([sys.executable, str(ROOT / "hooks/message_submit_hook.py")],
+                              input='{"text":"paper arxiv"}', capture_output=True,
+                              text=True, timeout=10, env=env)
+        assert proc.returncode == 0, proc.stderr[-200:]
+        return {"exit": proc.returncode, "output_bytes": len(proc.stdout)}
+    checks.append(check("hook_smoke", hook_smoke))
+    def restore():
+        from fangbridge.restore_drill import run_drill
+        r = run_drill(); assert r["ok"] and not r["real_data_touched"]
+        return {"files": len(r["backup"]["files"])}
+    checks.append(check("restore_drill", restore))
+    def soak():
+        from fangbridge.soak import run_soak
+        r = run_soak(lambda i: {"success": i != 2}, duration_s=0.01,
+                     interval_s=0, max_iterations=3)
+        assert r["iterations"] == 3 and r["failures"] == 1
+        return {"iterations": r["iterations"], "success_rate": r["success_rate"]}
+    checks.append(check("soak_synthetic", soak))
+    result = {"schema": "fangbridge.e2e-offline/1", "network": False,
+              "codewhale": False, "checks": checks,
+              "ok": all(c["ok"] for c in checks)}
+    print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else
+          "\n".join(f"{'PASS' if c['ok'] else 'FAIL'} {c['name']} "
+                    f"{c.get('evidence', c.get('error'))}" for c in checks))
+    return 0 if result["ok"] else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())

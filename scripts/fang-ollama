@@ -1,0 +1,8 @@
+#!/bin/sh
+# Ollama on-demand (Fase49): servizio disabilitato a riposo, avvio solo al bisogno.
+case "${1:-status}" in
+  start) systemctl start ollama 2>/dev/null || sudo systemctl start ollama ;;
+  stop) systemctl stop ollama 2>/dev/null || sudo systemctl stop ollama ;;
+  status) systemctl is-active ollama; ss -ltn | grep 11434 || echo "porta 11434 chiusa (on-demand)" ;;
+  *) echo "uso: fang-ollama start|stop|status"; exit 2 ;;
+esac

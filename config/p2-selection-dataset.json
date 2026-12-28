@@ -1,0 +1,410 @@
+{
+  "schema": "fangbridge.p2-selection-dataset/1",
+  "note": "Casi dichiarati: real_task_rephrased da task sessione, synthetic costruiti; non outcome reali, nessuna promozione.",
+  "cases": [
+    {
+      "id": "p2-01",
+      "prompt": "elenca tool shadow opt-in skill limiti attiva chat full access",
+      "expected": [
+        "capability-atlas"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": [
+        "fangbridge-metarouter"
+      ]
+    },
+    {
+      "id": "p2-02",
+      "prompt": "meta-router entrypoint mcp skill light capability atlas gate",
+      "expected": [
+        "metarouter-mcp"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": [
+        "fangbridge-metarouter"
+      ]
+    },
+    {
+      "id": "p2-03",
+      "prompt": "gateway fingerprint rug-pull profili dichiarativi registry quarantine",
+      "expected": [
+        "gateway-patterns"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-04",
+      "prompt": "fattorizza x**2-1 sympy locale algebra",
+      "expected": [
+        "sympy-local"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-05",
+      "prompt": "integrale wolfram alpha pubblico matematica",
+      "expected": [
+        "wolfram-public"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-06",
+      "prompt": "verifica proof lean axle chiave",
+      "expected": [
+        "axle-lean"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-07",
+      "prompt": "cerca skill python testing registry max3",
+      "expected": [
+        "skill-registry"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": [
+        "python-testing"
+      ]
+    },
+    {
+      "id": "p2-08",
+      "prompt": "cohesion drift catalogo docs componenti profili",
+      "expected": [
+        "cohesion-check"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-09",
+      "prompt": "discover route tool ricerca pubblica limiti",
+      "expected": [
+        "discoverability"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-10",
+      "prompt": "executor lazy ram admission one-shot allowlist",
+      "expected": [
+        "lazy-executor"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-11",
+      "prompt": "ram manager budget heavy psi swap",
+      "expected": [
+        "ram-manager"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-12",
+      "prompt": "observability alert quota outcome ledger",
+      "expected": [
+        "observability"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-13",
+      "prompt": "budget codewhale cap cache miss peak costo",
+      "expected": [
+        "budget-policy"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-14",
+      "prompt": "peak deepseek prezzo doppio orario",
+      "expected": [
+        "peak-cost-warning"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-15",
+      "prompt": "serena readonly ram blocked gate",
+      "expected": [
+        "serena-readonly"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-16",
+      "prompt": "diffci observe blocked selezione test",
+      "expected": [
+        "diffci-observe"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-17",
+      "prompt": "kokoro voce tts blocked python",
+      "expected": [
+        "kokoro"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-18",
+      "prompt": "playwright browser pubblico opt-in",
+      "expected": [
+        "playwright-public"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-19",
+      "prompt": "semgrep sicurezza codice locale scan",
+      "expected": [
+        "semgrep-local"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": [
+        "security-review"
+      ]
+    },
+    {
+      "id": "p2-20",
+      "prompt": "safedep dipendenze malicious vet",
+      "expected": [
+        "safedep-vet"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-21",
+      "prompt": "dbhub snapshot database readonly",
+      "expected": [
+        "dbhub-snapshot"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-22",
+      "prompt": "arxiv paper ricerca pubblica subset",
+      "expected": [
+        "arxiv-subset"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-23",
+      "prompt": "exa search web pubblico",
+      "expected": [
+        "exa-public"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-24",
+      "prompt": "firecrawl crawl web pubblico",
+      "expected": [
+        "firecrawl-public"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "public",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-25",
+      "prompt": "jscpd cloni duplicazione codice",
+      "expected": [
+        "jscpd-clones"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-26",
+      "prompt": "markitdown converti documento markdown locale",
+      "expected": [
+        "markitdown-local"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-27",
+      "prompt": "aci view search edit check codice",
+      "expected": [
+        "aci-feedback"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-28",
+      "prompt": "plan act piano strutturato approvazione operator",
+      "expected": [
+        "plan-act-structured"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-29",
+      "prompt": "git proposal diff commit mai push automatico",
+      "expected": [
+        "git-proposal"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-30",
+      "prompt": "launcher dashboard frontend codewhale web loopback",
+      "expected": [
+        "launcher-dashboard"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-31",
+      "prompt": "sandbox quota provider classe dati retry",
+      "expected": [
+        "sandbox-quota"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-32",
+      "prompt": "gap check mancanze coesione progetto",
+      "expected": [
+        "gap-check"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-33",
+      "prompt": "memory merge copia dedup backup integrity",
+      "expected": [
+        "memory-merge-copy"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-34",
+      "prompt": "transcript recall ricerca conversazioni redatto",
+      "expected": [
+        "transcript-recall"
+      ],
+      "anti": [],
+      "origin": "synthetic",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-35",
+      "prompt": "context compression reversibile exact retrieval",
+      "expected": [
+        "context-compression"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "internal",
+      "skill_expected": []
+    },
+    {
+      "id": "p2-36",
+      "prompt": "dsh launcher headless shadow public governance",
+      "expected": [
+        "dsh-launcher-headless"
+      ],
+      "anti": [],
+      "origin": "real_task_rephrased",
+      "data_class": "public",
+      "skill_expected": []
+    }
+  ]
+}

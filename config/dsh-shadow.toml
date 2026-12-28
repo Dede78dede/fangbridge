@@ -1,0 +1,22 @@
+# Fase149 DSH shadow/opt-in L3 (doc149). Mai default/residente/live.
+# Governance: solo PUBLIC finche' costi/permessi DSH non sono dimostrati
+# dentro budget/outcome FangBridge. Nessun external-consent credenziali,
+# install-bundle/pnpm, plugin import, bridge community, serve --acp.
+[dsh_shadow]
+state = "shadow"
+level = "L3"
+data_classes = ["public"]
+model = "deepseek-v4-flash"
+profile = "headless"
+permission_mode = "workspace-write"
+sandbox_cwd = "/tmp/dsh-shadow-public"
+timeout_s = 180
+ram_reservation_mb = 350
+max_est_cost_usd = 0.02
+max_output_chars = 8000
+secret_vars = ["DEEPSEEK_API_KEY"]
+forbidden = ["external-consent", "install-bundle", "plugin-import",
+             "bridge-community", "serve-acp", "full-access",
+             "internal-data", "secret-data"]
+promotion = "outcome A/B >=25/variante, zero critici, beneficio misurato, gate operator"
+rollback = "codewhale integrations dsh remove (solo file CodeWhale; ~/.dsh intatto)"

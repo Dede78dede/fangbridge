@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Report aggregato metriche gateway/router."""
+import json, os, collections, statistics
+p=os.path.expanduser("~/.deepseek/logs/gateway-router-metrics.jsonl")
+rows=[]
+if os.path.exists(p):
+    for line in open(p):
+        try: rows.append(json.loads(line))
+        except Exception: pass
+print(f"eventi: {len(rows)}")
+groups=collections.defaultdict(list)
+for r in rows: groups[(r.get("server"),r.get("tool"),r.get("provider"))].append(r)
+for k,v in sorted(groups.items(),key=lambda x:-len(x[1])):
+    lat=[x["latency_ms"] for x in v if x.get("latency_ms") is not None]
+    print(k,"n=",len(v),"ok=",sum(x.get("ok",False) for x in v),"lat_med_ms=",round(statistics.median(lat),1) if lat else None)

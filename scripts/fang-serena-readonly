@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Fase80 Serena potata read-only, MCP stdio BLOCKED (gate RAM).
+
+Disabilitato di default (PSS ~278MB > gate 250MB, doc105).
+Solo con decisione esplicita di operator:
+  FANG_SERENA_ENABLE=1 scripts/fang-serena-readonly \
+      --project /path/progetto-python
+Serena 2.1.0 processo esterno isolato (GPL, venv dedicata),
+interfaccia tools, dashboard/GUI/reporting off, progetto
+read_only, LSP Python pyright pinnato, 8 tool simbolici
+read-only dietro proxy allowlist+timeout. Mai REPL/shell/edit/
+memoria. Stato fuori progetto. Exit 2 guard, 3 blocked,
+124 timeout. Doc105.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.playwright_serena import (proxy_serena,
+                                          serena_command,
+                                          serena_setup)
+from fangbridge.security_cli import GuardError
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--project", required=True, type=Path)
+    ap.add_argument("--timeout", type=int, default=60)
+    args = ap.parse_args()
+    try:
+        base, env = serena_setup(args.project)
+        cmd = serena_command(args.project)
+        log = open(base / "logs" / "serena.log", "a",
+                   encoding="utf-8")
+        try:
+            code = proxy_serena(cmd, env, args.timeout, stderr=log)
+        finally:
+            log.close()
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}, ensure_ascii=False),
+              file=sys.stderr)
+        raise SystemExit(2)
+    raise SystemExit(code)

@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "fangbridge-epistemic": {},
+    "fangbridge-kaprekar-rag": {},
+    "fangbridge-lean": {},
+    "fangbridge-ortools": {},
+    "fangbridge-sympy": {},
+    "fangbridge-z3": {}
+  }
+}

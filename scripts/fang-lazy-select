@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Fase136 selector lazy dry-run: self-model + piano uno alla volta."""
+import argparse, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from fangbridge.lazy_integration import (partition, partition_markdown, plan,
+                                       reconciliation, report_skeleton,
+                                       self_model, validate_report_skeleton)
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["self-model", "plan", "partition", "reconcile", "skeleton", "validate-report"])
+p.add_argument("query", nargs="?", default="")
+p.add_argument("--data-class", default="internal",
+               choices=["public", "internal", "secret"])
+p.add_argument("--proposer", default="user", choices=["user", "llm", "router"])
+p.add_argument("--request", default="",
+               help="id catalogo proposti da LLM, separati da virgola")
+p.add_argument("--limit", type=int, default=3)
+p.add_argument("--allow-heavy", action="store_true")
+p.add_argument("--format", choices=["json", "markdown"], default="json")
+p.add_argument("--judgments-file", default="", help="JSON giudizi LLM brevi per skeleton")
+p.add_argument("--report-file", default="", help="report da validare")
+a = p.parse_args()
+if a.cmd == "self-model":
+    print(json.dumps(self_model(), indent=2, ensure_ascii=False))
+elif a.cmd == "partition":
+    if a.format == "markdown":
+        print(partition_markdown(), end="")
+    else:
+        print(json.dumps(partition(), indent=2, ensure_ascii=False))
+elif a.cmd == "skeleton":
+    judgments = (json.loads(Path(a.judgments_file).read_text(encoding="utf-8"))
+                 if a.judgments_file else None)
+    print(report_skeleton(judgments=judgments), end="")
+elif a.cmd == "validate-report":
+    text = Path(a.report_file).read_text(encoding="utf-8")
+    out = validate_report_skeleton(text)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    raise SystemExit(0 if out["ok"] else 6)
+elif a.cmd == "reconcile":
+    print(json.dumps(reconciliation(), indent=2, ensure_ascii=False))
+else:
+    req = [x.strip() for x in a.request.split(",") if x.strip()] or None
+    print(json.dumps(plan(a.query, data_class=a.data_class,
+                          proposer=a.proposer, requested_ids=req,
+                          limit=a.limit, allow_heavy=a.allow_heavy),
+                     indent=2, ensure_ascii=False))

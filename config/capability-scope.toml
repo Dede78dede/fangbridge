@@ -1,0 +1,19 @@
+# Scope configurazione capability discovery (doc 86 §Scope).
+# Restrizione pura: ogni livello ⊆ livello superiore. D privilegiato = opt-in.
+# Config malformata (allargamento privilegi) = ScopeError esplicito.
+
+[global]
+profiles = ["core-lite", "coding", "web", "memoria", "matematica", "nicchia"]
+
+[shared]
+profiles = ["core-lite", "coding", "web", "memoria"]
+
+[project]
+profiles = ["core-lite", "coding", "web"]
+
+[session]
+profiles = ["core-lite"]
+
+[opt_in]
+# id privilegiati (D) esplicitamente abilitati in questo contesto. Vuoto = nessuno.
+ids = []

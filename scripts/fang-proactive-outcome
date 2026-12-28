@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Fase 48 — registra esito proposta meta-router, senza prompt/segreti.
+
+Uso: fang-proactive-outcome --outcome accepted|rejected|used|error
+     --server fangbridge-diag [--profile coding] [--category A]
+     [--latency-ms 123]
+Log: $FANG_PROACTIVE_OUTCOMES o ~/.deepseek/logs/proactive-outcomes.jsonl (0600).
+"""
+import argparse, datetime, json, os, pathlib, sys
+OUTCOMES = ("accepted", "rejected", "used", "error")
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--outcome", required=True, choices=OUTCOMES)
+    ap.add_argument("--server", required=True)
+    ap.add_argument("--profile", default="")
+    ap.add_argument("--category", default="")
+    ap.add_argument("--latency-ms", type=float, default=None)
+    a = ap.parse_args()
+    if any(c in a.server for c in " \t\n") or len(a.server) > 80:
+        print("server non valido", file=sys.stderr); return 2
+    path = pathlib.Path(os.environ.get(
+        "FANG_PROACTIVE_OUTCOMES",
+        pathlib.Path.home() / ".deepseek/logs/proactive-outcomes.jsonl")).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rec = {"ts": datetime.datetime.now().astimezone().isoformat(),
+           "outcome": a.outcome, "server": a.server,
+           "profile": a.profile, "category": a.category,
+           "latency_ms": a.latency_ms}
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+    os.chmod(path, 0o600)
+    print(f"outcome registrato: {a.outcome} {a.server}")
+    return 0
+if __name__ == "__main__":
+    raise SystemExit(main())

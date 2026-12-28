@@ -1,0 +1,302 @@
+#!/usr/bin/env bash
+# fang-connessioni — avvio/ripristino connessioni local-host (idempotente, con log).
+#
+# Ripristina, senza rompere la rete esistente e senza segreti:
+#   Tailscale, ADB (device USB gia' autorizzati), Shizuku via ADB,
+#   tethering USB/NetworkManager (solo device connect, mai profili
+#   creati/cancellati/metriche toccate), Bluetooth (device gia'
+#   associati Redmi/Xiaomi), KDE Connect, rilevamento cavo USB.
+#
+# Modi:
+#   (nessuno)    esegui ora
+#   --auto       avviso desktop, attesa 30s, poi esegui (timer systemd:
+#                OnStartupSec=30s -> esecuzione ~1 min dopo avvio utente)
+#   --status     solo lettura, nessuna modifica
+#   --dry-run    mostra cosa farebbe, nessuna modifica
+#   --install    installa unit systemd user + icona desktop (con backup)
+#
+# Config opzionale fuori repo: ~/.config/fang-connessioni/config.env
+#   KNOWN_ADB_SERIALS="seriale1 seriale2"  BT_NAME_MATCH="Redmi|Xiaomi"
+# Log: ~/.local/state/fang-connessioni/connessioni.log
+# Gate L1 CodeWhale: esecuzione = ask; --status/--dry-run = allow.
+set -u
+
+MODE="run"
+case "${1:-}" in
+  --auto) MODE="auto" ;;
+  --status) MODE="status" ;;
+  --dry-run) MODE="dry-run" ;;
+  --install) MODE="install" ;;
+  --help|-h) sed -n '2,25p' "$0"; exit 0 ;;
+  "") ;;
+  *) echo "opzione sconosciuta: $1 (vedi --help)" >&2; exit 2 ;;
+esac
+
+STATE_DIR="$HOME/.local/state/fang-connessioni"
+LOG_FILE="$STATE_DIR/connessioni.log"
+mkdir -p "$STATE_DIR"
+KNOWN_ADB_SERIALS=""
+BT_NAME_MATCH="Redmi|Xiaomi"
+# shellcheck disable=SC1091
+[ -f "$HOME/.config/fang-connessioni/config.env" ] && \
+  . "$HOME/.config/fang-connessioni/config.env"
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+
+log() {
+  local line="[$(date '+%Y-%m-%d %H:%M:%S')] $*"
+  echo "$line"
+  echo "$line" >> "$LOG_FILE"
+}
+notify() {
+  command -v notify-send >/dev/null 2>&1 && \
+    notify-send -a "Connessioni local-host" "$1" "$2" 2>/dev/null || true
+}
+# Esegue solo in modo run/auto; in dry-run/status registra l'intenzione.
+act() {
+  if [ "$MODE" = "run" ] || [ "$MODE" = "auto" ]; then
+    log "ESEGUO: $*"
+    timeout 60 "$@" >>"$LOG_FILE" 2>&1
+    local rc=$?
+    [ $rc -ne 0 ] && log "  -> esito $rc (non fatale, continuo)"
+    return $rc
+  else
+    log "[$MODE] farei: $*"
+    return 0
+  fi
+}
+
+install_units() {
+  local unit_dir="$HOME/.config/systemd/user"
+  local app_dir="$HOME/.local/share/applications"
+  local desk_dir="$HOME/Desktop"
+  [ -d "$desk_dir" ] || desk_dir="$HOME/Desktop"
+  local backup="$STATE_DIR/backup-$(date '+%Y%m%d-%H%M%S')"
+  mkdir -p "$unit_dir" "$app_dir" "$backup"
+  local f
+  for f in "$unit_dir/fang-connessioni.service" \
+           "$unit_dir/fang-connessioni.timer" \
+           "$app_dir/fang-connessioni.desktop" \
+           "$desk_dir/Connessioni.desktop"; do
+    [ -e "$f" ] && cp -a "$f" "$backup/" && log "backup: $f -> $backup/"
+  done
+  cat > "$unit_dir/fang-connessioni.service" <<EOF
+[Unit]
+Description=Connessioni local-host (Tailscale/ADB/Shizuku/tethering/BT/KDE Connect)
+After=graphical-session.target network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=$HOME/.deepseek/scripts/fang-connessioni --auto
+TimeoutStartSec=300
+EOF
+  cat > "$unit_dir/fang-connessioni.timer" <<EOF
+[Unit]
+Description=Connessioni local-host 1 minuto dopo avvio utente (avviso a 30s)
+
+[Timer]
+OnStartupSec=30s
+Unit=fang-connessioni.service
+
+[Install]
+WantedBy=timers.target
+EOF
+  cat > "$app_dir/fang-connessioni.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Connessioni local-host
+Comment=Avvia/riavvia Tailscale, ADB, Shizuku, tethering USB, Bluetooth, KDE Connect
+Exec=$HOME/.deepseek/scripts/fang-connessioni
+Icon=network-workgroup
+Terminal=false
+Categories=Network;System;
+Actions=Status;DryRun;
+
+[Desktop Action Status]
+Name=Stato connessioni (terminale)
+Exec=gnome-terminal -- bash -c '$HOME/.deepseek/scripts/fang-connessioni --status; echo; read -p "Invio per chiudere"'
+Icon=network-workgroup
+
+[Desktop Action DryRun]
+Name=Prova senza modifiche (dry-run)
+Exec=gnome-terminal -- bash -c '$HOME/.deepseek/scripts/fang-connessioni --dry-run; echo; read -p "Invio per chiudere"'
+Icon=network-workgroup
+EOF
+  cp "$app_dir/fang-connessioni.desktop" "$desk_dir/Connessioni.desktop"
+  chmod +x "$desk_dir/Connessioni.desktop"
+  # GNOME: icona desktop fidata se gio disponibile (non fatale).
+  command -v gio >/dev/null 2>&1 && \
+    gio set "$desk_dir/Connessioni.desktop" metadata::trusted true 2>/dev/null || true
+  systemctl --user daemon-reload
+  systemctl --user enable fang-connessioni.timer
+  log "installato: timer+service systemd user, icona $desk_dir/Connessioni.desktop"
+  systemctl --user list-timers fang-connessioni.timer --no-pager 2>/dev/null | head -4
+}
+
+if [ "$MODE" = "install" ]; then
+  install_units
+  exit 0
+fi
+
+# Lock: una sola esecuzione alla volta.
+exec 9>"$STATE_DIR/lock"
+if ! flock -n 9; then
+  log "gia' in esecuzione, esco"
+  exit 0
+fi
+
+if [ "$MODE" = "auto" ]; then
+  log "auto: avviso desktop, esecuzione tra 30 secondi"
+  notify "Connessioni local-host" "Avvio connessioni tra 30 secondi (Tailscale, ADB, Shizuku, tethering, Bluetooth, KDE Connect)"
+  sleep 30
+fi
+
+log "=== fang-connessioni modo=$MODE ==="
+SUMMARY=""
+
+# --- Cavo USB / device Xiaomi ---
+if command -v lsusb >/dev/null 2>&1; then
+  USB_LINE="$(lsusb 2>/dev/null | grep -iE 'xiaomi|redmi' || true)"
+  if [ -n "$USB_LINE" ]; then
+    log "USB: $USB_LINE"
+    SUMMARY="$SUMMARY cavo-USB:si"
+  else
+    log "USB: nessun device Xiaomi/Redmi su lsusb"
+    SUMMARY="$SUMMARY cavo-USB:no"
+  fi
+fi
+
+# --- Tailscale ---
+if command -v tailscale >/dev/null 2>&1; then
+  if tailscale status >/dev/null 2>&1; then
+    PEERS="$(tailscale status 2>/dev/null | awk 'NR>1 && $0 !~ /offline/ {c++} END {print c+0}')"
+    log "Tailscale: attivo, peer online (oltre a local-host): $PEERS"
+    SUMMARY="$SUMMARY tailscale:ok"
+  else
+    log "Tailscale: non attivo, provo tailscale up (puo' richiedere operatore/root)"
+    if act tailscale up; then
+      SUMMARY="$SUMMARY tailscale:riavviato"
+    else
+      log "Tailscale: up fallito; verifica manuale: sudo tailscale up"
+      SUMMARY="$SUMMARY tailscale:KO"
+    fi
+  fi
+else
+  log "Tailscale: binario assente"
+  SUMMARY="$SUMMARY tailscale:assente"
+fi
+
+# --- ADB + Shizuku ---
+ADB_DEVICES=""
+if command -v adb >/dev/null 2>&1; then
+  [ "$MODE" = "run" ] || [ "$MODE" = "auto" ] && adb start-server >/dev/null 2>&1
+  ADB_DEVICES="$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1}')"
+  if [ -z "$ADB_DEVICES" ]; then
+    log "ADB: nessun device autorizzato presente (noti: ${KNOWN_ADB_SERIALS:-scoperta dinamica})"
+    SUMMARY="$SUMMARY adb:0"
+  fi
+  for serial in $ADB_DEVICES; do
+    MODEL="$(adb -s "$serial" shell getprop ro.product.model 2>/dev/null | tr -d '\r')"
+    log "ADB: $serial ($MODEL) presente"
+    SUMMARY="$SUMMARY adb:$MODEL"
+    if adb -s "$serial" shell pidof shizuku_server >/dev/null 2>&1; then
+      log "Shizuku ($MODEL): gia' attivo"
+      SUMMARY="$SUMMARY shizuku:ok"
+    else
+      APK="$(adb -s "$serial" shell pm path moe.shizuku.privileged.api 2>/dev/null | tr -d '\r' | sed 's/^package://')"
+      if [ -n "$APK" ]; then
+        LIB="$(dirname "$APK")/lib/arm64/libshizuku.so"
+        log "Shizuku ($MODEL): fermo, avvio via ADB $LIB"
+        if [ "$MODE" != "run" ] && [ "$MODE" != "auto" ]; then
+          act adb -s "$serial" shell "$LIB"
+          SUMMARY="$SUMMARY shizuku:da-avviare"
+        elif act adb -s "$serial" shell "$LIB"; then
+          sleep 2
+          if adb -s "$serial" shell pidof shizuku_server >/dev/null 2>&1; then
+            log "Shizuku ($MODEL): attivo dopo avvio"
+            SUMMARY="$SUMMARY shizuku:avviato"
+          else
+            log "Shizuku ($MODEL): avvio non confermato da pidof"
+            SUMMARY="$SUMMARY shizuku:non-confermato"
+          fi
+        fi
+      else
+        log "Shizuku ($MODEL): pacchetto assente sul device"
+        SUMMARY="$SUMMARY shizuku:assente"
+      fi
+    fi
+  done
+else
+  log "ADB: binario assente"
+  SUMMARY="$SUMMARY adb:assente"
+fi
+
+# --- Tethering USB / NetworkManager (mai profili/metriche) ---
+if command -v nmcli >/dev/null 2>&1; then
+  FOUND_TETHER=0
+  for iface in $(ls /sys/class/net 2>/dev/null | grep -E '^enx' || true); do
+    FOUND_TETHER=1
+    STATE="$(nmcli -t -f DEVICE,STATE device status 2>/dev/null | awk -F: -v d="$iface" '$1==d {print $2}')"
+    log "Tethering USB: interfaccia $iface stato NM=${STATE:-sconosciuto}"
+    if [ "$STATE" = "connected" ]; then
+      SUMMARY="$SUMMARY tethering:ok"
+    else
+      log "Tethering USB: provo nmcli device connect $iface (profilo esistente)"
+      if act nmcli device connect "$iface"; then
+        SUMMARY="$SUMMARY tethering:connesso"
+      else
+        SUMMARY="$SUMMARY tethering:KO"
+      fi
+    fi
+  done
+  [ "$FOUND_TETHER" = "0" ] && log "Tethering USB: nessuna interfaccia enx* (cavo/tethering assente)" \
+    && SUMMARY="$SUMMARY tethering:assente"
+  log "Rotte default: $(ip route show default 2>/dev/null | tr '\n' ';')"
+fi
+
+# --- Bluetooth: power on + connect device gia' associati ---
+if command -v bluetoothctl >/dev/null 2>&1; then
+  if bluetoothctl show 2>/dev/null | grep -q "Powered: yes"; then
+    log "Bluetooth: gia' acceso"
+  else
+    act bluetoothctl power on
+  fi
+  bluetoothctl devices Paired 2>/dev/null | while read -r _ mac name; do
+    if echo "$name" | grep -qE "$BT_NAME_MATCH"; then
+        if bluetoothctl info "$mac" 2>/dev/null | grep -q "Connected: yes"; then
+          log "Bluetooth: $name gia' connesso"
+        else
+          log "Bluetooth: $name associato non connesso, provo connect"
+          if [ "$MODE" = "run" ] || [ "$MODE" = "auto" ]; then
+            timeout 20 bluetoothctl connect "$mac" >>"$LOG_FILE" 2>&1 \
+              && log "Bluetooth: $name connesso" \
+              || log "Bluetooth: $name connect non riuscito (non fatale)"
+          else
+            log "[$MODE] farei: bluetoothctl connect $mac ($name)"
+          fi
+        fi
+    fi
+  done
+  SUMMARY="$SUMMARY bluetooth:verificato"
+fi
+
+# --- KDE Connect ---
+if command -v kdeconnect-cli >/dev/null 2>&1; then
+  if ! pgrep -x kdeconnectd >/dev/null 2>&1; then
+    log "KDE Connect: demone fermo, avvio"
+    act kdeconnectd
+  fi
+  [ "$MODE" = "run" ] || [ "$MODE" = "auto" ] && \
+    timeout 15 kdeconnect-cli --refresh >/dev/null 2>&1 || true
+  KDE_LIST="$(timeout 15 kdeconnect-cli -l 2>/dev/null | grep -E '^-' || true)"
+  log "KDE Connect: ${KDE_LIST:-nessun device elencato}"
+  SUMMARY="$SUMMARY kdeconnect:verificato"
+fi
+
+log "RIEPILOGO:$SUMMARY"
+if [ "$MODE" = "run" ] || [ "$MODE" = "auto" ]; then
+  notify "Connessioni local-host" "Fatto:$SUMMARY"
+fi
+log "=== fine modo=$MODE ==="
+exit 0

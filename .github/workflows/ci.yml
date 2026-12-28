@@ -1,0 +1,53 @@
+name: FangBridge CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]  # dev lock numpy2.5.5 richiede >=3.12 (Fase147)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dev tools
+        run: pip install -r requirements-dev.lock
+      - name: vNext residual tests + cohesion/discover/secret-gate
+        run: |
+          PYTHONPATH=src:mcp-servers:hooks python -m pytest tests/test_fase118_vnext_p0.py tests/test_fase119_vnext_r2.py tests/test_fase120_vnext_r3.py tests/test_fase121_vnext_r4.py tests/test_fase122_vnext_r3_r4_residual.py tests/test_fase123_vnext_r5_gateway.py tests/test_fase124_vnext_r6_hooks.py tests/test_fase125_vnext_r7_packaging.py tests/test_fase126_vnext_r8_e2e.py tests/test_fase91_provider_shadow.py tests/test_fase92_outcome_ab.py tests/test_fase93_memory_merge_skill.py tests/test_fase94_tui_budget.py tests/test_fase95_code_voice.py tests/test_fase96_quality_security.py tests/test_fase136_lazy_integration.py tests/test_fase136_ram_manager.py tests/test_fase137_lazy_executor.py tests/test_fase139_gap_autoanalisi.py tests/test_fase140_prompt_compression.py tests/test_fase141_pro_autoanalysis.py tests/test_fase142_chiusura_integrazione.py tests/test_fase146_p2_consolidamento.py tests/test_fase147_hermetic_ci.py tests/test_fase148_hermetic_coverage.py tests/test_fase149_dsh_shadow.py tests/test_fase150_real_use_outcome.py tests/test_fase152_aci_plan_git.py tests/test_fase156_session_pack.py tests/test_fase159_openrouter_tier.py tests/test_fase163_chiusura_sviluppo.py tests/test_fase167_math_formal.py tests/test_fase168_172_capability_atlas.py tests/test_fase175_metarouter.py tests/test_fase177_178_pacing_p1.py tests/test_fase180_181_gateway_p2prep.py tests/test_fase182_p2_card_skill.py tests/test_fase183_p3_mcp_shadow.py tests/test_fase184_sessione_persistente.py tests/test_fase185_manus_shadow.py tests/test_fase186_inferway_live_shadow.py tests/test_fase187_188_malibu_axle.py -q -p no:cacheprovider
+          python scripts/fang-cohesion-check > /tmp/cohesion.json
+          python scripts/fang-discover audit
+          python scripts/fang-leak-scan --all
+      - name: Packaging wheel contains fangbridge package
+        run: |
+          python -m pip wheel . --no-deps -w /tmp/wheel
+          python -c "import zipfile,glob; n=zipfile.ZipFile(glob.glob('/tmp/wheel/*.whl')[0]).namelist(); assert 'fangbridge/__init__.py' in n and 'fangbridge/intent_catalog.py' in n and 'fangbridge/paths.py' in n, n[:20]; assert not any(x.startswith('mcp-servers/') for x in n)"
+          python -m venv /tmp/wheel-smoke && /tmp/wheel-smoke/bin/pip install -q --no-deps /tmp/wheel/*.whl && cd /tmp && /tmp/wheel-smoke/bin/python -c "from fangbridge.intent_catalog import classify_route; from fangbridge.core.router import IntentRouter; import asyncio; r=classify_route('paper arxiv'); assert 'paper' in r['intents'], r; print(asyncio.run(IntentRouter().classify('codice python')))"
+      - name: Ruff critical rules (report gate)
+        run: ruff check hooks --select E722,S602
+      # Fase 35/148: subset rappresentativo + test vNext/lazy gia obbligatori
+      # sopra, branch coverage src+hooks; fail_under invariato 19,5.
+      # Il solo subset storico scendeva a ~15% per crescita src (denominatore),
+      # non per regressione: allargare la misura, mai abbassare il gate.
+      - name: Coverage subset (branch, src+hooks)
+        run: |
+          PYTHONPATH=src coverage run -m pytest tests/test_defense_policy.py tests/test_gateway_mock.py tests/test_mcp_quick.py tests/test_import_gateway.py tests/test_import_memory.py tests/test_import_router.py tests/test_fase32_math.py tests/test_fase33_memory_debts.py tests/test_fase34_eval_sandbox.py tests/test_fase35_coverage_mypy.py tests/test_fase36_mcp_common.py tests/test_fase37_task_observer_log.py tests/test_fase38_serena_benchmark.py tests/test_fase39_lean.py tests/test_fase40_adr_sphinx_sbom.py tests/test_fase41_otel_genai.py tests/test_fase42_marimo_ortools.py tests/test_fase43_agenticmemory_edges.py tests/test_fase44_dspy_trigger.py tests/test_fase45_kaprekar_rag.py tests/test_fase46_llamacpp.py tests/test_fase47_pulseengine.py tests/test_fase48_revisione.py tests/test_memory_tiers.py tests/test_router.py tests/test_config.py tests/test_memory.py tests/test_defense_edge.py tests/test_config_loader.py tests/test_memory_tiers_85.py tests/test_router_85.py tests/test_session_coverage.py tests/test_gateway_coverage.py tests/test_memory_85.py tests/test_gateway_85.py tests/test_config_85.py tests/test_memory_sync.py tests/test_defense_final.py tests/test_router_final.py tests/test_gateway_final.py tests/test_fase118_vnext_p0.py tests/test_fase119_vnext_r2.py tests/test_fase120_vnext_r3.py tests/test_fase121_vnext_r4.py tests/test_fase122_vnext_r3_r4_residual.py tests/test_fase123_vnext_r5_gateway.py tests/test_fase124_vnext_r6_hooks.py tests/test_fase125_vnext_r7_packaging.py tests/test_fase126_vnext_r8_e2e.py tests/test_fase91_provider_shadow.py tests/test_fase92_outcome_ab.py tests/test_fase93_memory_merge_skill.py tests/test_fase94_tui_budget.py tests/test_fase95_code_voice.py tests/test_fase96_quality_security.py tests/test_fase136_lazy_integration.py tests/test_fase136_ram_manager.py tests/test_fase137_lazy_executor.py tests/test_fase139_gap_autoanalisi.py tests/test_fase140_prompt_compression.py tests/test_fase141_pro_autoanalysis.py tests/test_fase142_chiusura_integrazione.py tests/test_fase146_p2_consolidamento.py tests/test_fase147_hermetic_ci.py tests/test_fase148_hermetic_coverage.py tests/test_fase149_dsh_shadow.py tests/test_fase150_real_use_outcome.py tests/test_fase152_aci_plan_git.py tests/test_fase156_session_pack.py tests/test_fase159_openrouter_tier.py tests/test_fase163_chiusura_sviluppo.py tests/test_fase167_math_formal.py tests/test_fase168_172_capability_atlas.py tests/test_fase175_metarouter.py tests/test_fase177_178_pacing_p1.py tests/test_fase180_181_gateway_p2prep.py tests/test_fase182_p2_card_skill.py tests/test_fase183_p3_mcp_shadow.py tests/test_fase184_sessione_persistente.py tests/test_fase185_manus_shadow.py tests/test_fase186_inferway_live_shadow.py tests/test_fase187_188_malibu_axle.py -q -p no:cacheprovider
+          coverage report
+      # Fase 35: src a 0 errori con config corrente, gate bloccante;
+      # lotto 1 core a strict pieno via override in pyproject.
+      - name: Mypy src (blocking)
+        run: mypy src/fangbridge --ignore-missing-imports
+      - name: Mypy strict lotto 1 core (blocking)
+        run: mypy hooks/audit_log.py hooks/tool_call_before_gate.py hooks/on_error_hook.py hooks/subagent_tracker_hook.py hooks/turn_end_hook.py hooks/health_refresh_hook.py src/fangbridge/core/db.py src/fangbridge/core/memory.py src/fangbridge/core/memory_tiers.py src/fangbridge/core/session.py src/fangbridge/resilience/defense.py src/fangbridge/config.py src/fangbridge/sudo_manager.py src/fangbridge/utils/fang_log.py --ignore-missing-imports
+      # Fase 40 (ADR 0010/0011): SBOM deterministico aggiornato e
+      # build-check Sphinx anti-rottura con warning bloccanti.
+      - name: SBOM check (deterministico da requirements.lock)
+        run: python scripts/generate_sbom.py --check

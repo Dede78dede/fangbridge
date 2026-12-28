@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Contract test live opt-in Fase 51 — Groq/Context7/Cloudflare/OpenRouter.
+
+Esegue SOLO con FANG_FASE51_SMOKE=1 (default off, fuori CI). Invocazione
+consigliata:  ~/bin/fang-secrets run -- scripts/fang-fase51-smoke
+(le chiavi arrivano dall'env per NOME, mai stampate/loggate/committate).
+
+Cosa fa (max 2 richieste/provider, tutte free/tiny, prompt pubblico):
+  - Groq:      GET /models (conteggio) + chat tiny (via FreePool, wiring reale)
+  - Context7:  MCP initialize HTTP (hosted endpoint, Bearer)
+  - Cloudflare:GET ai/models/search (conteggio) + chat tiny (alias+{ACCOUNT_ID}+Neurons)
+  - OpenRouter:GET /api/v1/key (auth/is_free_tier)
+
+Esito: ogni check registra una riga nel ledger SQLite (fuori repo, 0600) senza
+contenuti/segreti; stampa SOLO metadati. Exit 0 se nessun errore di trasporto
+(status None = rete irraggiungibile), 1 altrimenti. 401/403/429/5xx sono esiti
+definitivi registrati (non riprovati in loop), non fanno fallire il runner.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from fangbridge.free_pool import (  # noqa: E402
+    Alias,
+    ChatRequest,
+    DataClass,
+    FreePool,
+    Ledger,
+    Outcome,
+    load_config,
+)
+
+DEFAULT_LEDGER = pathlib.Path.home() / ".deepseek/logs/free-pool-contract-ledger.sqlite3"
+CONTEXT7_URL = "https://mcp.context7.com/mcp"
+OPENROUTER_KEY_URL = "https://openrouter.ai/api/v1/key"
+PROMPT = "Rispondi solo con: OK"
+_USER_AGENT = "curl/8.5.0"  # UA CLI: urllib di default è respinto da Cloudflare (1010)
+
+
+def _get(url: str, key: str | None, timeout: float = 20.0):
+    t0 = time.time()
+    headers = {"Accept": "application/json", "User-Agent": _USER_AGENT}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return int(r.status), json.loads(r.read()), int((time.time() - t0) * 1000), None
+    except urllib.error.HTTPError as e:
+        return int(e.code), {}, int((time.time() - t0) * 1000), None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, {}, int((time.time() - t0) * 1000), str(e)[:160]
+
+
+def _parse_sse(raw: bytes) -> dict:
+    """Estrae gli oggetti JSON dalle righe `data:` di un flusso SSE (MCP HTTP)."""
+    out: dict = {}
+    for line in raw.decode(errors="replace").splitlines():
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if not data:
+            continue
+        try:
+            obj = json.loads(data)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            out.update(obj)
+    return out
+
+
+def _post_json(url: str, body: dict, key: str | None, timeout: float = 25.0,
+               accept: str = "application/json"):
+    t0 = time.time()
+    headers = {"Content-Type": "application/json", "Accept": accept,
+               "User-Agent": _USER_AGENT}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            status = int(r.status)
+            raw = r.read()
+            ctype = r.headers.get("Content-Type", "")
+            payload = _parse_sse(raw) if "text/event-stream" in ctype else json.loads(raw)
+            return status, payload, int((time.time() - t0) * 1000), None
+    except urllib.error.HTTPError as e:
+        return int(e.code), {}, int((time.time() - t0) * 1000), None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, {}, int((time.time() - t0) * 1000), str(e)[:160]
+
+
+def main() -> int:
+    cfg = load_config()
+    ledger_path = os.environ.get("FANG_FASE51_LEDGER", str(DEFAULT_LEDGER))
+    ledger = Ledger(path=ledger_path)
+    # Smoke = verifica puntuale: azzera il breaker dei run precedenti (stato di
+    # prova, non runtime) così un 403 passato non blocca il provider da ri-testare.
+    ledger.db.execute("DELETE FROM breakers")
+    ledger.db.commit()
+    results: list[str] = []
+    transport_failures = 0
+    try:
+        groq = cfg.providers["groq"]
+        cf = cfg.providers["cloudflare"]
+
+        def note(label: str, st: int | None, lat: int, err: str | None, extra: str = "") -> None:
+            nonlocal transport_failures
+            if st is None:
+                transport_failures += 1
+            results.append(f"{label} status={st} {extra} lat={lat}ms err={err}")
+
+        # ── Groq: models + chat tiny ──
+        key = os.environ.get("GROQ_API_KEY")
+        st, payload, lat, err = _get(groq.base_url + "/models", key)
+        n_models = len(payload.get("data", [])) if st == 200 else None
+        note("groq.models", st, lat, err, f"models={n_models}")
+        ledger.record("groq", groq.model, "maintenance", "public", status=st,
+                      latency_ms=lat, outcome="success" if st == 200 else "error",
+                      error_kind=None if st == 200 else "auth")
+        res = FreePool(
+            aliases={Alias.MAINTENANCE: ("groq",)},
+            providers={"groq": groq}, ledger=ledger).chat(
+            ChatRequest(alias=Alias.MAINTENANCE,
+                        messages=({"role": "user", "content": PROMPT},),
+                        data_class=DataClass.PUBLIC, max_tokens=8, purpose="smoke-fase51"))
+        results.append(f"groq.chat provider={res.provider} tok_in={res.tokens_in} "
+                       f"tok_out={res.tokens_out} lat={res.latency_ms}ms")
+        ledger.set_outcome(res.call_id, Outcome.SUCCESS.value)
+
+        # ── Context7: MCP initialize (hosted, Bearer) ──
+        c7 = os.environ.get("CONTEXT7_API_KEY")
+        body = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {},
+                           "clientInfo": {"name": "fang-fase51-smoke", "version": "1.0"}}}
+        st, payload, lat, err = _post_json(
+            CONTEXT7_URL, body, c7,
+            accept="application/json, text/event-stream")
+        proto = payload.get("result", {}).get("protocolVersion") if st == 200 else None
+        note("context7.initialize", st, lat, err, f"protocol={proto}")
+        ledger.record("context7", "mcp", "web", "public", status=st, latency_ms=lat,
+                      outcome="success" if st == 200 else "error",
+                      error_kind=None if st == 200 else "auth")
+
+        # ── Cloudflare: models/search + chat tiny (alias + {ACCOUNT_ID} + Neurons) ──
+        acct = os.environ.get("CLOUDFLARE_ACCOUNT_ID") or ""
+        search_url = (f"https://api.cloudflare.com/client/v4/accounts/{acct}"
+                      f"/ai/models/search?per_page=5")
+        key = os.environ.get("CLOUDFLARE_API_KEY")  # alias: nome reale fonte segreti
+        st, payload, lat, err = _get(search_url, key)
+        n_models = len(payload.get("result", [])) if st == 200 else None
+        note("cloudflare.models", st, lat, err, f"results={n_models}")
+        ledger.record("cloudflare", cf.model, "maintenance", "public", status=st,
+                      latency_ms=lat, outcome="success" if st == 200 else "error",
+                      error_kind=None if st == 200 else "auth")
+        res = FreePool(
+            aliases={Alias.MAINTENANCE: ("cloudflare",)},
+            providers={"cloudflare": cf}, ledger=ledger).chat(
+            ChatRequest(alias=Alias.MAINTENANCE,
+                        messages=({"role": "user", "content": PROMPT},),
+                        data_class=DataClass.PUBLIC, max_tokens=8, purpose="smoke-fase51"))
+        row = ledger.db.execute("SELECT neurons FROM calls WHERE id=?",
+                                (res.call_id,)).fetchone()
+        results.append(f"cloudflare.chat provider={res.provider} tok_in={res.tokens_in} "
+                       f"tok_out={res.tokens_out} neurons={row[0]} lat={res.latency_ms}ms")
+        ledger.set_outcome(res.call_id, Outcome.SUCCESS.value)
+
+        # ── OpenRouter: auth/key ──
+        key = os.environ.get("OPENROUTER_API_KEY")
+        st, payload, lat, err = _get(OPENROUTER_KEY_URL, key)
+        data = payload.get("data", {}) if st == 200 else {}
+        note("openrouter.key", st, lat, err, f"is_free_tier={data.get('is_free_tier')}")
+        ledger.record("openrouter-free", "auth", "public-second-opinion", "public",
+                      status=st, latency_ms=lat,
+                      outcome="success" if st == 200 else "error",
+                      error_kind=None if st == 200 else "auth")
+
+        print("FASE51-SMOKE:")
+        for line in results:
+            print("  " + line)
+        n_rows = ledger.db.execute("SELECT COUNT(*) FROM calls").fetchone()[0]
+        print(f"  ledger={ledger_path} rows={n_rows} transport_failures={transport_failures}")
+    finally:
+        ledger.close()
+    return 1 if transport_failures else 0
+
+
+if __name__ == "__main__":
+    if not os.environ.get("FANG_FASE51_SMOKE"):
+        print("FANG_FASE51_SMOKE non impostato: smoke disattivato (fuori CI).", file=sys.stderr)
+        sys.exit(0)
+    sys.exit(main())

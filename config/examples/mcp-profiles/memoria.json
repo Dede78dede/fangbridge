@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "fangbridge-engram-knowledge": {},
+    "fangbridge-memory": {},
+    "fangbridge-memory-full": {},
+    "fangbridge-semantic-cache": {},
+    "fangbridge_embed_wasm": {},
+    "fangbridge_wikillm": {},
+    "mem-context": {}
+  }
+}

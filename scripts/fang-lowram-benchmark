@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Fase55 low-RAM benchmark — Python stdlib only, no third-party dependencies.
+
+Measures wall-clock time and each child's peak RSS for four read-heavy commands
+against this repository, and records rg/fd as measured when present or absent otherwise.
+
+RSS note: `resource.ru_maxrss` (via os.wait4 / RUSAGE_CHILDREN) over-reports
+small children when the parent is itself a Python process — the child inherits
+the parent's copy-on-write pages at fork, which are counted against its
+high-water mark (e.g. `find src` reports ~7.7 MB instead of ~3.4 MB).  This
+script therefore reads the same kernel high-water mark (VmHWM) straight from
+/proc/<pid>/status while the child runs; values match `/usr/bin/time -v`.
+
+Run:
+    python scripts/fang-lowram-benchmark
+"""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+
+OPTIONAL_TOOLS = ("rg", "fd")  # measured when present, absent otherwise
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_DIR = os.path.join(ROOT, "src")
+CATALOG = os.path.join(ROOT, "mcp-catalog.json")
+
+_JSON_LOAD_SNIPPET = "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))"
+_SAMPLE_INTERVAL = 0.0005  # seconds between /proc VmHWM samples
+
+
+def availability(tools=("grep", "find", "jq", "rg", "fd")):
+    """Map tool name -> bool, whether the executable is on PATH."""
+    return {name: shutil.which(name) is not None for name in tools}
+
+
+def _read_vmhwm(pid):
+    """Return VmHWM (KB) for pid, or None if the /proc entry is gone."""
+    try:
+        with open(f"/proc/{pid}/status") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1])
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
+        return None
+    return None
+
+
+def _proc_state(pid):
+    """Return the process state letter ('R','S','Z',...) or None if gone."""
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            content = f.read()
+    except (FileNotFoundError, ProcessLookupError, PermissionError):
+        return None
+    rparen = content.rfind(")")
+    if rparen == -1:
+        return None
+    return content[rparen + 2:].split()[0]
+
+
+def _child_peak_rss_kb(pid):
+    """Sample VmHWM until the child becomes a zombie (exited, unreaped).
+
+    The child is deliberately left unreaped until the caller wait()s, so its
+    final VmHWM stays readable in /proc even after it exits.
+    """
+    peak = 0
+    while True:
+        v = _read_vmhwm(pid)
+        if v is not None:
+            peak = max(peak, v)
+        state = _proc_state(pid)
+        if state is None:
+            break
+        if state == "Z":
+            # final sample after exit, in case the last instant bumped the peak
+            v = _read_vmhwm(pid)
+            if v is not None:
+                peak = max(peak, v)
+            break
+        time.sleep(_SAMPLE_INTERVAL)
+    return peak
+
+
+def measure(argv):
+    """Run argv with silenced stdio; return wall time + child peak RSS (KB)."""
+    t0 = time.monotonic()
+    proc = subprocess.Popen(
+        argv,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    rss_kb = _child_peak_rss_kb(proc.pid)
+    proc.wait()
+    wall = time.monotonic() - t0
+    return {
+        "argv": list(argv),
+        "wall_s": round(wall, 6),
+        "max_rss_kb": rss_kb,
+        "exit_code": proc.returncode,
+    }
+
+
+def build_benchmark():
+    avail = availability()
+    results = []
+    for tool, argv in (
+        ("grep", ["grep", "-r", "", SRC_DIR]),
+        ("find", ["find", SRC_DIR]),
+        ("jq", ["jq", ".", CATALOG]),
+        ("python-json", [sys.executable, "-c", _JSON_LOAD_SNIPPET, CATALOG]),
+        ("rg", ["rg", "--files", SRC_DIR]),
+        ("fd", ["fd", ".", SRC_DIR]),
+    ):
+        # python-json runs sys.executable, which is present by definition.
+        present = True if tool == "python-json" else avail.get(tool, False)
+        entry = {"tool": tool, "available": present}
+        if present:
+            entry.update(measure(argv))
+        else:
+            entry["status"] = "absent"
+        results.append(entry)
+
+    jq_version = None
+    if avail.get("jq"):
+        try:
+            jq_version = subprocess.run(
+                ["jq", "--version"], capture_output=True, text=True
+            ).stdout.strip()
+        except OSError:
+            jq_version = None
+
+    return {
+        "phase": "fase55",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "environment": {
+            "platform": sys.platform,
+            "python": platform.python_version(),
+            "machine": platform.machine(),
+            "rss_metric": "peak resident set size (VmHWM from /proc/<pid>/status), KB",
+        },
+        "tools_absent": [t for t in OPTIONAL_TOOLS if not avail.get(t, True)],
+        "jq_version": jq_version,
+        "results": results,
+    }
+
+
+def main():
+    print(json.dumps(build_benchmark(), indent=2))
+
+
+if __name__ == "__main__":
+    main()

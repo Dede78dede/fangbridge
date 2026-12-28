@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Fase64 eval router: ordine config vs scored shadow da ledger reale.
+
+Sola lettura config/ledger, nessuna chiamata provider, nessun default cambiato.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from fangbridge.free_pool.config import load_config  # noqa: E402
+from fangbridge.free_pool.ledger import Ledger  # noqa: E402
+from fangbridge.free_pool.router import (  # noqa: E402
+    SUBAGENT_PROFILES, ProviderHealth, rank_providers,
+)
+from fangbridge.free_pool.types import Alias  # noqa: E402
+
+
+def main() -> int:
+    root = Path(__file__).resolve().parent.parent
+    cfg = load_config(root / "config/free-pool.toml")
+    ledger_path = Path.home() / ".local/state/fangbridge/free-pool-ledger.sqlite3"
+    ledger = Ledger(str(ledger_path)) if ledger_path.exists() else Ledger()
+    raw_health = ledger.provider_health()
+    health = {k: ProviderHealth(**{f: v.get(f) for f in ProviderHealth.__dataclass_fields__ if f in v})
+              for k, v in raw_health.items()}
+    aliases = {}
+    for alias in (Alias.CODE_PUBLIC_FAST, Alias.REVIEW_PUBLIC, Alias.EMERGENCY_PUBLIC,
+                  Alias.PUBLIC_SECOND_OPINION, Alias.MAINTENANCE):
+        names = cfg.aliases.get(alias, ())
+        providers = [cfg.providers[n] for n in names if n in cfg.providers]
+        ranked = rank_providers(providers, health)
+        aliases[alias.value] = {
+            "config_order": list(names),
+            "scored_order": [{"provider": s.provider.name, "score": s.score,
+                              "reasons": list(s.reasons)} for s in ranked],
+        }
+    print(json.dumps({
+        "mode": "shadow-readonly", "ledger": str(ledger_path),
+        "health_providers": sorted(raw_health),
+        "aliases": aliases,
+        "subagent_profiles": {k: {"alias": v.alias.value, "data_class": v.data_class.value,
+                                  "max_context_tokens": v.max_context_tokens,
+                                  "tool_schema_budget": v.tool_schema_budget,
+                                  "verifier": v.verifier_alias.value if v.verifier_alias else None,
+                                  "escalation": v.escalation}
+                              for k, v in SUBAGENT_PROFILES.items()},
+    }, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

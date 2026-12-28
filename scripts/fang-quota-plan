@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import argparse,json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from fangbridge.quota_planner import quota_plan,sandbox_profile
+p=argparse.ArgumentParser(); p.add_argument("cmd",choices=["quota","sandbox"]); p.add_argument("--data-class",default="public"); p.add_argument("--task",default="explore"); p.add_argument("--profile",default="controllato"); a=p.parse_args()
+print(json.dumps(quota_plan(a.data_class,a.task) if a.cmd=="quota" else sandbox_profile(a.profile),ensure_ascii=False,indent=1))

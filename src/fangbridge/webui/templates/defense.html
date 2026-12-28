@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><title>FangBridge Defense</title>
+<script src="/static/htmx.min.js"></script>
+<script>function toggleTheme(){var h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');localStorage.setItem('fb-theme',h.getAttribute('data-theme'))}
+document.addEventListener('DOMContentLoaded',function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('fb-theme')||'dark')})</script>
+<style>:root{--bg:#0d1117;--bg2:#161b22;--bd:#30363d;--tx:#c9d1d9;--lk:#58a6ff;--gn:#238636}[data-theme="light"]{--bg:#fff;--bg2:#f6f8fa;--bd:#d0d7de;--tx:#24292f;--lk:#0969da;--gn:#1a7f37}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui;background:var(--bg);color:var(--tx)}
+nav{background:var(--bg2);padding:12px 24px;display:flex;gap:10px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
+nav a{color:var(--lk);text-decoration:none;font-weight:500;font-size:.8em}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:16px;max-width:900px;margin:16px auto}
+.card h2{color:var(--lk)}</style></head><body>
+<nav><a href="/">Dashboard</a><a href="/chat">Chat</a><a href="/memory">Memory</a><a href="/agents">Agents</a><a href="/defense">Defense</a><a href="/math">Math</a><a href="/mcp">MCP</a><button onclick="toggleTheme()">☀️</button></nav>
+<div class="card"><h2>Circuit Breaker</h2><div hx-get="/api/defense/status" hx-trigger="load, every 10s" hx-swap="innerHTML"></div></div>
+</body></html>

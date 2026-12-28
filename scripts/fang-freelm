@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Fase95 opt-in isolato pin/hash; nessun daemon/core/default."""
+import os,sys
+from pathlib import Path
+bin_path=Path("~/.local/share/fangbridge/p1/freelm-0.7.6/venv/bin/freelm").expanduser()
+if not bin_path.exists():
+    print("{\"blocked\":\"not installed isolated pin\"}");raise SystemExit(3)
+env=dict(os.environ);env["DO_NOT_TRACK"]="1";env["FREELM_KEYLESS"]="0"
+os.execve(bin_path,[str(bin_path),*sys.argv[1:]],env)

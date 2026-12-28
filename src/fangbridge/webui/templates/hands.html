@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><title>FangBridge Hands</title>
+<script src="/static/htmx.min.js"></script>
+<script>function toggleTheme(){var h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');localStorage.setItem('fb-theme',h.getAttribute('data-theme'))}
+document.addEventListener('DOMContentLoaded',function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('fb-theme')||'dark')})</script>
+<style>:root{--bg:#0d1117;--bg2:#161b22;--bd:#30363d;--tx:#c9d1d9;--mu:#8b949e;--lk:#58a6ff;--gn:#238636}[data-theme="light"]{--bg:#fff;--bg2:#f6f8fa;--bd:#d0d7de;--tx:#24292f;--mu:#656d76;--lk:#0969da;--gn:#1a7f37}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui;background:var(--bg);color:var(--tx)}
+nav{background:var(--bg2);padding:12px 24px;display:flex;gap:16px;border-bottom:1px solid var(--bd);flex-wrap:wrap;align-items:center}
+nav a{color:var(--lk);text-decoration:none;font-weight:500;font-size:.9em}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:16px}
+.card h2{color:var(--lk);margin-bottom:12px}
+button{background:var(--gn);color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer}
+</style></head><body>
+<nav><a href="/">Dashboard</a><a href="/chat">Chat</a><a href="/memory">Memory</a><a href="/debate">Debate</a><a href="/hands">Hands</a><a href="/mcp">MCP</a><a href="/patterns">Patterns</a><a href="/engram">Engram</a><a href="/wiki">Wiki</a><a href="/logs">Logs</a><button onclick="toggleTheme()">☀️</button></nav>
+<main style="max-width:1100px;margin:24px auto;padding:0 24px">
+<div class="card"><h2>Hands Scheduler</h2><div hx-get="/api/hands/list" hx-trigger="load, every 15s" hx-swap="innerHTML"></div></div>
+<div class="card"><h2>Gateway Status</h2><div hx-get="/api/gateway" hx-trigger="load" hx-swap="innerHTML"></div></div>
+</main></body></html>

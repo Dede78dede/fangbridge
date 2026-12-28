@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Fase74 scanner baseline AST read-only: JSON su stdout, exit 0."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.quality_baseline import scan_paths
+
+if __name__ == "__main__":
+    args = [Path(a) for a in sys.argv[1:]] or [
+        ROOT / "src/fangbridge", ROOT / "hooks", ROOT / "scripts",
+        ROOT / "automations"]
+    print(json.dumps(scan_paths(args), indent=2, sort_keys=True))

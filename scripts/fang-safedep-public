@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Fase78 SafeDep vet opt-in public: malware-query senza chiave/cloud.
+
+Uso: scripts/fang-safedep-public --data-class public TARGET_DIR
+     [--output file.sarif] [--timeout 120]
+Solo manifest/lockfile PUBLIC fuori repo (sintetici o pubblici):
+nomi/versioni pacchetti vanno a SafeDep/OSV. INTERNAL/SECRET e
+target nel repo rifiutati. Mai cloud quickstart/connect/token.
+Exit: 0 ok, 2 guard, 3 blocked_not_installed, 124 timeout, altro=tool.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.security_cli import GuardError, run_guarded, safedep_command
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--data-class", required=True,
+                    choices=["public", "internal", "secret"])
+    ap.add_argument("--output", type=Path)
+    ap.add_argument("--timeout", type=int, default=120)
+    ap.add_argument("target", type=Path)
+    args = ap.parse_args()
+    try:
+        cmd, env = safedep_command(args.target, args.output,
+                                   args.data_class)
+        result = run_guarded(cmd, env, args.timeout)
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}), file=sys.stderr)
+        raise SystemExit(2)
+    if result["status"] in ("blocked_not_installed", "timeout"):
+        print(json.dumps(result), file=sys.stderr)
+        raise SystemExit(result["exit_code"])
+    if result.get("stdout"):
+        sys.stdout.write(result["stdout"])
+    if result.get("stderr"):
+        sys.stderr.write(result["stderr"])
+    print(json.dumps({"status": result["status"],
+                      "exit_code": result["exit_code"],
+                      "output": str(args.output) if args.output else None,
+                      "data_class": args.data_class}),
+          file=sys.stderr)
+    raise SystemExit(result["exit_code"])

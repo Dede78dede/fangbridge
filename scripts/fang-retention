@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Retention programmata FangBridge — decisione operator 2026-12-22.
+
+Nessuna cancellazione immediata: i candidati entrano in un manifest con
+periodo di grazia di 30 giorni; vengono cancellati solo a grazia scaduta,
+se ancora oltre soglia e non protetti. Dry-run di default; --apply esegue
+(lo usa la manutenzione giornaliera, 0 token).
+Regole conservative:
+- codex-runtimes (cache rigenerabile): candidati se non toccati da 45 giorni;
+- modelli locali >90 giorni e non pinnati (all-MiniLM pinnato: embedding);
+- backups-fangbridge: tieni i 25 piu' recenti e tutto <120 giorni;
+  mai openfang-archive/skills-archive/secrets/sessioni;
+- .openfang: candidato solo se archivio presente, eta' >180 giorni.
+Pin: file ~/.deepseek/data/retention-pin.txt, un percorso per riga.
+Log: ~/.deepseek/logs/retention.jsonl ; manifest: data/retention-manifest.json
+"""
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+HOME = Path.home()
+BASE = HOME / ".deepseek"
+MANIFEST = BASE / "data" / "retention-manifest.json"
+LOG = BASE / "logs" / "retention.jsonl"
+PIN = BASE / "data" / "retention-pin.txt"
+GRACE_DAYS = 30
+DAY = 86400
+PROTECTED = ("openfang-archive", "skills-archive", "secrets", "session",
+             "all-MiniLM", "retention", "README")
+
+
+def log(rec):
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), **rec}
+    with LOG.open("a") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(json.dumps(rec, ensure_ascii=False))
+
+
+def size(p):
+    if p.is_file():
+        return p.stat().st_size
+    return sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
+
+
+def age_days(p):
+    return (time.time() - p.stat().st_mtime) / DAY
+
+
+def candidates(pins):
+    out = []
+    cr = HOME / ".cache" / "codex-runtimes"
+    if cr.exists() and age_days(cr) > 45:
+        out.append((cr, "codex-runtimes cache rigenerabile >45g"))
+    models = BASE / "models"
+    if models.exists():
+        for f in models.iterdir():
+            if f.is_file() and age_days(f) > 90:
+                out.append((f, "modello locale >90g non pinnato"))
+    bk = HOME / "backups-fangbridge"
+    if bk.exists():
+        entries = sorted(bk.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
+        for i, e in enumerate(entries):
+            if i >= 25 and age_days(e) > 120:
+                out.append((e, "backup oltre i 25 recenti e >120g"))
+    of = HOME / ".openfang"
+    arc = list((HOME / "backups-fangbridge").glob("openfang-archive-*")) if bk.exists() else []
+    if of.exists() and arc and age_days(of) > 180:
+        out.append((of, ".openfang >180g con archivio presente"))
+    return [(p, why) for p, why in out
+            if str(p) not in pins and not any(s in p.name for s in PROTECTED)]
+
+
+def main():
+    apply = "--apply" in sys.argv
+    pins = set(PIN.read_text().splitlines()) if PIN.exists() else set()
+    manifest = {}
+    if MANIFEST.exists():
+        try:
+            manifest = json.loads(MANIFEST.read_text())
+        except Exception:
+            manifest = {}
+    now = time.time()
+    cands = candidates(pins)
+    cand_paths = {str(p) for p, _ in cands}
+    for p, why in cands:
+        key = str(p)
+        if key not in manifest:
+            manifest[key] = {"motivo": why, "byte": size(p),
+                             "candidato_dal": time.strftime("%Y-%m-%d", time.localtime(now)),
+                             "cancella_dopo": time.strftime("%Y-%m-%d", time.localtime(now + GRACE_DAYS * DAY))}
+            log({"evento": "candidato", "path": key, "motivo": why,
+                 "mb": round(size(p) / 1e6, 1), "cancella_dopo": manifest[key]["cancella_dopo"]})
+    for key in list(manifest):
+        p = Path(key)
+        if key not in cand_paths:
+            log({"evento": "rimosso-da-manifest", "path": key, "motivo": "non piu oltre soglia o pinnato"})
+            del manifest[key]
+            continue
+        due = time.mktime(time.strptime(manifest[key]["cancella_dopo"], "%Y-%m-%d"))
+        if now >= due:
+            if apply:
+                if p.is_dir():
+                    shutil.rmtree(p)
+                elif p.exists():
+                    p.unlink()
+                log({"evento": "cancellato", "path": key, "mb": round(manifest[key]["byte"] / 1e6, 1)})
+                del manifest[key]
+            else:
+                log({"evento": "scaduto-dry-run", "path": key})
+    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    log({"evento": "fine", "apply": apply, "candidati_in_grazia": len(manifest),
+         "mb_in_grazia": round(sum(v["byte"] for v in manifest.values()) / 1e6, 1)})
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,88 @@
+# Fase78 — Regole Semgrep locali proprie FangBridge (doc98/doc103).
+# Solo uso locale con scripts/fang-semgrep-local: metrics/version
+# check off, jobs 1, SARIF locale. Mai config registry/auto o pack
+# esterni (licenza Semgrep Rules v1.0 + egress: decisione operator).
+# Motore LGPL-2.1; queste regole sono del progetto.
+rules:
+  - id: fangbridge-shell-true
+    languages: [python]
+    severity: WARNING
+    message: >-
+      subprocess con shell=True o os.system: rischio command
+      injection, usare argv list senza shell.
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+  - id: fangbridge-pickle-load
+    languages: [python]
+    severity: WARNING
+    message: >-
+      pickle/marshal su dati non fidati esegue codice arbitrario:
+      usare formati dati (JSON) o firma verificata.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+  - id: fangbridge-eval-exec
+    languages: [python]
+    severity: WARNING
+    message: >-
+      eval/exec su input: eseguire solo codice fidato o parser
+      ristretto con allowlist.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+  - id: fangbridge-yaml-unsafe-load
+    languages: [python]
+    severity: WARNING
+    message: >-
+      yaml.load senza SafeLoader puo' costruire oggetti arbitrari:
+      usare yaml.safe_load.
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load(..., Loader=SafeLoader)
+  - id: fangbridge-requests-verify-false
+    languages: [python]
+    severity: WARNING
+    message: >-
+      TLS verify=False disabilita la verifica certificato:
+      rimuovere o pinnare la CA.
+    pattern-either:
+      - pattern: requests.$F(..., verify=False, ...)
+      - pattern: httpx.$F(..., verify=False, ...)
+  - id: fangbridge-sql-string-format
+    languages: [python]
+    severity: WARNING
+    message: >-
+      SQL costruito con format/f-string/%: usare parametri
+      bindati del driver.
+    # DDL con identificatori da costanti interne (DROP TRIGGER /
+    # ALTER TABLE / DELETE FROM {table}) escluso: i bind param non
+    # coprono gli identificatori, e' classe FP nota Fase78.
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute("..." % ...)
+          - pattern: $CUR.execute(f"...")
+          - pattern: $CUR.execute("...".format(...))
+          - pattern: $CUR.executemany(f"...")
+      - pattern-not-regex: "(DROP TRIGGER|ALTER TABLE|DELETE FROM)"
+  - id: fangbridge-weak-hash
+    languages: [python]
+    severity: INFO
+    message: >-
+      md5/sha1: ok solo per checksum non di sicurezza dichiarato;
+      per integrita'/firme usare sha256+.
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+  - id: fangbridge-subprocess-no-timeout
+    languages: [python]
+    severity: INFO
+    message: >-
+      subprocess.run senza timeout: su local-host un processo appeso
+      blocca la fase; impostare timeout esplicito.
+    patterns:
+      - pattern: subprocess.run(...)
+      - pattern-not: subprocess.run(..., timeout=..., ...)

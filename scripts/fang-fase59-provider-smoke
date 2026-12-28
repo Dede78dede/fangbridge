@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Fase 59 — smoke sequenziale provider nativi CodeWhale (free/public).
+
+Esegue SOLO con FANG_FASE59_SMOKE=1 (default off, fuori CI). Invocazione
+consigliata:  ~/bin/fang-secrets run -- scripts/fang-fase59-provider-smoke
+(le chiavi arrivano dall'env per NOME, mai stampate/loggate/committate).
+
+Cosa fa (1 richiesta chat/provider + tool-call solo OpenAI-compat, prompt
+pubblico "Rispondi solo con: OK"):
+  - zai-flash       chat + tool-call (glm-4.6v-flash, /api/paas/v4)
+  - nvidia-lightning chat + tool-call (nemotron-3.5-lightning-30b-a3b)
+  - openrouter-free chat (model openrouter/free)
+  - gemini-free     chat (endpoint nativo generateContent, gemini-2.5-flash)
+  - 401 check       una richiesta con chiave volutamente errata -> atteso 401
+
+Esito: stampa SOLO metadati (status/latenza/error_kind, mai contenuti né
+segreti). 401/403/429/5xx sono esiti definitivi registrati (mai riprovati in
+loop). Exit 0 se nessun errore di trasporto (status None = rete irraggiungibile),
+1 altrimenti.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+PROMPT = "Rispondi solo con: OK"
+_USER_AGENT = "curl/8.5.0"  # UA CLI: urllib di default è respinto da Cloudflare (1010)
+
+# Provider nativi da verificare: id -> (label, base_url, model, key_env, openai_compat)
+PROVIDERS = {
+    "zai": ("zai-flash", "https://api.z.ai/api/paas/v4", "glm-4.6v-flash",
+            "ZAI_API_KEY", True),
+    "nvidia": ("nvidia-lightning", "https://integrate.api.nvidia.com/v1",
+               "nvidia/nemotron-3.5-lightning-30b-a3b", "NVIDIA_API_KEY", True),
+    "openrouter": ("openrouter-free", "https://openrouter.ai/api/v1",
+                   "openrouter/free", "OPENROUTER_API_KEY", True),
+    "gemini": ("gemini-free", "https://generativelanguage.googleapis.com/v1beta",
+               "gemini-2.5-flash", "GEMINI_API_KEY", False),
+}
+
+TOOL = {
+    "type": "function",
+    "function": {
+        "name": "get_weather",
+        "description": "Restituisce il meteo di una citta'",
+        "parameters": {
+            "type": "object",
+            "properties": {"city": {"type": "string"}},
+            "required": ["city"],
+        },
+    },
+}
+
+
+def _chat_openai(base: str, model: str, key: str, with_tool: bool, timeout: float):
+    t0 = time.time()
+    body: dict = {"model": model,
+                  "messages": [{"role": "user", "content": PROMPT}],
+                  "max_tokens": 16}
+    if with_tool:
+        body["messages"] = [{"role": "user",
+                             "content": "Chiama lo strumento get_weather per Roma"}]
+        body["tools"] = [TOOL]
+        body["max_tokens"] = 64
+    req = urllib.request.Request(
+        base.rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json",
+                 "Authorization": "Bearer " + key,
+                 "User-Agent": _USER_AGENT},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            payload = json.loads(r.read())
+            msg = payload.get("choices", [{}])[0].get("message", {})
+            text = msg.get("content") or ""
+            tools = msg.get("tool_calls") or []
+            return int(r.status), text, tools, int((time.time() - t0) * 1000), None
+    except urllib.error.HTTPError as e:
+        return int(e.code), "", [], int((time.time() - t0) * 1000), None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, "", [], int((time.time() - t0) * 1000), str(e)[:160]
+
+
+def _chat_gemini(model: str, key: str, timeout: float):
+    t0 = time.time()
+    url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{model}:generateContent?key={key}")
+    body = {"contents": [{"parts": [{"text": PROMPT}]}]}
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": _USER_AGENT},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            payload = json.loads(r.read())
+            text = ""
+            try:
+                text = payload["candidates"][0]["content"]["parts"][0]["text"]
+            except (KeyError, IndexError, TypeError):
+                text = ""
+            return int(r.status), text, int((time.time() - t0) * 1000), None
+    except urllib.error.HTTPError as e:
+        return int(e.code), "", int((time.time() - t0) * 1000), None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, "", int((time.time() - t0) * 1000), str(e)[:160]
+
+
+def _kind(status: int | None) -> str:
+    if status == 200:
+        return "ok"
+    if status in (401, 403):
+        return "auth"
+    if status == 429:
+        return "rate_limited"
+    if status in (402, 410):
+        return "payment"
+    if status is None:
+        return "transport"
+    return f"http_{status}"
+
+
+def main() -> int:
+    results: list[str] = []
+    transport_failures = 0
+
+    def note(label: str, st: int | None, lat: int, err: str | None, extra: str = ""):
+        nonlocal transport_failures
+        if st is None:
+            transport_failures += 1
+        results.append(f"{label} status={st} kind={_kind(st)} {extra} lat={lat}ms err={err}")
+
+    # ── chat smoke (sequenziale) ──
+    for pid, (label, base, model, key_env, oai) in PROVIDERS.items():
+        key = os.environ.get(key_env)
+        if not key:
+            note(f"{label}.chat", None, 0, f"chiave env {key_env} assente")
+            continue
+        if oai:
+            st, text, _tools, lat, err = _chat_openai(base, model, key, False, 25.0)
+            note(f"{label}.chat", st, lat, err, f"text={'OK' if text.strip() else '<vuoto>'}")
+        else:
+            st, text, lat, err = _chat_gemini(model, key, 25.0)
+            note(f"{label}.chat", st, lat, err, f"text={'OK' if text.strip() else '<vuoto>'}")
+
+    # ── tool-call smoke (solo OpenAI-compat, minimo) ──
+    for pid in ("zai", "nvidia"):
+        label, base, model, key_env, oai = PROVIDERS[pid]
+        key = os.environ.get(key_env)
+        if not key:
+            continue
+        st, _text, tools, lat, err = _chat_openai(base, model, key, True, 30.0)
+        note(f"{label}.toolcall", st, lat, err, f"tool_calls={len(tools)}")
+
+    # ── 401 check: chiave volutamente errata -> atteso 401 (no retry loop) ──
+    st, _text, _tools, lat, err = _chat_openai(
+        "https://integrate.api.nvidia.com/v1",
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "invalid_key_for_401_check", False, 25.0)
+    note("nvidia.401check", st, lat, err, "atteso=401")
+
+    print("FASE59-SMOKE:")
+    for line in results:
+        print("  " + line)
+    print(f"  transport_failures={transport_failures}")
+    return 1 if transport_failures else 0
+
+
+if __name__ == "__main__":
+    if not os.environ.get("FANG_FASE59_SMOKE"):
+        print("FANG_FASE59_SMOKE non impostato: smoke disattivato (fuori CI).",
+              file=sys.stderr)
+        sys.exit(0)
+    sys.exit(main())

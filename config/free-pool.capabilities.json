@@ -1,0 +1,45 @@
+{
+  "_note": "Fase 51 — capability card minime provider (doc 86, adattato). Dati statici, nessun framework: identita, tipo, classe dati, policy hint, evidenza contract test. Il contratto/validatore completo arriva nella sotto-fase capability (dopo 51).",
+  "cards": [
+    {
+      "id": "provider.groq",
+      "kind": "free_pool_provider",
+      "server": "groq",
+      "alias": "maintenance, guard",
+      "data_class": "public",
+      "policy_hint": "Free, no training senza permesso, no EU pinning. internal ammesso SOLO con ZDR verificata in console (non verificata). Contesto operativo <= 6-7K token.",
+      "contract_test_evidence": "Fase 51 opt-in: models 200 + chat tiny 200 (2026-12-22)",
+      "verified_on": "2026-12-22"
+    },
+    {
+      "id": "provider.cloudflare",
+      "kind": "free_pool_provider",
+      "server": "cloudflare",
+      "alias": "maintenance",
+      "data_class": "public",
+      "policy_hint": "Workers AI Free, 10.000 Neurons/giorno, inference globale no EU pinning, 403/429 gestiti da breaker (mai fallback paid). internal SOLO con privacy verificata in console (non verificata).",
+      "contract_test_evidence": "Fase 51 opt-in: models 200 + chat tiny 200, usage.neurons esposto (2026-12-22)",
+      "verified_on": "2026-12-22"
+    },
+    {
+      "id": "provider.openrouter-free",
+      "kind": "free_pool_provider",
+      "server": "openrouter-free",
+      "alias": "public-second-opinion",
+      "data_class": "public",
+      "policy_hint": "OpenRouter :free, upstream possono trainare: solo public, mai internal/secret. Auth/key 200 is_free_tier (Muse 18:04).",
+      "contract_test_evidence": "Fase 51 opt-in: auth/key 200 is_free_tier (2026-12-22)",
+      "verified_on": "2026-12-22"
+    },
+    {
+      "id": "mcp.context7",
+      "kind": "mcp_server",
+      "server": "context7",
+      "alias": "web (opt-in, mai core)",
+      "data_class": "public",
+      "policy_hint": "Docs MCP read-only, 1.000 call/mese, query minimizzate, solo repo pubblici. Profilo web opt-in; CONTEXT7_API_KEY per nome via fang-mcp-run.",
+      "contract_test_evidence": "Fase 51 opt-in: MCP initialize 200 + tools/list 2 tool (2026-12-22)",
+      "verified_on": "2026-12-22"
+    }
+  ]
+}

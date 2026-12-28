@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Fase81 Exa hosted keyless public (search/fetch, doc106).
+
+  scripts/fang-exa-public search "query public" [--num-results 5]
+  scripts/fang-exa-public fetch https://example.com
+  scripts/fang-exa-public --schema
+
+Nessuna registrazione/chiave (EXA_API_KEY mai letta/inviata),
+nessuna cache persistente, solo PUBLIC https. Advanced/agent mai.
+Exit 2 guard, 3 upstream/rate-limit.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.public_research import (ExaPublic, UpstreamError,
+                                        schema)
+from fangbridge.security_cli import GuardError
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("action", nargs="?", choices=("search", "fetch"))
+    ap.add_argument("args", nargs="*")
+    ap.add_argument("--num-results", type=int, default=5)
+    ap.add_argument("--max-characters", type=int, default=20000)
+    ap.add_argument("--objective", default="")
+    ap.add_argument("--data-class", default="public")
+    ap.add_argument("--schema", action="store_true")
+    ns = ap.parse_args()
+    try:
+        if ns.schema:
+            result = {k: v for k, v in schema().items()
+                      if k != "tools"}
+            result["tools"] = {k: v for k, v in
+                               schema()["tools"].items()
+                               if k.startswith("exa_")}
+        elif ns.action == "search" and ns.args:
+            result = ExaPublic().search(
+                " ".join(ns.args), num_results=ns.num_results,
+                objective=ns.objective, data_class=ns.data_class)
+        elif ns.action == "fetch" and ns.args:
+            result = ExaPublic().fetch(
+                ns.args, max_characters=ns.max_characters,
+                data_class=ns.data_class)
+        else:
+            ap.print_help(sys.stderr)
+            raise SystemExit(2)
+    except GuardError as exc:
+        print(json.dumps({"status": "guard_rejected",
+                          "detail": str(exc)}, ensure_ascii=False),
+              file=sys.stderr)
+        raise SystemExit(2)
+    except UpstreamError as exc:
+        print(json.dumps({"status": "upstream_error",
+                          "detail": str(exc)}, ensure_ascii=False),
+              file=sys.stderr)
+        raise SystemExit(3)
+    print(json.dumps(result, ensure_ascii=False, indent=2))

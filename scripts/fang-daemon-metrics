@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Report metriche demoni FangBridge da systemd/journal/ss. Nessun nuovo demone."""
+import os, subprocess, sys
+
+UNITS = [
+    "fangbridge-tui-bridge", "fangbridge-websocket", "fangbridge-batch",
+    "fangbridge-idle", "engram-http",
+    "fangbridge-hands", "fangbridge-self-healing", "fangbridge-sentinel",
+    "fangbridge-provider-health", "fangbridge-cache-warmer",
+    "fangbridge-health", "fangbridge-log-analyzer",
+    "fangbridge-quota-optimizer", "fangbridge-jules-scheduler",
+]
+ENV = dict(os.environ, XDG_RUNTIME_DIR="/run/user/1000",
+           DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/1000/bus")
+
+def run(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=20, env=ENV).stdout
+    except Exception:
+        return ""
+
+def show(unit):
+    out = run(["systemctl", "--user", "show", unit, "-p",
+               "ActiveState,SubState,UnitFileState,NRestarts,MemoryCurrent,CPUUsageNSec,ExecMainPID,Result"])
+    return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+
+def journal_lines(unit, hours=24):
+    out = run(["journalctl", "--user", "-u", unit, "--since", f"{hours} hours ago",
+               "--no-pager", "-q"])
+    return len([l for l in out.splitlines() if l.strip()])
+
+def connections():
+    out = run(["ss", "-tn"])
+    return sum(1 for l in out.splitlines() if any(f":{p}" in l for p in (4203, 4204, 7437)))
+
+print(f"{'unit':32} {'stato':16} {'restart':>7} {'memMB':>7} {'cpu_s':>8} {'journal24h':>10}")
+for u in UNITS:
+    s = show(u)
+    try: mem = f"{int(s.get('MemoryCurrent', 0)) / 1048576:.1f}"
+    except Exception: mem = "-"
+    try: cpu = f"{int(s.get('CPUUsageNSec', 0)) / 1e9:.1f}"
+    except Exception: cpu = "-"
+    print(f"{u:32} {s.get('ActiveState','?')+'/'+s.get('SubState','?'):16} "
+          f"{s.get('NRestarts','-'):>7} {mem:>7} {cpu:>8} {journal_lines(u):>10}")
+print(f"connessioni attive 4203/4204/7437: {connections()}")

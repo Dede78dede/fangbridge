@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""CLI AgenticMemory edges (Fase 43): stats|build|drop|search|neighbors|bench.
+
+Scritture rifiutate sul DB live senza --allow-live: prototipo su copia.
+Esempio: fang-memory-edges --db /tmp/memory-copy.db build
+"""
+import os
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.expanduser("~/.deepseek"), "mcp-servers"))
+
+from fang_memory_edges import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())

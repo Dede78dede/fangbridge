@@ -1,0 +1,46 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "fangbridge:note": "Provenance L1 locale: registro interno di commit/hash, nessuna firma sigstore, nessun log pubblico Rekor (ADR 0010).",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "fangbridge:scripts/generate_sbom.py",
+      "externalParameters": {
+        "git_commit": "",
+        "git_dirty": false,
+        "level": "SLSA Build L1 (locale, non firmata)"
+      },
+      "resolvedDependencies": [
+        {
+          "digest": {
+            "sha256": "e27e8399573a6d98f57af486fc0827562ed45d00e7944727619783572160111d"
+          },
+          "uri": "requirements.lock"
+        },
+        {
+          "digest": {
+            "sha256": "77a270fa37c590fe305bfafea869d87fce04be5c3a950c937c9b1ce13c89da06"
+          },
+          "uri": "pyproject.toml"
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "fangbridge-local (local-host, utente)"
+      },
+      "metadata": {
+        "invocationId": "9b964747-2cc8-4668-9e72-1735c03a7079",
+        "startedOn": "2026-12-28T13:45:38.931620+00:00"
+      }
+    }
+  },
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "9aac432a9bd2abbcea012e1fb5da5f46ff1a5fe57655674b9416b6f334fc4a84"
+      },
+      "name": "sbom.json"
+    }
+  ]
+}

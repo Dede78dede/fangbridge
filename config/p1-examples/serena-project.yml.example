@@ -1,0 +1,22 @@
+# Serena potata Fase80: BLOCKED gate RAM (doc105), wrapper
+# disabilitato di default; solo FANG_SERENA_ENABLE=1 di operator.
+# Generato fuori progetto da scripts/fang-serena-readonly:
+# agent_interface: tools (mai REPL), dashboard/GUI/reporting off,
+# SERENA_USAGE_REPORTING=false, stato fuori repo, LSP Python
+# pyright pinnato via ls_path, proxy allowlist 8 tool read-only.
+project_name: "fang-serena-readonly"
+language_servers: ["python"]
+# activation_command: ASSENTE (mai impostarlo)
+# trusted_project_path_patterns globale: solo il progetto scelto
+read_only: true
+fixed_tools:
+  - list_dir
+  - find_file
+  - get_symbols_overview
+  - find_symbol
+  - find_referencing_symbols
+  - find_declaration
+  - search_for_pattern
+  - get_diagnostics_for_file
+# esclusi dal proxy anche se presenti upstream: execute_shell_command,
+# editing, memorie, onboarding, activate_project, serena_repl.

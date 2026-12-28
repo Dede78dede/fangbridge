@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Fase182 P2 card/skill shadow: eval|card|conflicts|stats, no promozione."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.capability_atlas import build_atlas, show_card
+from fangbridge.p2_card_skill import (evaluate_selection, evaluate_skills,
+                                      outcome_stats, skill_conflicts)
+from fangbridge.skill_registry import SkillRegistry, scan_roots
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["eval", "card", "conflicts", "stats"])
+p.add_argument("query", nargs="?", default="")
+a = p.parse_args()
+
+if a.cmd == "stats":
+    out = outcome_stats()
+elif a.cmd == "card":
+    out = show_card(build_atlas(ROOT), a.query)
+else:
+    atlas = build_atlas(ROOT)
+    roots = [ROOT / "skills", Path.home() / ".codewhale" / "skills"]
+    manifests = scan_roots([r for r in roots if r.is_dir()])
+    if a.cmd == "conflicts":
+        out = skill_conflicts(manifests)
+    else:
+        out = {"selection": evaluate_selection(atlas["cards"]),
+               "skills": evaluate_skills(SkillRegistry(manifests), manifests),
+               "conflicts": skill_conflicts(manifests),
+               "stats": outcome_stats(),
+               "promotion": "none_shadow_gate_operator"}
+print(json.dumps(out, indent=2, ensure_ascii=False))

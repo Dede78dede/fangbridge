@@ -1,0 +1,21 @@
+# Fase167 Wolfram/AXLE/SymPy governati (doc166/167). Mai core-lite/default.
+# Wolfram opt-in L3 PUBLIC quota UNKNOWN; AXLE shadow PUBLIC chiave operator;
+# SymPy shadow locale parser AST bounded. SECRET sempre negato.
+[math_formal]
+state = "shadow"
+wolfram_url = "https://agenttools.wolfram.com/mcp"
+wolfram_timeout_s = 30
+wolfram_quota = "UNKNOWN"
+axle_base_url = "https://axle.axiommath.ai"
+axle_environment = "lean-4.28.0"
+axle_timeout_s = 120
+axle_max_code_chars = 20000
+max_query_chars = 500
+max_output_chars = 8000
+sympy_timeout_s = 10
+sympy_ram_mb = 512
+forbidden = ["share_url", "evaluator-senza-approvazione-operator",
+             "internal-remoto", "secret-ovunque", "core-lite",
+             "eval-arbitrario", "mcp-residente"]
+promotion = "outcome reali, zero critici, beneficio misurato, gate operator"
+rollback = "rimozione capability/catalogo; revoca chiave AXLE operator"

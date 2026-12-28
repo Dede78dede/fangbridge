@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WORKSPACE="${FANGBRIDGE_WORKSPACE:-$HOME/.deepseek}"
+PORT="${FANGBRIDGE_WEB_PORT:-7878}"
+PROFILE="${FANGBRIDGE_LAUNCHER_PROFILE:-controllato}"
+ACTION="launch"
+PAUSE=0
+
+usage() {
+  cat <<'EOF'
+FangBridge launcher personale (CodeWhale web, solo loopback)
+
+Uso:
+  fangbridge-launcher [--profile controllato|libero|osservazione]
+  fangbridge-launcher --dry-run [--profile PROFILO]
+  fangbridge-launcher --status
+  fangbridge-launcher --contract-json [--profile PROFILO]
+  fangbridge-launcher --dashboard-json [--profile PROFILO]
+  fangbridge-launcher --help
+
+Profili:
+  controllato  permission-mode ask (default; FANGBRIDGE_LAUNCHER_PROFILE configurabile)
+  libero       permission-mode full-access (scelta esplicita operator)
+  osservazione permission-mode plan
+
+Sicurezza: bind loopback CodeWhale, nessun token in argv/URL/log,
+nessun host LAN, nessun daemon permanente. Chiudi con Ctrl-C nel terminale.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --help|-h) usage; exit 0 ;;
+    --dry-run) ACTION="dry-run"; shift ;;
+    --status) ACTION="status"; shift ;;
+    --contract-json) ACTION="contract"; shift ;;
+    --dashboard-json) ACTION="dashboard"; shift ;;
+    --status-pause) ACTION="status"; PAUSE=1; shift ;;
+    --dry-run-pause) ACTION="dry-run"; PAUSE=1; shift ;;
+    --profile)
+      [ "$#" -ge 2 ] || { echo "Manca valore --profile" >&2; exit 2; }
+      PROFILE="$2"; shift 2 ;;
+    *) echo "Opzione sconosciuta: $1" >&2; usage >&2; exit 2 ;;
+  esac
+done
+
+case "$PROFILE" in
+  controllato) MODE="ask" ;;
+  libero) MODE="full-access" ;;
+  osservazione) MODE="plan" ;;
+  *) echo "Profilo non valido: $PROFILE" >&2; exit 2 ;;
+esac
+
+case "$PORT" in
+  ''|*[!0-9]*) echo "Porta non valida: $PORT" >&2; exit 2 ;;
+esac
+if [ "$PORT" -lt 1024 ] || [ "$PORT" -gt 65535 ]; then
+  echo "Porta fuori intervallo consentito: $PORT" >&2; exit 2
+fi
+
+CODEWHALE="$(command -v codewhale || true)"
+if [ -z "$CODEWHALE" ] && [ -x "$HOME/.local/bin/codewhale" ]; then CODEWHALE="$HOME/.local/bin/codewhale"; fi
+[ -n "$CODEWHALE" ] || { echo "codewhale non trovato nel PATH" >&2; exit 1; }
+[ -d "$WORKSPACE" ] || { echo "Workspace assente: $WORKSPACE" >&2; exit 1; }
+
+port_busy() {
+  python3 - "$PORT" <<'PY'
+import socket, sys
+s = socket.socket()
+s.settimeout(0.3)
+raise SystemExit(0 if s.connect_ex(("127.0.0.1", int(sys.argv[1]))) == 0 else 1)
+PY
+}
+
+if [ "$ACTION" = "contract" ] || [ "$ACTION" = "dashboard" ]; then
+  exec python3 "$WORKSPACE/scripts/fang-launcher-contract" "$ACTION" --profile "$PROFILE" --port "$PORT"
+fi
+cost_gate() {
+  PYTHONPATH="$WORKSPACE/src" python3 - <<'COSTPY'
+import os, sys
+from fangbridge.budget_policy import cost_time_gate, load_policy
+gate = cost_time_gate(
+    load_policy(), provider="deepseek", model="deepseek-v4-pro",
+    allow_peak=os.environ.get("FANGBRIDGE_ALLOW_PEAK") == "1",
+    revoke_ban=os.environ.get("FANGBRIDGE_OPERATOR_REVOKE_BAN") == "1")
+for reason in gate["reasons"]:
+    print(reason, file=sys.stderr)
+raise SystemExit(0 if gate["allowed"] else 5)
+COSTPY
+}
+
+if [ "$ACTION" = "status" ]; then
+  echo "FangBridge launcher: profilo default=controllato workspace=$WORKSPACE porta=127.0.0.1:$PORT"
+  if port_busy; then echo "Stato: porta occupata (possibile sessione gia attiva)"; else echo "Stato: nessuna sessione sulla porta"; fi
+  cost_gate || true
+  echo "CodeWhale: presente ($CODEWHALE), non eseguito per status"
+  if [ "$PAUSE" = 1 ]; then read -r -p "Invio per chiudere" _ || true; fi
+  exit 0
+fi
+
+echo "FangBridge / CodeWhale web"
+echo "Profilo: $PROFILE (permission-mode=$MODE)"
+echo "Workspace: $WORKSPACE"
+echo "URL locale: http://127.0.0.1:$PORT/ (bootstrap gestito da CodeWhale)"
+echo "Chiusura: Ctrl-C in questo terminale; nessun daemon permanente."
+
+GATE_RC=0
+cost_gate || GATE_RC=$?
+if [ "$ACTION" = "dry-run" ]; then
+  echo "DRY-RUN: eseguirei: cd $WORKSPACE && codewhale web --port $PORT --permission-mode $MODE"
+  if [ "$GATE_RC" != 0 ]; then echo "DRY-RUN: avvio reale BLOCCATO da divieto/peak (override solo operator)"; fi
+  if [ "$PAUSE" = 1 ]; then read -r -p "Invio per chiudere" _ || true; fi
+  exit 0
+fi
+
+if [ "$GATE_RC" != 0 ]; then
+  echo "Avvio bloccato: divieto CodeWhale temporaneo o DeepSeek peak x2." >&2
+  echo "Override solo operator: FANGBRIDGE_ALLOW_PEAK=1 e/o FANGBRIDGE_OPERATOR_REVOKE_BAN=1" >&2
+  exit 5
+fi
+if port_busy; then
+  echo "Porta 127.0.0.1:$PORT gia occupata: non avvio una seconda istanza." >&2
+  echo "Chiudi la sessione esistente con Ctrl-C oppure imposta FANGBRIDGE_WEB_PORT." >&2
+  exit 1
+fi
+
+cd "$WORKSPACE"
+exec "$CODEWHALE" web --port "$PORT" --permission-mode "$MODE"

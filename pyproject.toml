@@ -1,0 +1,198 @@
+[build-system]
+requires = ["setuptools>=75.8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fangbridge"
+version = "8.0.0"
+description = "Personal operating layer for LLM coding agents: MCP tools, capability atlas, meta-routing, budget and memory controls"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Andrea"}]
+requires-python = ">=3.11"  # tomllib stdlib
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# FangBridge runtime dependencies (conscious choices, not hidden)
+# All 57 MCP servers use: json, sys, os, subprocess, sqlite3, urllib, threading, time
+# This is intentional — no supply chain risk, no version conflicts.
+# Core src/fangbridge is stdlib-only (verified by import audit R7):
+# heavy/optional integrations are extras, never resident by default.
+dependencies = []
+
+[project.optional-dependencies]
+web = ["fastapi>=0.115"]       # webui inattiva, opt-in
+yaml = ["PyYAML>=6.0"]         # config_loader opt-in
+telegram = ["python-telegram-bot>=22.0"]
+tui = ["textual>=8.0"]
+dotenv = ["python-dotenv>=1.0"]  # legacy llm_gateway .env fallback
+numpy = [
+    "numpy>=1.26",             # Vector operations (cosine similarity, embedding)
+]
+pint = [
+    "pint>=0.23",              # Unit-of-measurement for resource limits
+]
+async = [
+    "aiohttp>=3.9",            # Async HTTP for LLM provider calls (replaces urllib)
+]
+jit = [
+    "numba>=0.59",             # JIT compilation for hot paths (RRF, memory decay)
+]
+# Fase42 opt-in NON installati su local-host (RAM 3,4 GiB, ADR 0013):
+# marimo wheel ~38,6 MB + ~17 dep; ortools wheel cp314 ~29,8 MB +
+# pandas/numpy/protobuf. Installazione solo finestra dedicata.
+notebook = [
+    "marimo>=0.26,<0.27",      # Notebook reattivi .py (Kaprekar)
+]
+ortools = [
+    "ortools>=9.15,<9.16",     # CP-SAT ottimizzazione discreta
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pytest-benchmark>=5.0",
+    "pytest-mock>=3.12",
+    "mypy>=1.14",
+    "ruff>=0.9",
+    "black>=24.0",
+    "isort>=5.13",
+    "pre-commit>=4.0",
+    "pip-tools>=7.4",          # For requirements.lock generation
+    "build>=1.0",              # Wheel building
+]
+
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "C90", "I", "N", "UP", "B", "SIM"]
+
+# Wheel = src/fangbridge package only.  MCP servers/hooks/scripts are
+# repo-local runtime files (sdist via MANIFEST.in), not importable packages:
+# the old packages=["mcp-servers"] wheel contained no fangbridge code at all.
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["fangbridge*"]
+
+[tool.mypy]
+python_version = "3.13"
+# Fase 35: bundle strict mypy 2.5.0 esplicito MENO warn_return_any e
+# warn_unused_ignores (prima strict=true + quei due a false; esplicito
+# perche' il bundle cambia tra versioni e va pinnato, e perche'
+# strict=true dentro un override trapela a tutti i moduli, verificato).
+# Fuori lotto restano 26 errori strict pieno: 15 no-any-return e
+# 11 unused-ignore in 15 file src. Strict pieno solo override sotto.
+ignore_missing_imports = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+warn_redundant_casts = true
+warn_unused_ignores = false
+warn_return_any = false
+implicit_reexport = false
+strict_equality = true
+extra_checks = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+minversion = "8.0"
+addopts = "-v --tb=short --strict-markers"
+markers = ["slow: test lenti/integrazione", "benchmark: benchmark"]
+
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.mutmut]
+paths_to_mutate = "src/fangbridge/utils/"
+backup = false
+runner = "python3 -m pytest tests/test_property_math.py -q"
+
+# Fase 35: branch coverage src+hooks su subset rappresentativo leggero
+# (27 file, vedi CI e docs/55). Misurato 2026-12-22 su local-host: 21,78%
+# combinato (statement 23,07%, branch 16,61%; 233 passed, 7 skipped).
+# fail_under = misurato - 2 (arrotondato a 19,5), anti-regressione per
+# quel subset: NON confrontabile con l'81% suite completa di maggio.
+# Abbassare la soglia richiede una decisione registrata (ADR/report).
+[tool.coverage.run]
+branch = true
+source = ["src/fangbridge", "hooks"]
+omit = ["hooks/test_hooks.py"]
+
+[tool.coverage.report]
+fail_under = 19.5
+show_missing = false
+skip_covered = false
+
+# Fase 35: mypy strict vero (bundle completo, warn_return_any e
+# warn_unused_ignores inclusi) per override sui moduli core lotto 1.
+# Il globale sopra e' il bundle strict meno quei due warn (src 57 file a 0);
+# i moduli qui sotto sono a 0 anche col bundle pieno (mypy 2.5.0 pinnato).
+# Fuori lotto: hooks/message_submit_hook.py (33 errori), resto src
+# (26 errori no-any-return/unused-ignore in 15 file).
+[[tool.mypy.overrides]]
+module = [
+    "audit_log",
+    "tool_call_before_gate",
+    "on_error_hook",
+    "subagent_tracker_hook",
+    "turn_end_hook",
+    "health_refresh_hook",
+    "fangbridge.core.db",
+    "fangbridge.core.memory",
+    "fangbridge.core.memory_tiers",
+    "fangbridge.core.session",
+    "fangbridge.resilience.defense",
+    "fangbridge.config",
+    "fangbridge.sudo_manager",
+    "fangbridge.utils.fang_log",  # Fase 37 facciata log core
+]
+# NOTA: niente strict=true qui: mypy 2.5 lo applica globalmente anche
+# dentro un override (verificato: src fuori lotto passava a 26 errori).
+# Bundle strict elencato flag per flag, solo per i moduli sopra
+# (warn_redundant_casts non e' per-module in mypy 2.5: resta globale).
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+warn_unused_ignores = true
+warn_return_any = true
+implicit_reexport = false
+strict_equality = true
+extra_checks = true
+
+# vNext R7 ratchet: large legacy compact modules keep other checks but
+# untyped-def/call and bare generics are grandfathered with a named list.
+# New modules (orchestrator/gateway/hook contracts) stay under global rules.
+# Removing a module from this list is the ratchet; adding one needs a doc.
+[[tool.mypy.overrides]]
+module = [
+    "fangbridge.utils.kaprekar_rag",
+    "fangbridge.utils.discrete_opt",
+    "fangbridge.public_research",
+]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false

@@ -1,0 +1,45 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+secrets.env
+*.key
+*.pem
+mcp.json
+config.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+mutants/
+docs/_build/
+
+# Runtime state / data
+data/
+logs/
+sessions/
+memory/
+snapshots/
+tasks/
+*.db
+*.db-*
+*.sqlite3
+*.log
+*.pickle
+
+# Local agent dirs (root-anchored: src/fangbridge/agents is source)
+/agents/
+
+# Local tooling
+.idea/
+.vscode/
+.DS_Store
+rust-dbus-bridge/target/
+lean-minimal/.lake/

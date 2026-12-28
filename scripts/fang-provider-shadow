@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Fase91: status/eval mock/live-ready provider free shadow PUBLIC."""
+import argparse,json,os,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT/"src"))
+from fangbridge.provider_shadow import PROVIDERS,run_eval,status,live_transport,secret_names
+ap=argparse.ArgumentParser(); ap.add_argument("cmd",choices=["status","eval","register"])
+ap.add_argument("--provider",default="inferway",choices=sorted(PROVIDERS))
+ap.add_argument("--live",action="store_true",help="solo PUBLIC, chiave da env processo")
+a=ap.parse_args()
+if a.cmd=="status": print(json.dumps(status(),indent=2,ensure_ascii=False))
+elif a.cmd=="register":
+    p=PROVIDERS[a.provider]
+    print(json.dumps({"provider":a.provider,"steps":p["registration"],
+      "save_as":p["api_key_env"],"where":"~/.config/fangbridge/secrets.env mode600, mai chat/git",
+      "stop_if":"carta richiesta, quota diversa, EU/Italia rifiutata, termini non accettabili"},indent=2))
+else:
+    if not a.live:
+        mocks={"json":'{"ok":true,"n":42}',"tool":"","reason":"102","it":"Il gatto dorme."}
+        seq=iter(mocks.values())
+        def mock(req):
+            content=next(seq)
+            msg={"content":content}
+            if not content: msg["tool_calls"]=[{"function":{"name":"echo","arguments":'{"text":"ciao"}'}}]
+            return {"choices":[{"message":msg}],"usage":{"total_tokens":10}}
+        print(json.dumps(run_eval(a.provider,mock),indent=2))
+    else:
+        env=PROVIDERS[a.provider]["api_key_env"]; key=os.environ.get(env,"")
+        if not key:
+            print(json.dumps({"blocked":f"{env} assente nel processo; registrazione operator richiesta"})); raise SystemExit(2)
+        print(json.dumps(run_eval(a.provider,live_transport(key)),indent=2))

@@ -1,0 +1,433 @@
+{
+  "components": [
+    {
+      "detail": "mcp.json 3 server default CodeWhale",
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "id": "core-lite",
+      "state": "live"
+    },
+    {
+      "detail": "profilo core 7 diagnostics/meta-router/gateway",
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "id": "core-7",
+      "state": "opt_in"
+    },
+    {
+      "detail": "daily 04:30 solo free, paid_fallback=false",
+      "doc": "docs/89-fase66-osservabilita.md",
+      "id": "free-pool-maintenance",
+      "state": "live"
+    },
+    {
+      "detail": "Fase60, fuori core-lite",
+      "doc": "docs/82-fase60-free-router.md",
+      "id": "mcp-free-router",
+      "state": "opt_in"
+    },
+    {
+      "detail": "Fase93 cache trust-policy-registry version; shadow no promotion outcome insufficienti",
+      "doc": "docs/131-fase93-discovery-skill-memory-merge.md",
+      "id": "meta-router",
+      "state": "shadow"
+    },
+    {
+      "detail": "gate PASS, wiring non attivato",
+      "doc": "docs/95-prepush-capability-3vs7-suite.md",
+      "id": "capability-discovery",
+      "state": "shadow"
+    },
+    {
+      "detail": "Fase95 embed PUBLIC shadow FTS5 INTERNAL default",
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "id": "embed-shadow",
+      "state": "shadow"
+    },
+    {
+      "detail": "loopback on-demand, no live/default",
+      "doc": "docs/88-fase65-proxy-shadow.md",
+      "id": "proxy-shadow",
+      "state": "shadow"
+    },
+    {
+      "detail": "Fase93 trigger derivati search max3 injection guard; promozione gate",
+      "doc": "docs/131-fase93-discovery-skill-memory-merge.md",
+      "id": "skill-registry",
+      "state": "shadow"
+    },
+    {
+      "detail": "osserva: gate RSS/schema FAIL, processo fermato",
+      "doc": "docs/94-fase70-mcpproxy-shadow.md",
+      "id": "mcpproxy-go",
+      "state": "excluded"
+    },
+    {
+      "detail": "FTS5 redatto interno, nessun transcript reale",
+      "doc": "docs/96-fase71-transcript-recall-deja-vu.md",
+      "id": "transcript-recall",
+      "state": "shadow"
+    },
+    {
+      "detail": "BLOCKED_NOT_ENABLED gate download pinnato+hash operator",
+      "doc": "docs/96-fase71-transcript-recall-deja-vu.md",
+      "id": "deja-vu",
+      "state": "blocked"
+    },
+    {
+      "detail": "Fase140 reversible opt-in exact/sezioni; prompt-file never",
+      "doc": "docs/140-compressione-prompt-autoanalisi.md",
+      "id": "context-compression",
+      "state": "shadow"
+    },
+    {
+      "detail": "BLOCKED_NOT_ENABLED gate wheel pinnata+hash operator",
+      "doc": "docs/97-fase72-compressione-reversibile-headroom.md",
+      "id": "headroom",
+      "state": "blocked"
+    },
+    {
+      "detail": "kokoro not_installed; semgrep/safedep/dbhub/playwright/arxiv/exa/firecrawl opt-in, diffci/serena blocked Fase79-81",
+      "doc": "docs/98-fase73-p1-gate-registry.md",
+      "id": "p1-candidates",
+      "state": "blocked"
+    },
+    {
+      "detail": "Fase96 quality venv coerente ResourceWarning fix soak bounded",
+      "doc": "docs/134-fase96-qualita-sicurezza-backup.md",
+      "id": "quality-baseline",
+      "state": "live"
+    },
+    {
+      "detail": "report ledger sola lettura, nessun monitor nuovo",
+      "doc": "docs/100-fase75-osservabilita-outcome-alert.md",
+      "id": "observability",
+      "state": "live"
+    },
+    {
+      "detail": "drift check docs/registry/profili on-demand",
+      "doc": "docs/101-fase76-coesione-docs-registry-contract.md",
+      "id": "cohesion-check",
+      "state": "live"
+    },
+    {
+      "detail": "spento riattivabile, archivio consultabile",
+      "doc": "docs/OPENFANG-STATO.md",
+      "id": "openfang",
+      "state": "excluded"
+    },
+    {
+      "detail": "inattiva per decisione operator, bind localhost",
+      "doc": "docs/COESIONE.md",
+      "id": "webui",
+      "state": "excluded"
+    },
+    {
+      "detail": "Fase142 Flash autoanalisi skeleton prompt v2 output breve metriche wrapper",
+      "doc": "docs/142-chiusura-integrazione-skeleton.md",
+      "id": "budget-policy",
+      "state": "live"
+    },
+    {
+      "detail": "CLI opt-in regole locali metrics off jobs1 SARIF, venv isolato",
+      "doc": "docs/103-fase78-semgrep-safedep-optin.md",
+      "id": "semgrep-local",
+      "state": "opt_in"
+    },
+    {
+      "detail": "CLI opt-in malware-query public senza chiave/cloud, binario isolato",
+      "doc": "docs/103-fase78-semgrep-safedep-optin.md",
+      "id": "safedep-vet",
+      "state": "opt_in"
+    },
+    {
+      "detail": "Fase95 backtest30 select FULL/UNSAFE failure-recall non dimostrato",
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "id": "diffci-observe",
+      "state": "blocked"
+    },
+    {
+      "detail": "MCP stdio opt-in snapshot SQLite 0444 mode=ro, readonly max_rows proxy allowlist",
+      "doc": "docs/104-fase79-diffci-dbhub-optin.md",
+      "id": "dbhub-snapshot",
+      "state": "opt_in"
+    },
+    {
+      "detail": "CLI opt-in public isolato Chrome sistema headless, origini allowlist, WebMCP off, PSS 419MB",
+      "doc": "docs/105-fase80-playwright-serena.md",
+      "id": "playwright-public",
+      "state": "opt_in"
+    },
+    {
+      "detail": "Fase95 RAM FAIL wrapper disabled codebase-memory default",
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "id": "serena-readonly",
+      "state": "blocked"
+    },
+    {
+      "detail": "CLI opt-in 3 tool metadati API ufficiale limiter globale 3.1s cache privata TTL7g",
+      "doc": "docs/106-fase81-arxiv-exa-firecrawl.md",
+      "id": "arxiv-subset",
+      "state": "opt_in"
+    },
+    {
+      "detail": "CLI opt-in hosted keyless search/fetch solo public nessuna cache persistente",
+      "doc": "docs/106-fase81-arxiv-exa-firecrawl.md",
+      "id": "exa-public",
+      "state": "opt_in"
+    },
+    {
+      "detail": "CLI opt-in hosted keyless search/scrape solo public cache privata TTL mai parse/interact/monitor",
+      "doc": "docs/106-fase81-arxiv-exa-firecrawl.md",
+      "id": "firecrawl-public",
+      "state": "opt_in"
+    },
+    {
+      "detail": "catalogo occasionale max3 gate RAM/schema/token/classe, fang-discover",
+      "doc": "docs/107-fase82-discoverability-coesione.md",
+      "id": "discoverability",
+      "state": "live"
+    },
+    {
+      "detail": "Engram slim core search/save, legacy sync solo full env",
+      "doc": "docs/107-fase82-discoverability-coesione.md",
+      "id": "engram-core",
+      "state": "live"
+    },
+    {
+      "detail": "Fase95 kokoro-onnx Python<3.14 vs dede3.14; voice gate operator",
+      "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "id": "kokoro",
+      "state": "blocked"
+    },
+    {
+      "id": "eval-cascade-context",
+      "state": "shadow",
+      "detail": "Fase92 outcome ledger privacy-safe A/B + Fase150 dashboard uso reale multi-ledger/checklist operator/readiness; promozione gate operator",
+      "doc": "docs/130-fase92-outcome-ab-cascade.md"
+    },
+    {
+      "id": "discovery-quality",
+      "state": "opt_in",
+      "detail": "quality gate discovery skill memory on-demand",
+      "doc": "docs/111-fase85-discovery-skill-memory-quality.md"
+    },
+    {
+      "id": "launcher-dashboard",
+      "state": "opt_in",
+      "detail": "Fase94 loopback read-only profili standalone; verifica umana operator",
+      "doc": "docs/132-fase94-standalone-tui-budget.md"
+    },
+    {
+      "id": "sandbox-quota",
+      "state": "opt_in",
+      "detail": "Fase94 sandbox profili quota internal mai free retry1",
+      "doc": "docs/132-fase94-standalone-tui-budget.md"
+    },
+    {
+      "id": "gap-check",
+      "state": "opt_in",
+      "detail": "gap Kokoro code intelligence misurati no install",
+      "doc": "docs/114-fase88-kokoro-code-gap.md"
+    },
+    {
+      "id": "malibu-provider",
+      "state": "shadow",
+      "detail": "Fase187 Malibu chiave operator secrets.env600 quota1M/day usage verificata eval429 all_providers_busy tool/stream OK latenza23-29s PUBLIC non-TEE shadow",
+      "doc": "docs/187-malibu-eval-live-shadow.md"
+    },
+    {
+      "id": "inferway-provider",
+      "state": "shadow",
+      "detail": "Fase186 Inferway chiave operator secrets.env600 eval PUBLIC 3/4 adapter streaming/tool reali OK quota daily1.5M pack20M scade2027-01-25 shadow nessuna promozione default",
+      "doc": "docs/186-inferway-eval-live-shadow.md"
+    },
+    {
+      "id": "freelm-pool",
+      "state": "opt_in",
+      "detail": "Fase95 freelm0.7.6 isolato pin/hash shadow benchmark pending",
+      "doc": "docs/133-fase95-retrieval-voice-code.md"
+    },
+    {
+      "id": "oneai-provider",
+      "state": "blocked",
+      "detail": "osserva, audit identita/termini/upstream prima spesa",
+      "doc": "docs/115-fase89-provider-free-da-provare.md"
+    },
+    {
+      "id": "janus-agent",
+      "state": "blocked",
+      "detail": "osserva pattern manifest/cooldown/failover",
+      "doc": "docs/115-fase89-provider-free-da-provare.md"
+    },
+    {
+      "id": "prometheus-cli",
+      "state": "blocked",
+      "detail": "osserva pattern pool/cascade, quota aggregata teorica",
+      "doc": "docs/115-fase89-provider-free-da-provare.md"
+    },
+    {
+      "id": "opencode-console",
+      "state": "blocked",
+      "detail": "osserva agente separato public, non provider CodeWhale",
+      "doc": "docs/115-fase89-provider-free-da-provare.md"
+    },
+    {
+      "id": "apinex-provider",
+      "state": "excluded",
+      "detail": "scartato ora top-up/operatore/prezzi anomali",
+      "doc": "docs/115-fase89-provider-free-da-provare.md"
+    },
+    {
+      "id": "mforege-agent",
+      "state": "excluded",
+      "detail": "scartato duplicato maturita limitata",
+      "doc": "docs/115-fase89-provider-free-da-provare.md"
+    },
+    {
+      "id": "peak-cost-warning",
+      "state": "live",
+      "detail": "DeepSeek peak UTC lun-ven x2, display Europe/Rome, wrapper/launcher/hook avviso-blocco, divieto CodeWhale revocato operator 2026-12-25 16:09 CET, meccanismo disabled in config",
+      "doc": "docs/116-fase90-avviso-orari-costo.md"
+    },
+    {
+      "id": "roadmap-future",
+      "state": "opt_in",
+      "detail": "roadmap autosufficiente Fasi91-96 provider/eval/discovery/standalone/retrieval/qualita gate",
+      "doc": "docs/117-roadmap-future-fangbridge-codewhale.md"
+    },
+    {
+      "id": "vnext-p0-policy",
+      "state": "live",
+      "detail": "vNext R0 crosswalk R1 P0 policy fail-closed dispatch gate cache safe-read",
+      "doc": "docs/118-vnext-crosswalk-p0-policy-cache-dispatch.md"
+    },
+    {
+      "id": "vnext-r2-runtime",
+      "state": "live",
+      "detail": "vNext R2 bounded process health registry MCP lifecycle",
+      "doc": "docs/119-vnext-r2-process-health-registry.md"
+    },
+    {
+      "id": "vnext-r3-intent",
+      "state": "live",
+      "detail": "vNext R3 intent catalog unico hook meta-router discovery src adapter",
+      "doc": "docs/120-vnext-r3-intent-routing.md"
+    },
+    {
+      "id": "vnext-r4-memory-storage",
+      "state": "live",
+      "detail": "Fase93 merge plan/apply-copy additive backup600; reali intatti gate apply",
+      "doc": "docs/131-fase93-discovery-skill-memory-merge.md"
+    },
+    {
+      "id": "vnext-r3-r4-residual",
+      "state": "live",
+      "detail": "vNext R3 orchestrator contract concurrency cancellation recursive budget; R4 chmod gate evidence",
+      "doc": "docs/122-vnext-r3-r4-residual.md"
+    },
+    {
+      "id": "vnext-r5-gateway",
+      "state": "opt_in",
+      "detail": "vNext R5 gateway free-first quota reservation retry circuit OpenAI SSE contract",
+      "doc": "docs/123-vnext-r5-gateway-provider.md"
+    },
+    {
+      "id": "vnext-r6-hooks",
+      "state": "live",
+      "detail": "vNext R6 hook bounded resource snapshot observability robusta fail-open",
+      "doc": "docs/124-vnext-r6-hook-resource-observability.md"
+    },
+    {
+      "id": "vnext-r7-packaging",
+      "state": "live",
+      "detail": "Fase96 mypy109 Success lock hash SBOM CI SHA pin",
+      "doc": "docs/134-fase96-qualita-sicurezza-backup.md"
+    },
+    {
+      "id": "vnext-r8-e2e",
+      "state": "live",
+      "detail": "vNext R8 E2E offline soak bounded restore drill sintetico hash",
+      "doc": "docs/126-vnext-r8-e2e-soak-restore.md"
+    },
+    {
+      "id": "consolidamento-vnext",
+      "state": "live",
+      "detail": "Fase148 hermetic coverage subset: checkout pulito, agents tracciato, memory upsert colonne esplicite, sandbox sensibile fail-closed, fixture enabled/disabled, pinning esclusa",
+      "doc": "docs/148-hermetic-coverage-subset.md"
+    },
+    {
+      "id": "lazy-integration",
+      "state": "shadow",
+      "detail": "Fase142 chiusura integrazione: skeleton deterministico giudizi LLM brevi prompt v2 definition-of-done",
+      "doc": "docs/142-chiusura-integrazione-skeleton.md"
+    },
+    {
+      "id": "ram-manager",
+      "state": "shadow",
+      "detail": "Fase139 gap autoanalisi: partition A-D, capability card, SECRET not web, shortlist admitted-first, state-dir approvata/degradata, policy boundary ask",
+      "doc": "docs/139-gap-autoanalisi-lazy-executor.md"
+    },
+    {
+      "id": "lazy-executor",
+      "state": "shadow",
+      "detail": "Fase139 gap autoanalisi: partition A-D, capability card, SECRET not web, shortlist admitted-first, state-dir approvata/degradata, policy boundary ask",
+      "doc": "docs/139-gap-autoanalisi-lazy-executor.md"
+    },
+    {
+      "id": "dsh-harness",
+      "state": "shadow",
+      "detail": "Fase149 DSH launcher opt-in L3 + agent ACP shadow, PUBLIC only, governance budget/RAM/outcome, niente external-consent/bundle/plugin/bridge/serve-acp",
+      "doc": "docs/149-dsh-shadow-lazy.md"
+    },
+    {
+      "id": "aci-plan-git",
+      "state": "shadow",
+      "detail": "Fase152 ACI feedback shadow view100/search50/edit-check lint copia, Plan/Act opt-in validate ok operator, Git proposal mai auto-commit/push",
+      "doc": "docs/152-aci-plan-git.md"
+    },
+    {
+      "id": "math-formal",
+      "state": "shadow",
+      "detail": "Fase167 Wolfram opt-in L3 PUBLIC evaluator gate operator quota UNKNOWN, AXLE shadow PUBLIC chiave operator blocked senza, SymPy locale shadow parser AST bounded; mai core-lite Fase188 AXLE live 3 prove sorry failed_declarations gate.",
+      "doc": "docs/188-axle-eval-live-shadow.md"
+    },
+    {
+      "id": "capability-atlas",
+      "state": "shadow",
+      "detail": "Fasi168-180 Atlas broker unico capability87 componenti68 MCP121 profili12 skill289 provider card on-demand attivazione chat MCP restart full-access esplicito meta-router ibrido shadow pattern gateway locali",
+      "doc": "docs/168-capability-atlas.md"
+    },
+    {
+      "id": "metarouter-mcp",
+      "state": "shadow",
+      "detail": "Fase175 meta-router ibrido skill light + MCP shadow 5 tool schema314tok PSS<80MB adapter Atlas admission operator_ok SECRET mai web CLI fallback profilo metarouter rollback rimuovi entry",
+      "doc": "docs/175-metarouter-ibrido-mcp-shadow.md"
+    },
+    {
+      "id": "gateway-patterns",
+      "state": "shadow",
+      "detail": "Fase180 fingerprint rug-pull fail-closed profili dichiarativi registry quarantine offline audit privacy-safe isolamento selettivo nessun gateway residente",
+      "doc": "docs/180-pattern-gateway-locali.md"
+    },
+    {
+      "id": "p2-card-skill",
+      "state": "shadow",
+      "detail": "Fase182 card v2 esempi anti-uso failure fallback p95 decay definition-hash protocol profile skill precision conflict dataset36 A/B selezione nessuna promozione default",
+      "doc": "docs/182-p2-card-skill.md"
+    },
+    {
+      "id": "mcp-shadow-p3",
+      "state": "shadow",
+      "detail": "Fase183 conformance stateless2026 discover/meta legacy fallback list cache hash drift MRTR cancel outcome_unknown Skills digest approval Tasks dichiarata OAuth direct CIMD A/B protocollo nessuna promozione default",
+      "doc": "docs/183-p3-mcp-shadow.md"
+    },
+    {
+      "id": "manus-task-shadow",
+      "state": "shadow",
+      "detail": "Fase185 Manus API v2 task lite privato clear-connectors PUBLIC only cap crediti locale ledger600 output untrusted chiave operator assente nessuna promozione default",
+      "doc": "docs/185-manus-shadow-public.md"
+    }
+  ],
+  "date": "2026-12-27",
+  "note": "fonte unica stato live/shadow/opt_in/blocked/excluded; le docs referenziano, non copiano. Shadow/blocked mai dichiarati live.",
+  "schema": "fangbridge.component-state/1"
+}

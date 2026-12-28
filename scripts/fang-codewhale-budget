@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""Wrapper budget CodeWhale Fase77: headless enforcement, TUI soft.
+
+Esempi:
+  fang-codewhale-budget plan --phase fase77 --prompt "analizza ..."
+  fang-codewhale-budget run --phase fase77 --task execute --prompt "..."
+  fang-codewhale-budget status --phase fase77
+  fang-codewhale-budget simulate --phase fase77 --cache-miss 51000
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import signal
+import time
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.budget_policy import (  # noqa: E402
+    BudgetLedger, UsageAccumulator, append_wrapper_metrics, build_command,
+    core_lite_enabled, cost_time_gate, enforcement_reasons, estimate_cost_usd,
+    load_policy, make_plan, maybe_compress, report_body_fingerprint,
+    validate_report_file,
+    write_alert, write_checkpoint)
+
+
+def _args() -> argparse.Namespace:
+    p = argparse.ArgumentParser()
+    p.add_argument("command", choices=["plan", "run", "status", "simulate"])
+    p.add_argument("--phase", required=True)
+    p.add_argument("--prompt", default="")
+    p.add_argument("--prompt-file")
+    p.add_argument("--task", default="auto")
+    p.add_argument("--data-class", default="internal",
+                   choices=["public", "internal", "secret"])
+    p.add_argument("--cap", type=int)
+    p.add_argument("--max-turns", type=int,
+                   help="override turni sessione (es. prompt v2: 6)")
+    p.add_argument("--max-tool-calls", type=int,
+                   help="override tool per turno CodeWhale; totale sessione autocontato")
+    p.add_argument("--max-total-tool-calls", type=int,
+                   help="stop wrapper a tool totali osservati stream-json")
+    p.add_argument("--max-output-tokens", type=int,
+                   help="stop wrapper a output token osservati")
+    p.add_argument("--compression", choices=["auto", "never", "reversible"],
+                   help="override compressione prompt; default config: "
+                        "prompt-file/autoanalisi never")
+    p.add_argument("--required-section", action="append", default=[],
+                   help="sezione obbligatoria prompt/report (ripetibile)")
+    p.add_argument("--report-file",
+                   help="report da validare a fine run; sezioni mancanti=FAIL")
+    p.add_argument("--override-budget", action="store_true",
+                   help="solo gate operator: supera cap fase")
+    p.add_argument("--allow-peak-cost", action="store_true",
+                   help="solo gate operator: consente DeepSeek peak x2")
+    p.add_argument("--operator-revokes-codewhale-ban", action="store_true",
+                   help="solo operator: revoca divieto temporaneo CodeWhale")
+    p.add_argument("--at", help="ISO datetime solo plan/status/simulate")
+    p.add_argument("--permission-mode", default="plan",
+                   choices=["ask", "accept-edits", "plan", "auto-review",
+                            "full-access"])
+    p.add_argument("--summary", default="")
+    p.add_argument("--cache-miss", type=int, default=0,
+                   help="simulate: usage sintetico")
+    p.add_argument("--codewhale", default="codewhale")
+    return p.parse_args()
+
+
+def main() -> int:
+    a = _args()
+    policy = load_policy()
+    ledger = BudgetLedger(policy["ledger_path"])
+    try:
+        totals = ledger.phase_totals(a.phase)
+        if a.at and a.command == "run":
+            print("--at non ammesso per run", file=sys.stderr)
+            return 2
+        if a.command == "status":
+            gate = cost_time_gate(
+                policy, provider="deepseek", model="deepseek-v4-pro",
+                now=a.at, allow_peak=a.allow_peak_cost,
+                revoke_ban=a.operator_revokes_codewhale_ban)
+            print(json.dumps({"phase": a.phase, "totals": totals,
+                              "cap": a.cap or policy["phase_cache_miss_cap"],
+                              "metrics_semantics": {
+                                  "wrapper": "turn/tool/token misurati stream-json",
+                                  "tui": "codewhale receipts --last --format json; "
+                                         "codewhale metrics --json",
+                                  "unknown_if_absent": True},
+                              "approved_state_dir": str(Path.home() / ".local/state/fangbridge/lazy-executor"),
+                              "cost_time": gate}, sort_keys=True))
+            return 0
+        prompt = (Path(a.prompt_file).read_text(encoding="utf-8")
+                  if a.prompt_file else a.prompt)
+        if a.command != "simulate" and not prompt:
+            print("prompt richiesto", file=sys.stderr)
+            return 2
+        plan = make_plan(
+            policy, phase=a.phase, prompt=prompt or "simulate",
+            task_class=a.task, data_class=a.data_class,
+            used_cache_miss=totals["cache_miss"],
+            override=a.override_budget, cap_override=a.cap,
+            max_turns_override=a.max_turns,
+            max_tool_calls_override=a.max_tool_calls,
+            prompt_source="file" if a.prompt_file else "inline",
+            prompt_name=Path(a.prompt_file).name if a.prompt_file else "",
+            compression_mode=a.compression,
+            required_sections=a.required_section or None,
+            max_output_tokens=a.max_output_tokens,
+            max_total_tool_calls=a.max_total_tool_calls)
+        enabled = core_lite_enabled(ROOT / "mcp.json")
+        core_ok = enabled == sorted(policy["core_lite_servers"])
+        gate = cost_time_gate(
+            policy, provider=plan.provider, model=plan.model, now=a.at,
+            allow_peak=a.allow_peak_cost,
+            revoke_ban=a.operator_revokes_codewhale_ban)
+        for reason in gate["reasons"]:
+            print(reason, file=sys.stderr)
+        if a.command == "plan":
+            _, compression = maybe_compress(prompt, plan)
+            print(json.dumps({"plan": plan.as_dict(), "totals": totals,
+                              "compression": compression,
+                              "core_lite_enabled": enabled,
+                              "core_lite_ok": core_ok,
+                              "cost_time": gate}, sort_keys=True))
+            return 0 if plan.allowed and core_ok and gate["allowed"] else 3
+        if a.command == "simulate":
+            usage = {"input_tokens": a.cache_miss, "cache_hit": 0,
+                     "cache_miss": a.cache_miss, "output_tokens": 0,
+                     "reasoning_tokens": 0}
+            totals = ledger.record(
+                phase=a.phase, session="simulate", task_class=plan.task_class,
+                data_class=plan.data_class, provider=plan.provider,
+                model=plan.model, usage=usage, outcome="simulate")
+            alert = write_alert(policy, plan, totals)
+            ckpt = write_checkpoint(policy, plan, prompt=prompt or "simulate",
+                                    outcome="simulate", totals=totals,
+                                    summary=a.summary)
+            print(json.dumps({"totals": totals, "alert": alert,
+                              "checkpoint": str(ckpt)}, sort_keys=True))
+            return 4 if totals["cache_miss"] >= plan.cap_cache_miss else 0
+        if not gate["allowed"]:
+            print(json.dumps({"blocked_cost_time": gate["reasons"],
+                              "cost_time": gate}, sort_keys=True))
+            return 5
+        if not core_ok:
+            print(f"core-lite non conforme: {enabled}", file=sys.stderr)
+            return 3
+        if not plan.allowed:
+            ckpt = write_checkpoint(policy, plan, prompt=prompt,
+                                    outcome="budget_exhausted", totals=totals,
+                                    summary=a.summary)
+            print(json.dumps({"blocked": plan.reason,
+                              "checkpoint": str(ckpt), "totals": totals},
+                             sort_keys=True))
+            return 4
+        previous_report_fingerprint = (report_body_fingerprint(a.report_file)
+                                       if a.report_file else None)
+        prompt2, compression = maybe_compress(prompt, plan)
+        # PATH povero (cron/sudo non-login): fallback binario utente noto.
+        codewhale_bin = shutil.which(a.codewhale) or a.codewhale
+        if "/" not in codewhale_bin:
+            candidate = Path.home() / ".local" / "bin" / codewhale_bin
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                codewhale_bin = str(candidate)
+        if "/" in codewhale_bin and not os.access(codewhale_bin, os.X_OK):
+            print(json.dumps({"blocked": "codewhale_not_found",
+                              "codewhale": codewhale_bin}, sort_keys=True))
+            return 3
+        if "/" not in codewhale_bin:
+            print(json.dumps({"blocked": "codewhale_not_found",
+                              "codewhale": codewhale_bin}, sort_keys=True))
+            return 3
+        cmd = build_command(plan, prompt2, codewhale=codewhale_bin,
+                            permission_mode=a.permission_mode)
+        # Shell figlie CodeWhale devono trovare codewhale anche con PATH
+        # povero (doc128: Engram CLI fallita per PATH senza ~/.local/bin).
+        child_env = dict(os.environ)
+        local_bin = str(Path.home() / ".local" / "bin")
+        if local_bin not in child_env.get("PATH", "").split(os.pathsep):
+            child_env["PATH"] = local_bin + os.pathsep + child_env.get("PATH", "")
+        started = time.monotonic()
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True,
+                                start_new_session=True, env=child_env)
+        accumulator = UsageAccumulator()
+        usage_total = accumulator.totals()
+        stopped = False
+        stop_reasons: list[str] = []
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            usage_total = accumulator.add(event)
+            # Cap fase include usage pregresso: enforcement_reasons usa
+            # remaining; override operator disabilita solo cap cache-miss.
+            reasons = enforcement_reasons(
+                plan, usage_total, accumulator.metrics())
+            if a.override_budget:
+                reasons = [r for r in reasons if r != "cache_miss_cap"]
+            if reasons:
+                stopped = True
+                stop_reasons = reasons
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                break
+        try:
+            rc = proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            rc = proc.wait(timeout=10)
+            stop_reasons.append("terminate_timeout_kill")
+        elapsed_s = time.monotonic() - started
+        cost = estimate_cost_usd(
+            policy, provider=plan.provider, model=plan.model,
+            usage=usage_total,
+            peak_multiplier=float(gate["peak"].get("multiplier", 1.0)))
+        wrapper_metrics = (append_wrapper_metrics(
+            a.report_file, plan=plan, usage=usage_total,
+            metrics=accumulator.metrics(), elapsed_s=elapsed_s, cost=cost,
+            stopped=stopped, stop_reasons=stop_reasons,
+            compression=compression) if a.report_file else None)
+        report_check = (validate_report_file(
+                            a.report_file, plan.required_sections,
+                            previous_fingerprint=previous_report_fingerprint)
+                        if a.report_file else None)
+        outcome = "budget_stop" if stopped else (
+            "report_checklist_fail"
+            if report_check is not None and not report_check["ok"]
+            else "ok" if rc == 0 else f"exit_{rc}")
+        totals = ledger.record(
+            phase=a.phase, session="headless", task_class=plan.task_class,
+            data_class=plan.data_class, provider=plan.provider,
+            model=plan.model, usage=usage_total, outcome=outcome)
+        alert = write_alert(policy, plan, totals)
+        ckpt = write_checkpoint(policy, plan, prompt=prompt, outcome=outcome,
+                                totals=totals, summary=a.summary)
+        print(json.dumps({"budget": {"plan": plan.as_dict(),
+                                     "usage": usage_total, "totals": totals,
+                                     "alert": alert, "checkpoint": str(ckpt),
+                                     "compression": compression,
+                                     "metrics": accumulator.metrics(),
+                                     "cost_estimate": cost,
+                                     "elapsed_s": round(elapsed_s, 2),
+                                     "wrapper_metrics": wrapper_metrics,
+                                     "stopped": stopped,
+                                     "stop_reasons": stop_reasons,
+                                     "report_check": report_check}},
+                            sort_keys=True),
+              file=sys.stderr)
+        if stopped:
+            return 4
+        if report_check is not None and not report_check["ok"]:
+            return 6
+        return rc
+    finally:
+        ledger.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

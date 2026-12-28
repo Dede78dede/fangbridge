@@ -1,0 +1,39 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [],
+  "metadata": {
+    "component": {
+      "copyright": "Copyright 2026 Andrea",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "fangbridge",
+      "type": "application",
+      "version": "8.0.0"
+    },
+    "properties": [
+      {
+        "name": "fangbridge:sbom-source",
+        "value": "requirements.lock"
+      },
+      {
+        "name": "fangbridge:deterministic",
+        "value": "true"
+      }
+    ],
+    "tools": [
+      {
+        "name": "generate_sbom.py",
+        "vendor": "FangBridge",
+        "version": "1.0"
+      }
+    ]
+  },
+  "serialNumber": "urn:uuid:6cbf23b4-bd13-5ef9-b174-bcfcaa601f4b",
+  "specVersion": "1.5",
+  "version": 1
+}

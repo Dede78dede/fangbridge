@@ -1,0 +1,18 @@
+# Changelog
+
+Curated for the public snapshot. The full operational history stays in
+the private repository; phase/design documents are under `docs/`.
+
+## Unreleased — public snapshot candidate (2026-12-28)
+
+- First curated public candidate built by allowlist from the private
+  operational repository at a frozen commit: Python core, MCP servers,
+  operator scripts, hooks, demo plugins, config templates/catalogs,
+  phase/design docs, core instructions, light meta-router skill,
+  Lean/Rust subprojects and tests.
+- Personal identifiers generalized to neutral operator terms;
+  credential-pattern literals in tests/scripts replaced with
+  placeholders; personal ops scripts, home-network documents, data,
+  runtime state and third-party skills excluded.
+- Licensed under the Apache License, Version 2.0 (copyright 2026 Andrea);
+  see `LICENSE` and `NOTICE`.

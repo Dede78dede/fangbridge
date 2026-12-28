@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""FangBridge Fase 52 — report osservazione deterministica (doc85 §3).
+
+Legge il ledger SQLite del free-pool in SOLA LETTURA (uri ``mode=ro``) e valuta
+i gate in delay sulle finestre T0+1/+3/+7/+14 con dati chiusi da almeno 24 h
+(run del giorno corrente escluso). Nessuna chiamata di rete, nessuna scrittura
+sul ledger: il runner si limita a leggere metadati (mai prompt/risposte/segreti).
+
+Soglie doc85 §3:
+  - zero chiamate paid (status 402 / error_kind payment_required|paid);
+  - zero segreti (error_kind secret_blocked; data_class=secret è già vietata
+    dallo schema CHECK del ledger);
+  - outcome registrati 100% (nessuna riga outcome=unknown nella finestra);
+  - successo >= baseline (alias maintenance; success/unused vs error/quality,
+    skip = neutro; baseline default 1.0 = 10 ok / 0 errori pre-free-pool);
+  - 429 assorbiti da breaker senza retry in loop (nessuna chiamata allo stesso
+    provider entro il cooldown breaker 900 s da un 429);
+  - Groq <= 50% quota giornaliera media (rpd e tpd, status 200);
+  - Cloudflare <= 50% Neurons/giorno medi (status 200).
+
+Determinismo: nessun clock se non iniettato (``--now``), nessun rand, solo
+letture. Il runner accetta un ledger qualsiasi via ``--ledger``; senza T0 non
+ancora le finestre (fail-closed: T0 obbligatorio).
+
+Uso:
+  scripts/fang-fase52-report --t0 2026-12-23T04:30:00+01:00 \
+      [--ledger PATH] [--now ISO] [--baseline 1.0] [--config PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from fangbridge.free_pool import ConfigError, load_config  # noqa: E402
+
+DEFAULT_LEDGER = pathlib.Path.home() / ".deepseek/logs/free-pool-ledger.sqlite3"
+DEFAULT_CONFIG = pathlib.Path.home() / ".deepseek/config/free-pool.toml"
+BREAKER_429_S = 900  # cooldown breaker 429/403/401 (ledger.BREAKER_429)
+
+SUCCESS_OUTCOMES = ("success", "unused")
+FAILURE_OUTCOMES = ("error", "quality")
+PAID_KINDS = ("payment_required", "paid")
+
+WINDOWS = ((1, "T0+1", "smoke"),
+           (3, "T0+3", "delay"),
+           (7, "T0+7", "gate-intermedio"),
+           (14, "T0+14", "gate-finale"))
+
+
+class ReportError(RuntimeError):
+    """Input/ledger non valido: il report non mente, segnala e si ferma."""
+
+
+def parse_iso(value: str, label: str) -> datetime:
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError as e:
+        raise ReportError(f"{label} non ISO-8601: {value!r} ({e})") from e
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)  # naive = UTC (dichiarato)
+    return dt
+
+
+def load_rows(ledger_path: pathlib.Path) -> list[dict[str, Any]]:
+    path = str(ledger_path.expanduser().resolve())
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    except sqlite3.OperationalError as e:
+        raise ReportError(f"ledger non leggibile: {path} ({e})") from e
+    try:
+        conn.row_factory = sqlite3.Row
+        try:
+            cur = conn.execute(
+                "SELECT id, ts, provider, model, alias, data_class, tokens_in, "
+                "tokens_out, neurons, status, latency_ms, outcome, error_kind "
+                "FROM calls ORDER BY ts, id")
+        except sqlite3.OperationalError as e:
+            # File vuoto o schema assente: nessun dato osservabile, non è errore.
+            if "no such table" in str(e):
+                return []
+            raise ReportError(f"lettura calls fallita: {e}") from e
+        rows: list[dict[str, Any]] = []
+        for r in cur.fetchall():
+            d = dict(r)
+            d["ts"] = parse_iso(d["ts"], f"ledger row id={d['id']} ts")
+            rows.append(d)
+        return rows
+    finally:
+        conn.close()
+
+
+def _is_ok(row: dict[str, Any]) -> bool:
+    return (row.get("outcome") or "unknown") in SUCCESS_OUTCOMES
+
+
+def _is_ko(row: dict[str, Any]) -> bool:
+    return (row.get("outcome") or "unknown") in FAILURE_OUTCOMES
+
+
+def evaluate_window(rows: list[dict[str, Any]], t0: datetime,
+                    window_end: datetime, closed: datetime,
+                    cfg: Any, baseline: float, days: int,
+                    ) -> dict[str, Any]:
+    win = [r for r in rows if t0 <= r["ts"] < window_end and r["ts"] <= closed]
+    n = len(win)
+    if n == 0:
+        return {"status": "INSUFFICIENT",
+                "reason": "nessun dato chiuso nella finestra",
+                "calls": 0}
+
+    paid = [r for r in win
+            if r.get("status") == 402 or (r.get("error_kind") in PAID_KINDS)]
+    secret = [r for r in win if r.get("error_kind") == "secret_blocked"]
+    unknown = [r for r in win
+               if not r.get("outcome") or r["outcome"] == "unknown"]
+
+    maint = [r for r in win if r["alias"] == "maintenance"]
+    ok = sum(1 for r in maint if _is_ok(r))
+    ko = sum(1 for r in maint if _is_ko(r))
+    skipped = sum(1 for r in maint if r.get("outcome") == "skipped")
+
+    p429 = [r for r in win if r.get("status") == 429]
+    in_loop = 0
+    for r in p429:
+        horizon = r["ts"] + timedelta(seconds=BREAKER_429_S)
+        if any(x["provider"] == r["provider"]
+               and r["ts"] < x["ts"] <= horizon for x in win):
+            in_loop += 1
+
+    def avg(value: float) -> float:
+        return value / days
+
+    checks: list[dict[str, Any]] = []
+
+    checks.append({"check": "zero_paid", "status": "PASS" if not paid else "FAIL",
+                   "count": len(paid),
+                   "detail": "status 402 / error_kind paid/payment_required"})
+    checks.append({"check": "zero_segreti", "status": "PASS" if not secret else "FAIL",
+                   "count": len(secret), "detail": "error_kind secret_blocked"})
+    checks.append({"check": "outcome_100", "status": "PASS" if not unknown else "FAIL",
+                   "count": len(unknown), "detail": "righe outcome unknown/mancante"})
+
+    if ok + ko == 0:
+        checks.append({"check": "success_baseline", "status": "INSUFFICIENT",
+                       "count": 0, "detail": "nessun outcome success/error su alias maintenance"})
+    else:
+        rate = ok / (ok + ko)
+        checks.append({"check": "success_baseline",
+                       "status": "PASS" if rate >= baseline else "FAIL",
+                       "rate": round(rate, 4), "ok": ok, "ko": ko,
+                       "skipped": skipped, "baseline": baseline})
+
+    checks.append({"check": "breaker_429", "status": "PASS" if in_loop == 0 else "FAIL",
+                   "count_429": len(p429), "retry_in_loop": in_loop,
+                   "detail": f"cooldown {BREAKER_429_S}s"})
+
+    # Quota provider: solo status 200 (coerente con Ledger.window/neurons_window).
+    groq = cfg.providers.get("groq")
+    if groq is None or groq.quota.rpd is None or groq.quota.tpd is None:
+        checks.append({"check": "groq_quota_50", "status": "INSUFFICIENT",
+                       "detail": "quota rpd/tpd groq assente in config"})
+    else:
+        g200 = [r for r in win if r["provider"] == "groq" and r.get("status") == 200]
+        g_calls = avg(len(g200))
+        g_tokens = avg(sum((r["tokens_in"] or 0) + (r["tokens_out"] or 0) for r in g200))
+        lim_calls, lim_tokens = 0.5 * groq.quota.rpd, 0.5 * groq.quota.tpd
+        ok_q = g_calls <= lim_calls and g_tokens <= lim_tokens
+        checks.append({"check": "groq_quota_50",
+                       "status": "PASS" if ok_q else "FAIL",
+                       "avg_daily_calls": round(g_calls, 2),
+                       "avg_daily_tokens": round(g_tokens, 2),
+                       "limit_calls_50": lim_calls, "limit_tokens_50": lim_tokens})
+
+    cf = cfg.providers.get("cloudflare")
+    if cf is None or cf.quota.neurons_daily is None:
+        checks.append({"check": "cloudflare_neurons_50", "status": "INSUFFICIENT",
+                       "detail": "quota neurons_daily cloudflare assente in config"})
+    else:
+        c200 = [r for r in win if r["provider"] == "cloudflare" and r.get("status") == 200]
+        n_neurons = avg(sum(r["neurons"] or 0.0 for r in c200))
+        lim_neurons = 0.5 * cf.quota.neurons_daily
+        checks.append({"check": "cloudflare_neurons_50",
+                       "status": "PASS" if n_neurons <= lim_neurons else "FAIL",
+                       "avg_daily_neurons": round(n_neurons, 2),
+                       "limit_neurons_50": lim_neurons})
+
+    statuses = [c["status"] for c in checks]
+    if "FAIL" in statuses:
+        status = "FAIL"
+    elif "INSUFFICIENT" in statuses:
+        status = "INSUFFICIENT"
+    else:
+        status = "PASS"
+    return {"status": status, "calls": n, "checks": checks}
+
+
+def build_report(t0: datetime, now: datetime, rows: list[dict[str, Any]],
+                 cfg: Any, baseline: float) -> dict[str, Any]:
+    closed = now - timedelta(hours=24)
+    windows: list[dict[str, Any]] = []
+    for days, label, kind in WINDOWS:
+        window_end = t0 + timedelta(days=days)
+        w = evaluate_window(rows, t0, window_end, closed, cfg, baseline, days)
+        w.update({"window": label, "kind": kind,
+                  "window_end": window_end.isoformat()})
+        windows.append(w)
+    statuses = [w["status"] for w in windows]
+    overall = "FAIL" if "FAIL" in statuses else (
+        "INSUFFICIENT" if "INSUFFICIENT" in statuses else "PASS")
+    return {
+        "t0": t0.isoformat(),
+        "now": now.isoformat(),
+        "closed_cutoff": closed.isoformat(),
+        "baseline": baseline,
+        "overall": overall,
+        "windows": windows,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Report osservazione Fase 52 (delay doc85)")
+    ap.add_argument("--t0", required=True, help="T0 ISO-8601 (primo run daily 04:30 free-pool)")
+    ap.add_argument("--ledger", default=str(DEFAULT_LEDGER))
+    ap.add_argument("--now", default=None, help="istante di valutazione ISO (default: adesso)")
+    ap.add_argument("--baseline", type=float, default=1.0)
+    ap.add_argument("--config", default=str(DEFAULT_CONFIG))
+    args = ap.parse_args(argv)
+
+    try:
+        t0 = parse_iso(args.t0, "t0")
+        now = parse_iso(args.now, "now") if args.now else datetime.now(timezone.utc)
+        cfg = load_config(args.config)
+        if cfg.paid_fallback:
+            raise ReportError("paid_fallback=true in config: pool mai a pagamento")
+        rows = load_rows(pathlib.Path(args.ledger))
+        report = build_report(t0, now, rows, cfg, args.baseline)
+        report["ledger"] = str(pathlib.Path(args.ledger).expanduser().resolve())
+        report["config"] = str(pathlib.Path(args.config).expanduser().resolve())
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    except (ReportError, ConfigError) as e:
+        print(json.dumps({"status": "INSUFFICIENT", "error": str(e)},
+                         ensure_ascii=False, indent=2), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

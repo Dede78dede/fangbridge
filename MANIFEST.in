@@ -1,0 +1,12 @@
+include LICENSE NOTICE README.md SECURITY.md CONTRIBUTING.md CHANGELOG.md llms.txt THIRD_PARTY_NOTICES.md pyproject.toml .env.example sbom.json
+recursive-include config *.json *.toml *.example *.yml
+recursive-include docs *.md
+recursive-include hooks *.py
+recursive-include instructions *.md
+recursive-include scripts fang-*
+recursive-include skills *.md
+global-exclude *.pyc
+global-exclude __pycache__
+exclude docs/local-network-monitor.md
+prune build
+prune dist

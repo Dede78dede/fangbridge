@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "context7": {},
+    "fangbridge-arxiv": {},
+    "fangbridge-geocoding": {},
+    "fangbridge-it-en-dict": {},
+    "fangbridge-markitdown": {},
+    "fangbridge-unified-search": {},
+    "fangbridge-web-utils": {},
+    "fangbridge-websearch": {},
+    "playwright": {}
+  }
+}

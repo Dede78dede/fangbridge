@@ -1,0 +1,609 @@
+{
+  "servers": {
+    "claw-dbus": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "claw-ssh": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-a2a": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-android": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-apt": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-arxiv": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-audit": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-auto-debug": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-autonomy": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-balance-manager": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-chrome-manager": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-circuit-breaker": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-code": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-code-agent": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-code-quality": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-codebase-map": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-codegraph": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-compose": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-consciousness": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-context-offloader": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-contract": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-credentials": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-db": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-dbus-bridge": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-debate": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-decide": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-diag": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-doc-converter": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-doctor": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-dynamic-model": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-edge-mode": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-engram-knowledge": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-engram-sync": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-enhancements": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-epistemic": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-error-boundary": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-evo": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-export": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-fireforget": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-free-router": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-geocoding": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-google": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-hands": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-hands-proactive": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-hcm": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-hotreload": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-it-en-dict": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-kaprekar-rag": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-lean": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-learned-router": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-logging": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-markitdown": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-master-index": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-math": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-mcp-base": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-mcp-generator": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-mega-health": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-memory": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-memory-edges": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-memory-full": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-metacontroller": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-metaorch": {
+      "_status": "deprecated",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-mixture": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-ollama-functions": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-ollama-stream": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-openfang-bridge": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-optimizer": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-ortools": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-os": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-playbooks": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-plugin-mgr": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-policy": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-ponytail": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-pr-automation": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-prompt-opt": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-prompt-pruner": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-rag": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-roma": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-sandbox": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-security-scan": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-semantic-cache": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-semantic-router": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-shell": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-skill-connector": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-skill-tracker": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-snapshot": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-ssh-remote": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-stitch": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-sympy": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-systemops": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-telegram-gateway": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-tokenflux": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge-unified": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-unified-gateway": {
+      "_status": "deprecated",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-unified-memory": {
+      "_status": "deprecated",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-unified-search": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-web-utils": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-websearch": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-writer": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-z3": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-zero-cost": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "fangbridge_auth": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_auto_audit": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_auto_discovery": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_embed_onnx": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_embed_wasm": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_hands_delegate": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_memory_extractor": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_memory_sync": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_rate_limiter": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_wikillm": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge_wikillm_bridge": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "github-backup": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "google_cloud": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "mem-context": {
+      "_status": "active",
+      "disabled": true,
+      "enabled": false
+    },
+    "picoclaw-agent": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "playwright": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "stitch_governance": {
+      "_status": "active",
+      "disabled": false,
+      "enabled": true
+    },
+    "telegram_bot": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "zeroclaw-gateway": {
+      "_status": "excluded",
+      "disabled": true,
+      "enabled": false
+    },
+    "fangbridge-metarouter": {
+      "_status": "experimental",
+      "disabled": true,
+      "enabled": false
+    }
+  }
+}

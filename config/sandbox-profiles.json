@@ -1,0 +1,79 @@
+{
+ "schema": "fangbridge.sandbox-profiles/1",
+ "profiles": {
+  "osservazione": {
+   "network": false,
+   "write": false,
+   "data_classes": [
+    "public",
+    "internal"
+   ],
+   "timeout_s": 60,
+   "env_allowlist": [
+    "PATH",
+    "LANG"
+   ],
+   "destructive": "deny",
+   "approved_state_dirs": [
+    "~/.local/state/fangbridge/lazy-executor"
+   ],
+   "state_ledger_mode": "700 dir / 600 file, nessun segreto",
+   "policy_paths_gate": "ask operator su allowlist/policy/catalogo/hook protetti"
+  },
+  "controllato": {
+   "network": "allowlist",
+   "write": "workspace",
+   "data_classes": [
+    "public",
+    "internal"
+   ],
+   "timeout_s": 300,
+   "env_allowlist": [
+    "PATH",
+    "LANG"
+   ],
+   "destructive": "ask",
+   "approved_state_dirs": [
+    "~/.local/state/fangbridge/lazy-executor"
+   ],
+   "state_ledger_mode": "700 dir / 600 file, nessun segreto",
+   "policy_paths_gate": "ask operator su allowlist/policy/catalogo/hook protetti"
+  },
+  "libero": {
+   "network": true,
+   "write": true,
+   "data_classes": [
+    "public",
+    "internal",
+    "secret"
+   ],
+   "timeout_s": 900,
+   "env_allowlist": [
+    "PATH",
+    "LANG"
+   ],
+   "destructive": "operator-explicit",
+   "approved_state_dirs": [
+    "~/.local/state/fangbridge/lazy-executor"
+   ],
+   "state_ledger_mode": "700 dir / 600 file, nessun segreto",
+   "policy_paths_gate": "operator esplicito, diff registrato"
+  },
+  "public-web": {
+   "network": "allowlist",
+   "write": false,
+   "data_classes": [
+    "public"
+   ],
+   "timeout_s": 120,
+   "env_allowlist": [
+    "PATH",
+    "LANG"
+   ],
+   "destructive": "deny",
+   "approved_state_dirs": [],
+   "state_ledger_mode": "700 dir / 600 file, nessun segreto",
+   "policy_paths_gate": "ask operator su allowlist/policy/catalogo/hook protetti"
+  }
+ }
+}

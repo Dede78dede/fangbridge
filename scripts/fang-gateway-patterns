@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Fase180 pattern gateway locali: fingerprint/profili/quarantine/audit."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.gateway_patterns import (  # noqa: E402
+    approve_fingerprint,
+    audit_event,
+    fingerprint,
+    isolation_plan,
+    load_profiles,
+    quarantine_candidate,
+    validate_profile,
+    verify_fingerprint,
+)
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["fingerprint", "verify", "approve", "profiles",
+                               "profile-validate", "quarantine", "audit",
+                               "isolation-plan"])
+p.add_argument("path", nargs="?", default="")
+p.add_argument("--approved", default="")
+p.add_argument("--operator-ok", action="store_true")
+p.add_argument("--state", default=str(Path.home() /
+    ".local/state/fangbridge/gateway-patterns/approved.json"))
+p.add_argument("--audit", default=str(Path.home() /
+    ".local/state/fangbridge/gateway-patterns/audit.jsonl"))
+p.add_argument("--ram-mb", type=int, default=250)
+p.add_argument("--network", default="off", choices=["off", "egress_allowlist"])
+a = p.parse_args()
+
+def load(path):
+    return json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
+
+if a.cmd == "fingerprint":
+    out = fingerprint(load(a.path))
+elif a.cmd == "verify":
+    out = verify_fingerprint(load(a.approved), load(a.path))
+    audit_event({"canonical_target": out["observed"]["server"],
+                 "policy_decision": "allow" if out["ok"] else "deny",
+                 "denial_reason": "" if out["ok"] else "definition_hash_changed",
+                 "definition_hash": out["observed_hash"],
+                 "outcome": out["state"]}, audit_path=a.audit)
+elif a.cmd == "approve":
+    out = approve_fingerprint(load(a.path), operator_ok=a.operator_ok,
+                              state_path=a.state if a.operator_ok else None)
+elif a.cmd == "profiles":
+    out = load_profiles(ROOT)
+elif a.cmd == "profile-validate":
+    out = validate_profile(load(a.path), ROOT)
+elif a.cmd == "quarantine":
+    out = quarantine_candidate(load(a.path))
+elif a.cmd == "audit":
+    out = audit_event(load(a.path), audit_path=a.audit)
+else:
+    out = isolation_plan(ram_mb=a.ram_mb, network=a.network)
+print(json.dumps(out, indent=2, ensure_ascii=False))
+raise SystemExit(0 if out.get("ok", True) else 3)

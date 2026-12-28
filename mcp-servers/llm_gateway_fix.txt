@@ -1,0 +1,6 @@
+def is_online():
+    for u in ["https://api.deepseek.com","https://generativelanguage.googleapis.com","https://1.1.1.1"]:
+        try: urllib.request.urlopen(u,timeout=2); return True
+        except urllib.error.HTTPError: return True  # server responded = online
+        except: pass
+    return False

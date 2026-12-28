@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "fangbridge-audit": {},
+    "fangbridge-circuit-breaker": {},
+    "fangbridge-code": {},
+    "fangbridge-contract": {},
+    "fangbridge-diag": {},
+    "fangbridge-epistemic": {},
+    "fangbridge-error-boundary": {},
+    "fangbridge-memory": {},
+    "fangbridge-semantic-cache": {},
+    "fangbridge-skill-tracker": {},
+    "fangbridge-systemops": {},
+    "mem-context": {}
+  }
+}

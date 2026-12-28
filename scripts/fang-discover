@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Fase82 discoverability: catalogo occasionale max3 con gate duri."""
+import argparse, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from fangbridge.discoverability import audit, briefing, load_catalog, route, search
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("cmd", choices=["search", "route", "show", "list", "briefing", "audit"])
+p.add_argument("query", nargs="?", default="")
+p.add_argument("--data-class", default="internal", choices=["public", "internal", "secret"])
+p.add_argument("--task", default="auto")
+p.add_argument("--limit", type=int, default=3)
+p.add_argument("--include-blocked", action="store_true")
+p.add_argument("--allow-heavy", action="store_true")
+p.add_argument("--max-ram", type=int, default=250)
+p.add_argument("--max-schema", type=int, default=3500)
+p.add_argument("--json", action="store_true")
+a = p.parse_args()
+kw = dict(limit=a.limit, include_blocked=a.include_blocked,
+          allow_heavy=a.allow_heavy, max_ram_mb=a.max_ram,
+          max_schema_tokens=a.max_schema)
+if a.cmd == "briefing":
+    print(briefing()); raise SystemExit(0)
+if a.cmd == "audit":
+    r = audit(); print(json.dumps(r, indent=2, ensure_ascii=False))
+    raise SystemExit(0 if r["ok"] else 1)
+if a.cmd == "list":
+    entries = load_catalog()["entries"]
+    print(json.dumps(entries, indent=2, ensure_ascii=False) if a.json else
+          "\n".join(f"{e['id']} [{e['state']}/{e['cost']} RAM{e['ram_mb']} schema{e['schema_tokens']}] {e['when']}" for e in entries))
+    raise SystemExit(0)
+if a.cmd == "show":
+    hits = [e for e in load_catalog()["entries"] if e["id"] == a.query]
+    print(json.dumps(hits[0] if hits else {"error": "not found"}, indent=2, ensure_ascii=False))
+    raise SystemExit(0 if hits else 2)
+result = route(a.query, data_class=a.data_class, task=a.task, **kw) if a.cmd == "route" else {
+    "tools": search(a.query, data_class=a.data_class, **kw)}
+if a.json:
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+else:
+    if "advice" in result:
+        print("routing:", result["advice"])
+    for t in result["tools"]:
+        print(f"- {t['id']} [{t['state']}/{t['cost']} RAM{t['ram_mb']}MB schema{t['schema_tokens']}] {t['when']}\n  {t['command']} | gate: {t.get('gate') or '-'} | {t['degradation']}")
+    if not result["tools"]:
+        print("nessun tool entro gate: allarga esplicito --include-blocked/--allow-heavy o fallback core")

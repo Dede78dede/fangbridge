@@ -1,0 +1,27 @@
+# FangBridge
+
+> Personal experimental operating layer for LLM coding agents: MCP tools,
+> capability atlas + activation broker, provider meta-router with
+> data-class gates, lazy executor with RAM admission, budget/safety hooks
+> and local FTS5 memory, designed for modest hardware and limited token
+> budgets.
+
+## Docs
+
+- [README](README.md): overview, architecture, quick start, Apache-2.0 license
+- [Security policy](SECURITY.md): reporting and scope
+- [Contributing](CONTRIBUTING.md): ground rules and development setup
+- [Changelog](CHANGELOG.md): curated snapshot history
+- [License](LICENSE): Apache License, Version 2.0
+- [Notice](NOTICE): copyright 2026 Andrea and attribution
+- [Third-party notices](THIRD_PARTY_NOTICES.md): dependencies and excluded material
+- [Phase/design docs](docs/COESIONE.md): component cohesion index
+
+## Code
+
+- [Python core](src/fangbridge): package source (stdlib-only core)
+- [MCP servers](mcp-servers): repo-local MCP server implementations
+- [Operator scripts](scripts): `fang-*` entry points (capability broker, discovery, cohesion)
+- [Hooks](hooks): safety/budget hook implementations
+- [Config](config): catalogs, profiles and templates (no secrets)
+- [Tests](tests): hermetic test suite, synthetic fixtures only

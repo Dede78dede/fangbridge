@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Pre-push eval: capability discovery shadow + core-lite 3 vs core 7.
+
+Shadow only: no profile/default/live change. Launches MCP servers only for
+initialize+tools/list, secret env stripped, sequential, timeout bounded.
+"""
+from __future__ import annotations
+import json, os, pathlib, signal, statistics, subprocess, sys, time
+ROOT = pathlib.Path.home() / ".deepseek"
+sys.path.insert(0, str(ROOT / "src"))
+MSGS = [
+    {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+     "params": {"protocolVersion": "2024-11-05", "capabilities": {},
+                "clientInfo": {"name": "fang-prepush-eval", "version": "1"}}},
+    {"jsonrpc": "2.0", "method": "notifications/initialized"},
+    {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+]
+PAYLOAD = ("\n".join(json.dumps(m) for m in MSGS) + "\n").encode()
+# Task coverage proxy: server needed for representative local tasks.
+TASKS = {
+    "memory_recall": {"Engram"},
+    "code_graph": {"codebase-memory"},
+    "contract_check": {"fangbridge-contract"},
+    "diagnostics": {"fangbridge-diag"},
+    "meta_routing": {"fangbridge-meta-router"},
+    "llm_gateway": {"llm-gateway"},
+    "system_core": {"sys-core"},
+}
+
+def probe(cfg, env):
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.Popen([cfg["command"]] + (cfg.get("args") or []),
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            env=env, cwd=str(ROOT), start_new_session=True)
+    except OSError as exc:
+        return {"ok": False, "tools": 0, "schema_tokens_approx": 0,
+                "latency_ms": round((time.perf_counter()-t0)*1000, 1), "error": str(exc)[:160]}
+    try:
+        out, _ = proc.communicate(PAYLOAD, timeout=15)
+        err = ""
+    except subprocess.TimeoutExpired:
+        try: os.killpg(proc.pid, signal.SIGKILL)
+        except Exception: pass
+        out, _ = proc.communicate(); err = "timeout"
+    tools = []
+    for line in out.decode(errors="replace").splitlines():
+        try:
+            obj = json.loads(line.strip())
+            if obj.get("id") == 2:
+                tools = obj.get("result", {}).get("tools", [])
+        except Exception:
+            pass
+    return {"ok": bool(tools) and not err, "tools": len(tools),
+            "schema_tokens_approx": round(len(json.dumps(tools)) / 4),
+            "latency_ms": round((time.perf_counter()-t0)*1000, 1), "error": err}
+
+def profile_eval(name, env):
+    servers = json.loads((ROOT / "mcp-profiles" / f"{name}.json").read_text())["servers"]
+    rows = {srv: probe(cfg, env) for srv, cfg in servers.items()}
+    covered = [t for t, need in TASKS.items() if need <= set(servers)]
+    return {
+        "servers": sorted(servers), "server_count": len(servers),
+        "tools": sum(r["tools"] for r in rows.values()),
+        "schema_tokens_approx": sum(r["schema_tokens_approx"] for r in rows.values()),
+        "startup_latency_ms_sum": round(sum(r["latency_ms"] for r in rows.values()), 1),
+        "all_ok": all(r["ok"] for r in rows.values()),
+        "task_coverage": f"{len(covered)}/{len(TASKS)}",
+        "covered_tasks": covered, "per_server": rows,
+    }
+
+def capability_eval():
+    from fangbridge.capability.benchmark import run_benchmark
+    from fangbridge.capability.eval_trace import _load_cases, evaluate_gate, run_eval
+    from fangbridge.capability.benchmark import _load_registry
+    registry = _load_registry(ROOT)
+    cases = _load_cases(ROOT / "config/capability-eval-cases.json")
+    metrics = run_eval(registry, cases)
+    gate = evaluate_gate(metrics, mcp_contract_unchanged=True)
+    bench = run_benchmark(ROOT, repeats=3)
+    return {
+        "mode": "shadow_observation_only",
+        "live_wiring": False,
+        "recall_at_10": metrics.recall_at_10,
+        "hit_rate": metrics.hit_rate,
+        "policy_block_correct": metrics.policy_block_correct,
+        "schema_tokens_p95": metrics.schema_tokens_p95,
+        "discovery_ms_p95": metrics.discovery_ms_p95,
+        "zero_privileged_auto": metrics.zero_privileged_auto,
+        "gate_passed_offline": gate.passed,
+        "benchmark": bench.get("methods", bench),
+        "promotion_rule": "live only after >=50 real shadow queries, A/B beats baseline, zero critical D, operator gate",
+    }
+
+def main():
+    env = {k: v for k, v in os.environ.items()
+           if not any(s in k for s in ("KEY", "TOKEN", "SECRET", "PASSWORD"))}
+    core_lite = profile_eval("core-lite", env)
+    core = profile_eval("core", env)
+    result = {
+        "capability_wiring": capability_eval(),
+        "core_lite_3": core_lite,
+        "core_7": core,
+        "delta_7_minus_3": {
+            "schema_tokens_approx": core["schema_tokens_approx"] - core_lite["schema_tokens_approx"],
+            "tools": core["tools"] - core_lite["tools"],
+            "startup_latency_ms_sum": round(core["startup_latency_ms_sum"] - core_lite["startup_latency_ms_sum"], 1),
+        },
+        "recommendation": "keep core-lite 3 default; core 7 opt-in profile for diagnostics/meta/gateway tasks",
+        "pinning_doc": "excluded forever from commit/push by operator decision 2026-12-24; local hardware note only",
+        "shadow_policy": {
+            "embed": "Cohere primary shadow, Cloudflare fallback shadow, FTS5 default",
+            "router_scored": "opt-in shadow", "proxy": "no live",
+            "skill_registry": "shadow", "mcpproxy": "observe only, gate RSS/schema fail",
+        },
+    }
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if core_lite["all_ok"] and core["all_ok"] else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())

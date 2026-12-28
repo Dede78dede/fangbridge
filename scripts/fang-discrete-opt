@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Fase 42 — CLI ottimizzazione discreta (stdlib B&B / CP-SAT opt-in).
+
+Legge un problema JSON tipizzato da file o stdin:
+  {"items": [{"name": "a", "weight": 3, "value": 10}, ...],
+   "capacity": 10, "timeout_s": 5, "solver": "auto"}
+e stampa il risultato JSON con backend/status/bound/gap dichiarati.
+``optimal`` solo con prova; timeout con gap esplicito; solver=cpsat
+senza OR-Tools installato esce 3 con backend_unavailable.
+
+Uso:
+  fang-discrete-opt problema.json
+  echo '{...}' | fang-discrete-opt -
+  fang-discrete-opt --status
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from fangbridge.utils import discrete_opt  # noqa: E402
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("problem", nargs="?",
+                        help="file JSON problema, oppure - per stdin")
+    parser.add_argument("--status", action="store_true",
+                        help="stato backend (nessun import pesante)")
+    args = parser.parse_args(argv)
+    if args.status:
+        print(json.dumps(discrete_opt.status(), ensure_ascii=False))
+        return 0
+    if not args.problem:
+        parser.error("problema JSON richiesto (o --status)")
+    raw = sys.stdin.read() if args.problem == "-" \
+        else Path(args.problem).read_text(encoding="utf-8")
+    try:
+        problem = json.loads(raw)
+        result = discrete_opt.optimize(
+            problem.get("items"), problem.get("capacity"),
+            timeout_s=problem.get("timeout_s", 5.0),
+            solver=problem.get("solver", "auto"))
+    except (ValueError, AttributeError) as exc:
+        print(json.dumps({"error": "invalid_input", "detail": str(exc)}))
+        return 2
+    print(json.dumps(result, ensure_ascii=False))
+    return 3 if result.get("error") == "backend_unavailable" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

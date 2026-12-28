@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Fase 37 — Task Observer adattato FangBridge (stdlib-only, locale).
+
+Registra checkpoint di fine fase e proposte revisionabili in un log
+JSONL locale (default ~/.deepseek/logs/task-observer.jsonl, file 0600,
+gitignored via logs/). Regole adattate, non negoziabili:
+
+- Nessuna auto-modifica: questo strumento scrive SOLO il suo log.
+  Non tocca codice, skill, config o profili; applicare una proposta
+  resta un lavoro normale con analisi/decisione di operator/commit.
+- Proposte revisionabili: ogni proposta nasce ``status=proposed``;
+  approvazione/rifiuto sono record append-only separati (decide),
+  mai riscrittura della storia, e richiedono ``--by operator`` esplicito.
+- Subagenti solo report: un subagente restituisce osservazioni nel suo
+  report; le registra l'orchestratore dopo verifica. Per questo
+  ``--actor subagent`` viene respinto in scrittura (exit 2).
+- Zero segreti/prompt: i record passano dalla facciata fang_log
+  (sanitizzazione + campi fissi ts/level/event/component/session).
+
+Uso:
+  fang-task-observer checkpoint --phase 37 --title "..." --outcome ok \
+      --commit abc1234 --tests "12 passed" \
+      --observation "..." --actionable "..."
+  fang-task-observer propose --phase 37 --text "..."
+  fang-task-observer decide --id <proposal-id> --decision approved --by operator
+  fang-task-observer list [--limit 20]
+  fang-task-observer stats
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from fangbridge.utils import fang_log  # noqa: E402
+
+DEFAULT_LOG = Path.home() / ".deepseek/logs/task-observer.jsonl"
+OUTCOMES = ("ok", "partial", "blocked")
+
+
+def _log_path() -> Path:
+    return Path(os.environ.get("FANG_TASK_OBSERVER_LOG", str(DEFAULT_LOG))).expanduser()
+
+
+def _guard_actor(actor: str) -> None:
+    if actor.strip().lower() == "subagent":
+        print("respinto: i subagenti riportano solo nel report; "
+              "registra l'orchestratore dopo verifica", file=sys.stderr)
+        raise SystemExit(2)
+
+
+def _append(record: dict[str, Any]) -> None:
+    path = _log_path()
+    fang_log.emit(record, path=path, force=True)
+    with contextlib.suppress(OSError):
+        os.chmod(path, 0o600)
+
+
+def _read_all() -> list[dict[str, Any]]:
+    path = _log_path()
+    if not path.exists():
+        return []
+    out: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def _proposal_id(phase: str, text: str) -> str:
+    digest = hashlib.sha256(f"{phase}\n{text}".encode()).hexdigest()[:12]
+    return f"prop-{digest}"
+
+
+def cmd_checkpoint(args: argparse.Namespace) -> int:
+    _guard_actor(args.actor)
+    if args.outcome not in OUTCOMES:
+        print(f"outcome deve essere uno di {OUTCOMES}", file=sys.stderr)
+        return 2
+    proposals = [
+        {"id": _proposal_id(str(args.phase), text), "text": text,
+         "status": "proposed", "approved_by": None}
+        for text in (args.actionable or [])
+    ]
+    record = fang_log.build_record(
+        "INFO" if args.outcome == "ok" else "WARNING",
+        "phase_checkpoint", "task-observer", session=args.session or "",
+        fields={
+            "kind": "checkpoint", "phase": str(args.phase), "title": args.title,
+            "outcome": args.outcome, "commit": args.commit or "",
+            "tests": args.tests or "", "actor": args.actor,
+            "observations": list(args.observation or []),
+            "proposals": proposals,
+        })
+    _append(record)
+    print(json.dumps({"recorded": "checkpoint", "phase": str(args.phase),
+                      "proposals": [p["id"] for p in proposals]}))
+    return 0
+
+
+def cmd_propose(args: argparse.Namespace) -> int:
+    _guard_actor(args.actor)
+    pid = _proposal_id(str(args.phase), args.text)
+    record = fang_log.build_record(
+        "INFO", "proposal", "task-observer", session=args.session or "",
+        fields={"kind": "proposal", "phase": str(args.phase), "actor": args.actor,
+                "proposal": {"id": pid, "text": args.text,
+                             "status": "proposed", "approved_by": None}})
+    _append(record)
+    print(json.dumps({"recorded": "proposal", "id": pid, "status": "proposed"}))
+    return 0
+
+
+def cmd_decide(args: argparse.Namespace) -> int:
+    _guard_actor(args.actor)
+    if args.by.strip() != "operator":
+        print("respinto: le proposte le approva/rifiuta solo operator (--by operator)",
+              file=sys.stderr)
+        return 2
+    if args.decision not in ("approved", "rejected"):
+        print("decision deve essere approved|rejected", file=sys.stderr)
+        return 2
+    known = set()
+    for rec in _read_all():
+        prop = rec.get("proposal")
+        if isinstance(prop, dict):
+            known.add(prop.get("id"))
+        for p in rec.get("proposals") or []:
+            if isinstance(p, dict):
+                known.add(p.get("id"))
+    if args.id not in known:
+        print(f"proposta sconosciuta: {args.id}", file=sys.stderr)
+        return 2
+    record = fang_log.build_record(
+        "INFO", "proposal_decision", "task-observer", session=args.session or "",
+        fields={"kind": "decision", "proposal_id": args.id,
+                "decision": args.decision, "decided_by": "operator",
+                "note": args.note or "",
+                "applied": False})  # decidere non applica: serve un lavoro separato
+    _append(record)
+    print(json.dumps({"recorded": "decision", "id": args.id,
+                      "decision": args.decision, "applied": False}))
+    return 0
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    for rec in _read_all()[-args.limit:]:
+        print(json.dumps(rec, ensure_ascii=False))
+    return 0
+
+
+def cmd_stats(args: argparse.Namespace) -> int:
+    records = _read_all()
+    checkpoints = [r for r in records if r.get("kind") == "checkpoint"]
+    observations = sum(len(r.get("observations") or []) for r in checkpoints)
+    actionable = sum(len(r.get("proposals") or []) for r in checkpoints)
+    standalone = sum(1 for r in records if r.get("kind") == "proposal")
+    decisions = [r for r in records if r.get("kind") == "decision"]
+    total_obs = observations + actionable + standalone
+    ratio = round((actionable + standalone) / total_obs, 3) if total_obs else None
+    print(json.dumps({
+        "checkpoints": len(checkpoints), "observations": observations,
+        "actionable": actionable + standalone, "actionable_ratio": ratio,
+        "gate_30pct": (ratio is not None and ratio >= 0.30),
+        "decisions": len(decisions),
+        "approved": sum(1 for d in decisions if d.get("decision") == "approved"),
+        "log": str(_log_path()),
+    }, ensure_ascii=False))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="fang-task-observer", description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("checkpoint", help="checkpoint di fine fase")
+    p.add_argument("--phase", required=True)
+    p.add_argument("--title", required=True)
+    p.add_argument("--outcome", default="ok", choices=OUTCOMES)
+    p.add_argument("--commit", default="")
+    p.add_argument("--tests", default="")
+    p.add_argument("--observation", action="append", default=[])
+    p.add_argument("--actionable", action="append", default=[],
+                   help="osservazione azionabile -> proposta revisionabile")
+    p.add_argument("--actor", default="orchestrator")
+    p.add_argument("--session", default="")
+    p.set_defaults(func=cmd_checkpoint)
+
+    p = sub.add_parser("propose", help="proposta revisionabile singola")
+    p.add_argument("--phase", required=True)
+    p.add_argument("--text", required=True)
+    p.add_argument("--actor", default="orchestrator")
+    p.add_argument("--session", default="")
+    p.set_defaults(func=cmd_propose)
+
+    p = sub.add_parser("decide", help="decisione operator su una proposta (non applica)")
+    p.add_argument("--id", required=True)
+    p.add_argument("--decision", required=True, choices=("approved", "rejected"))
+    p.add_argument("--by", required=True)
+    p.add_argument("--note", default="")
+    p.add_argument("--actor", default="orchestrator")
+    p.add_argument("--session", default="")
+    p.set_defaults(func=cmd_decide)
+
+    p = sub.add_parser("list", help="ultimi record")
+    p.add_argument("--limit", type=int, default=20)
+    p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser("stats", help="conteggi e ratio azionabili (gate 30pct)")
+    p.set_defaults(func=cmd_stats)
+
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

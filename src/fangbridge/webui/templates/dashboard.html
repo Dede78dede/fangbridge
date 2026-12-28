@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FangBridge Dashboard</title>
+<script src="/static/htmx.min.js"></script>
+<script>
+function toggleTheme(){var h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');localStorage.setItem('fb-theme',h.getAttribute('data-theme'))}
+document.addEventListener('DOMContentLoaded',function(){document.documentElement.setAttribute('data-theme',localStorage.getItem('fb-theme')||'dark')})
+</script>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bd:#30363d;--tx:#c9d1d9;--mu:#8b949e;--lk:#58a6ff;--gn:#238636;--rd:#da3633}
+[data-theme="light"]{--bg:#fff;--bg2:#f6f8fa;--bd:#d0d7de;--tx:#24292f;--mu:#656d76;--lk:#0969da;--gn:#1a7f37;--rd:#cf222e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui;background:var(--bg);color:var(--tx)}
+nav{background:var(--bg2);padding:12px 24px;display:flex;gap:20px;border-bottom:1px solid var(--bd);align-items:center}
+nav a{color:var(--lk);text-decoration:none;font-weight:500}
+nav .spacer{flex:1}
+nav button{background:var(--bg2);color:var(--tx);border:1px solid var(--bd);padding:4px 10px;border-radius:4px;cursor:pointer;font-size:.85em}
+main{max-width:1100px;margin:24px auto;padding:0 24px}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:20px;margin-bottom:16px}
+.card h2{color:var(--lk);margin-bottom:12px}
+.stat{display:inline-block;min-width:120px;padding:8px 16px;background:var(--bg);border-radius:4px;margin:4px;text-align:center}
+.stat .label{font-size:.8em;color:var(--mu)}
+.stat .value{font-size:1.4em;font-weight:bold;color:var(--gn)}
+button{background:var(--gn);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer}
+button.del{background:var(--rd)}
+input,select{background:var(--bg);border:1px solid var(--bd);color:var(--tx);padding:8px;border-radius:4px}
+.error{color:var(--rd);padding:8px;background:var(--bg);border-radius:4px;margin:8px 0}
+.spinner{border:2px solid var(--bd);border-top:2px solid var(--lk);border-radius:50%;width:16px;height:16px;animation:spin .6s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@media (max-width: 768px) {
+    nav { flex-wrap: wrap; gap: 8px; padding: 8px; }
+    nav a { font-size: .75em; padding: 4px 8px; }
+    main { padding: 0 8px; }
+    .card { padding: 12px; }
+    .stat { min-width: 80px; padding: 4px 8px; margin: 2px; }
+    .stat .value { font-size: 1.1em; }
+    table { font-size: .8em; }
+    th, td { padding: 4px 6px; }
+}
+</style>
+</style></head>
+<body>
+<nav><a href="/">Dashboard</a><a href="/chat">Chat</a><a href="/memory">Memory</a><a href="/debate">Debate</a><a href="/hands">Hands</a><a href="/mcp">MCP</a><a href="/patterns">Patterns</a><a href="/engram">Engram</a><a href="/wiki">Wiki</a><a href="/logs">Logs</a><a href="/plugins">Plugins</a><a href="/settings">Settings</a><button onclick="toggleTheme()">☀️</button></nav>
+<main>
+<div class="card"><h2>System Status</h2><div hx-get="/api/status" hx-trigger="load, every 10s" hx-swap="innerHTML"></div></div>
+<div class="card"><h2>Gateway</h2><div hx-get="/api/gateway" hx-trigger="load, every 30s" hx-swap="innerHTML"></div></div>
+<div class="card"><h2>Memory Tiers</h2><div hx-get="/api/memory/stats" hx-trigger="load, every 30s" hx-swap="innerHTML"></div></div>
+<div class="card"><h2>Sync</h2><div hx-get="/api/sync" hx-trigger="load" hx-swap="innerHTML"></div></div>
+<div class="card">
+<h2>Controls</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button hx-post="/api/system/clear-cache" hx-target="#ctrl-msg" hx-swap="innerHTML">Clear Cache</button>
+<button hx-post="/api/system/compact" hx-target="#ctrl-msg" hx-swap="innerHTML">Compact</button>
+<button hx-get="/api/system/health" hx-target="#health-msg" hx-swap="innerHTML">Health</button>
+</div>
+<div id="ctrl-msg" style="margin-top:8px;font-size:.9em"></div>
+<div id="health-msg" style="margin-top:8px;font-size:.9em"></div>
+</div>
+
+<div class="card">
+<h2>System Health</h2>
+<div hx-get="/api/system/health" hx-trigger="load, every 30s" hx-swap="innerHTML" id="sys-health">
+<div class="spinner"></div> Loading...
+</div>
+</div>
+</main></body></html>

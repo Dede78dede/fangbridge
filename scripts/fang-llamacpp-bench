@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""CLI Fase 46: benchmark llama.cpp vs Ollama (dry-run default).
+
+Uso reale (sequenza singola, RAM critica):
+  scripts/fang-llamacpp-bench --run --gguf <blob-gguf-stessi-pesi>
+Exit 2 = gate promozione non passato (scarto registrato, docs/66).
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "evals"))
+
+from llamacpp_benchmark import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

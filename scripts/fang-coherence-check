@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""FangBridge Fase 58 C1 — check coerenza leggera (SOLA LETTURA).
+
+Riporta digest/epoch/stale senza scrivere nulla: legge catalogo e config
+sorgente, la proiezione persistita e l'epoch, poi confronta proiezione vs
+sorgente. Nessuna rete, nessuna scrittura, nessun segreto né prompt emesso.
+
+Uso:
+  scripts/fang-coherence-check [--catalog PATH] [--config PATH]
+      [--projection PATH] [--epoch PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from fangbridge.coherence import (  # noqa: E402
+    check_stale,
+    file_digest,
+    read_epoch,
+    read_projection,
+    source_digest,
+)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="fang-coherence-check",
+        description="Coerenza leggera in processo: digest/epoch/stale (sola lettura).",
+    )
+    parser.add_argument("--catalog", default=str(ROOT / "mcp-catalog.json"),
+                        help="catalogo sorgente (default: mcp-catalog.json)")
+    parser.add_argument("--config", default=str(ROOT / "config" / "free-pool.toml"),
+                        help="config sorgente (default: config/free-pool.toml)")
+    parser.add_argument("--projection", default=None,
+                        help="proiezione persistita (default: state dir)")
+    parser.add_argument("--epoch", default=None,
+                        help="file epoch (default: state dir)")
+    args = parser.parse_args(argv)
+
+    try:
+        catalog_digest = file_digest(args.catalog)
+        config_digest = file_digest(args.config)
+        composite = source_digest(args.catalog, args.config)
+    except OSError as exc:
+        print(f"errore: sorgente illeggibile: {exc}", file=sys.stderr)
+        return 2
+
+    epoch = read_epoch(args.epoch) if args.epoch else read_epoch()
+    projection = read_projection(args.projection) if args.projection else read_projection()
+    result = check_stale(composite, projection)
+
+    print(f"catalog_digest: {catalog_digest}")
+    print(f"config_digest:  {config_digest}")
+    print(f"source_digest:  {composite}")
+    print(f"epoch:          {epoch}")
+    print(f"stale:          {'yes' if result.stale else 'no'} ({result.reason})")
+    if result.projected_digest is not None:
+        print(f"  projected: {result.projected_digest}")
+        print(f"  source:    {result.source_digest}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

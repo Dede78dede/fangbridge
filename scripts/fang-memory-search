@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Unified read-only memory search: Engram API, memory.md, OpenFang archive JSONL.
+Output: JSON lines {fonte, data, snippet}. No writes, secret-pattern redaction."""
+import json, re, sys, urllib.parse, urllib.request
+from pathlib import Path
+
+HOME = Path.home()
+LIMIT = 5
+SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|"
+                    r"(?i:api[_-]?key|token|password|secret)\s*[:=]\s*\S+)")
+def clean(t): return SECRET.sub("[REDACTED]", " ".join(str(t).split()))[:400]
+def emit(fonte, data, snippet):
+    print(json.dumps({"fonte": fonte, "data": data, "snippet": clean(snippet)}, ensure_ascii=False))
+
+def main():
+    if len(sys.argv) < 2:
+        print("uso: fang-memory-search <query> [limite]", file=sys.stderr); return 2
+    q = sys.argv[1]; limit = int(sys.argv[2]) if len(sys.argv) > 2 else LIMIT
+    terms = q.lower().split()
+    # Engram API read-only
+    try:
+        url = "http://127.0.0.1:7437/search?q=" + urllib.parse.quote(q)
+        with urllib.request.urlopen(url, timeout=3) as r:
+            data = json.load(r)
+        d = data if isinstance(data, dict) else {}; items = data if isinstance(data, list) else d.get("results", d.get("memories", []))
+        for it in items[:limit]:
+            if isinstance(it, dict):
+                emit("engram", it.get("created_at") or it.get("date"),
+                     it.get("content") or it.get("text") or it.get("snippet") or "")
+            elif it:
+                emit("engram", None, it)
+    except Exception as e:
+        print(f"# engram non raggiungibile: {type(e).__name__}", file=sys.stderr)
+    # memory.md
+    md = HOME / ".deepseek/memory.md"
+    if md.exists():
+        n = 0
+        for para in md.read_text(errors="ignore").split("\n\n"):
+            if all(t in para.lower() for t in terms) and n < limit:
+                emit("memory.md", None, para); n += 1
+    # OpenFang archive JSONL (read-only)
+    arc = HOME / "backups-fangbridge/openfang-archive-20261221/memories.jsonl"
+    if arc.exists():
+        n = 0
+        with arc.open(errors="ignore") as f:
+            for line in f:
+                if n >= limit: break
+                low = line.lower()
+                if all(t in low for t in terms):
+                    try: obj = json.loads(line)
+                    except Exception: continue
+                    emit("openfang-archive", obj.get("created_at"), obj.get("content", ""))
+                    n += 1
+    return 0
+if __name__ == "__main__":
+    raise SystemExit(main())

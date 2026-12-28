@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Fase65 CLI: proxy shadow on-demand (loopback) + smoke direct-vs-proxy."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import resource
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.proxy_shadow import Ledger, ProxyShadow, http_transport, load_config, make_server  # noqa: E402
+
+
+def load_secrets() -> None:
+    path = Path.home() / ".config/fangbridge/secrets.env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def post(url: str, payload: dict, headers: dict, timeout: float = 90) -> tuple[int, bytes, float]:
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json", **headers},
+                                 method="POST")
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(), time.time() - t0
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(), time.time() - t0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--smoke", action="store_true")
+    args = ap.parse_args()
+    load_secrets()
+    aliases, providers = load_config(ROOT / "config/free-pool.toml")
+    proxy = ProxyShadow(aliases, providers, ledger=Ledger())
+    server = make_server(proxy, port=args.port if not args.smoke else 0)
+    port = server.server_address[1]
+    if not args.smoke:
+        print(f"shadow proxy http://127.0.0.1:{port} PUBLIC only; Ctrl-C stop", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        return 0
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    hdr = {"X-Fang-Data-Class": "public"}
+    base = {"model": "fang/emergency-public", "max_tokens": 16,
+            "messages": [{"role": "user", "content": "Reply with exactly: OK"}]}
+    results = {}
+    # Direct: first eligible provider only, sequential, public tiny prompt.
+    for name in aliases["emergency-public"]:
+        p = providers.get(name)
+        if not p:
+            continue
+        t0 = time.time()
+        try:
+            status, _, chunks = http_transport({"name": name, **p}, base, 60)
+            body = b"".join(chunks)
+            results["direct"] = {"provider": name, "status": status,
+                                 "latency_s": round(time.time() - t0, 3),
+                                 "bytes": len(body)}
+            if status == 200:
+                break
+        except Exception as e:  # noqa: BLE001 - smoke evidence, no secrets
+            results["direct"] = {"provider": name, "error": type(e).__name__,
+                                 "latency_s": round(time.time() - t0, 3)}
+    status, body, lat = post(f"http://127.0.0.1:{port}/v1/chat/completions", base, hdr)
+    results["proxy"] = {"status": status, "latency_s": round(lat, 3), "bytes": len(body)}
+    status, body, lat = post(f"http://127.0.0.1:{port}/v1/chat/completions",
+                             {**base, "stream": True}, hdr)
+    results["proxy_stream"] = {"status": status, "latency_s": round(lat, 3),
+                               "sse_done": b"[DONE]" in body, "bytes": len(body)}
+    tool_payload = {**base, "max_tokens": 64,
+                    "messages": [{"role": "user", "content": "Call ping tool."}],
+                    "tools": [{"type": "function", "function": {
+                        "name": "ping", "description": "ping",
+                        "parameters": {"type": "object", "properties": {}}}}],
+                    "tool_choice": "auto"}
+    status, body, lat = post(f"http://127.0.0.1:{port}/v1/chat/completions",
+                             tool_payload, hdr)
+    results["proxy_tool"] = {"status": status, "latency_s": round(lat, 3),
+                             "tool_calls": b"tool_calls" in body, "bytes": len(body)}
+    status, body, lat = post(f"http://127.0.0.1:{port}/v1/chat/completions", base,
+                             {"X-Fang-Data-Class": "secret"})
+    results["guard_secret"] = {"status": status}
+    results["rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+    print(json.dumps(results, indent=2))
+    server.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

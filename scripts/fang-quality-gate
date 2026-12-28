@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import argparse,json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from fangbridge.discovery_quality import quality_report
+p=argparse.ArgumentParser(); p.add_argument("cmd",choices=["report"],nargs="?",default="report"); p.parse_args()
+print(json.dumps(quality_report(),ensure_ascii=False,indent=1))

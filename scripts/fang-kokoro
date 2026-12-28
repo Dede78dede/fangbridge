@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Fase95 Kokoro gate: kokoro-onnx 0.6.1 richiede Python <3.14, local-host 3.14."""
+import json,sys
+print(json.dumps({"status":"blocked","reason":"kokoro-onnx 0.6.1 requires_python <3.14>=3.10; local-host Python 3.14.4; niente PyTorch residente/daemon",
+ "next":"venv Python3.13 isolato o release cp314, model q8 pin/hash, RTF/RSS/italiano operator"}))
+raise SystemExit(3)
