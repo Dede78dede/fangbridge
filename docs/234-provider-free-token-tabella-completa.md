@@ -1,9 +1,8 @@
 # Provider free token — tabella completa FangBridge/CodeWhale (2026-12-28)
 
-Verifica: repo operante su `local-host` (`~/.deepseek`, HEAD `c2224e5` Fase233),
-`config/free-pool.toml`, `config/tool-catalog.json` (101 entry: live21,
-shadow34, opt-in33, blocked9, excluded4), `config/capability-passports.json`
-(19 passport), `config/manus-shadow.toml`, `config/math-formal.toml`,
+Verifica: repo operante su `local-host` (`~/.deepseek`, HEAD Fase239),
+`config/free-pool.toml`, `config/tool-catalog.json` (111 entry), `config/capability-passports.json`
+(29 passport), `config/manus-shadow.toml`, `config/math-formal.toml`,
 `docs/REGISTRO-SCARTI.md`, nomi (mai valori) in `secrets.env` 600.
 Quote = dichiarate in config/console alla data `verified_on`; dove UNKNOWN
 è scritto UNKNOWN, non stimato. Tutti i provider free/trial: **solo PUBLIC**
@@ -41,6 +40,7 @@ vision-public, emergency-public come in `free-pool.toml`.
 | Malibu | shadow | glm-5.3-flash-uncensored | 1M/giorno (999.323 residui al check), concurrency 2 | eval 429 `all_providers_busy`, tool/streaming OK 23–29s | community non-TEE, breaker 429/latenza |
 | Baseten | shadow, crediti trial | deepseek-ai/DeepSeek-V4-Flash-0731, ctx ~1M | crediti iniziali importo **non pubblicato**; prezzo 0,13/0,26 USD/M in/out | models 26, probe JSON/reason/tool/stream OK, usage 1.104 | solo Model APIs, mai dedicated/training; saldo/carta/Enforce budget da confermare console operator; rotazione chiave consigliata (frammento in log interni) |
 | Manus | shadow, task API v2 | profilo lite (non chat OpenAI) | cap locali 100/task, 300/giorno, 1.500/mese; free 1.000 signup + 300/giorno login dichiarati | prova PUBLIC minima OK, `credit_usage=null` | consumo reale non esposto API; task privato, no connettori/file/device |
+| Munito AI (FR/EU) | shadow, chiave installata | deepseek-ai/deepseek-v4.1-flash-1017, ctx free 256k | **1M token/giorno** reset 00:00 UTC, spare capacity 429/503, pacing 2 RPM | eval 3/4 usage421, tool-schema/streaming OK, models200/11, totale753 token | EU host `api.eu.munito.ai`, ZDR/no-training dichiarati, giovane TTL corto/breaker; doc239 |
 | AXLE (Lean) | shadow, formale | environment lean-4.28.0 | quota UNKNOWN | check/verify/sorry corretti ~0,7–1,0s | solo PUBLIC, share_url vietato |
 
 ## 3. Shadow anonimi senza chiave (predisposti Fase233)
@@ -48,14 +48,24 @@ vision-public, emergency-public come in `free-pool.toml`.
 | Provider | Stato | Modello | Limiti | Eval | Caveat |
 |---|---|---|---|---|---|
 | Kilo AI Gateway | shadow anonimo | recursive/flint-v1.1:free (pinnato), ctx 262k | 200 req/ora/IP dichiarati; config pacing 3 RPM | 2/4 (JSON/reason OK, tool/italiano KO), 697 token | upstream può loggare/trainare: solo PUBLIC pubblicabile; mai `kilo-auto/free` in eval |
+| BlockRun | shadow anonimo | nvidia/nemotron-3.5-lightning | 10/min, 100/ora/IP, body<=128KB | eval Fase238 | host puo usare prompt miglioramento, failover cambia modello, mai x402 |
 | Pollinations | shadow coda notturna | openai-fast / Nemotron 3.5 Lightning | 45s tra richieste, 100/giorno/IP, prompt ≤16k char, output ≤1.500 token | probe OK 1/100, ~3,0s | cache/community fuori controllo; max 3 task/notte manutenzione 04:30; mai x402 |
 
 ## 4. Mancano chiave / registrazione operator (predisposti, bloccati)
 
 | Provider | Stato | Modello previsto | Limiti dichiarati | Cosa manca | Note |
 |---|---|---|---|---|---|
-| Munito AI (FR/EU) | shadow bloccato | deepseek-ai/deepseek-v4.1-flash-1017, ctx free 256k | **1M token/giorno** (4M altri chat), reset 00:00 UTC, spare capacity 429/503 | account operator + telefono verificato, chiave file 600 | EU host `api.eu.munito.ai`, ZDR/no-training dichiarati, no carta; miglior candidato primario. Link: https://console.munito.ai/keys |
 | Regolo.ai (Italia/Seeweb) | shadow bloccato, trial | Llama-3.3-70B-Instruct | trial 30 giorni, ~1M token/giorno riportato (vale console), fair-usage | account operator, Virtual Key file 600, avvio timer | ZDR RAM-only dichiarata, no training, no carta, nessun addebito automatico; timer 30g alert 7/1/0, `free=false` finché non attivo. Link: https://dashboard.regolo.ai/api-keys |
+
+| FreeInference Harvard | shadow bloccato | glm-5.3-flash 1M | quota giorno non pubblicata reset UTC | account email no carta | prompt ricerca loggabili/pubblicabili, solo pubblicabile. https://freeinference.org |
+| Zhipu BigModel | shadow bloccato condizionato | glm-4.7-flash 200k | Flash free concorrenza ~1 | signup +39 STOP real-name/carta | dati Cina. https://open.bigmodel.cn/ |
+| Merkium | shadow bloccato | charon-1.2 | 30 RPM spacing2s | account no carta | no-training dichiarato PT. https://chat.merkium.nl |
+| KRAFTON Raon | shadow bloccato | raon-1-mini 262k | free a tempo limiti console | social login + opt-out PRIMA prompt | training salvo opt-out. https://raon-console.krafton.ai/ |
+| OpenTyphoon | shadow bloccato | typhoon-v2.5-30b-a3b-instruct | 5/s 200RPM | account email no carta da confermare | usage miglioramento. https://playground.opentyphoon.ai/api-key |
+| Plugsky | shadow bloccato | plugsky-lite | 100req+50k/giorno 30RPM | account email no carta | failover puo loggare. https://plugsky.com/docs/quickstart |
+| Mixlayer | shadow bloccato | qwen/qwen3.5-4b-free | RPM non pubblicati | account stop se carta | ZDR dichiarato, 4B. https://console.mixlayer.com/app/api-keys |
+| Agnes AI | shadow bloccato promo | agnes-3.0-flash | $0 fino 2026-12-31 | account+opt-out+bill $0 | mai Pro paid. https://platform.agnes-ai.com/ |
+| NovAI | shadow bloccato | glm-4.7-flash | 10/giorno 5RPM | account email no carta | upstream Cina. https://aiapi-pro.com/register |
 
 Giro key concordato: una alla volta, file → `secrets.env` 600 con backup
 600, upload rimosso, valore mai in chat/Git; poi eval PUBLIC shadow.
@@ -95,6 +105,8 @@ Giro key concordato: una alla volta, file → `secrets.env` 600 con backup
 | Janus / Prometheus / OpenCode | blocked/observe | pattern cooldown/failover o agente separato, non provider CodeWhale |
 | Meta Model API | no free | nessun free tier/credito dimostrato; budget Muse/Meta AI non trasferibile come API |
 | Neon / B2 / Render cloud | rimandati | solo bisogno nominato (DB/storage/hosting), registrazione operator |
+| LLM.kiwi, SEA-LION, BeatAPI, NLP Cloud, SiliconFlow intl | observe | opachi/POC/1RPM/throughput/credito una tantum doc237 |
+| Kado, Logfare, Tubinga/Dartmouth/UNC, iFlytek, SiliconFlow Cina | scartati | ads/spento/affiliazione/real-name Cina doc237-238 |
 | DiffCI / Serena / Kokoro | blocked tecnici | FULL/UNSAFE telemetria; RAM 278MB > gate 250; Python/modello TTS da provare |
 
 ## 7. Regole operative riassunte
@@ -127,13 +139,23 @@ manutenzione; tabelle sopra riviste con evidenza, mai auto-paid.
 | Voce | Stato |
 |---|---|
 | Scadenza Inferway pack regalo 20M | 2027-01-25 (<=30d) |
+| Scadenza Agnes Flash $0 promo | 2026-12-31 (<=7d) |
 | Trial Regolo | not_started |
+| Chiave AGNES_API_KEY (solo nome) | missing |
 | Chiave BASETEN_API_KEY (solo nome) | present |
-| Chiave MUNITO_API_KEY (solo nome) | missing |
+| Chiave FREEINFERENCE_API_KEY (solo nome) | missing |
+| Chiave MERKIUM_API_KEY (solo nome) | missing |
+| Chiave MIXLAYER_API_KEY (solo nome) | missing |
+| Chiave MUNITO_API_KEY (solo nome) | present |
+| Chiave NOVAI_API_KEY (solo nome) | missing |
+| Chiave OPENTYPHOON_API_KEY (solo nome) | missing |
+| Chiave PLUGSKY_API_KEY (solo nome) | missing |
+| Chiave RAON_API_KEY (solo nome) | missing |
 | Chiave REGOLO_API_KEY (solo nome) | missing |
+| Chiave ZHIPU_BIGMODEL_API_KEY (solo nome) | missing |
 | Passport scaduti | 0 |
 | Passport in scadenza | 0 |
 | verified_on da rivedere | 0 |
-| Fingerprint sorgenti | 988be967fcb8 |
-| Alert attivi | deadline-soon:inferway-pack-20m:<=30d, key-missing:MUNITO_API_KEY, key-missing:REGOLO_API_KEY, regolo-trial-not-started, unknown:axle-wolfram-quota, unknown:baseten-saldo-budget, unknown:manus-credit-usage |
+| Fingerprint sorgenti | 0104335bc5a2 |
+| Alert attivi | deadline-soon:agnes-promo:<=7d, deadline-soon:inferway-pack-20m:<=30d, doc-sources-changed, key-missing:AGNES_API_KEY, key-missing:FREEINFERENCE_API_KEY, key-missing:MERKIUM_API_KEY, key-missing:MIXLAYER_API_KEY, key-missing:NOVAI_API_KEY, key-missing:OPENTYPHOON_API_KEY, key-missing:PLUGSKY_API_KEY, key-missing:RAON_API_KEY, key-missing:REGOLO_API_KEY, key-missing:ZHIPU_BIGMODEL_API_KEY, regolo-trial-not-started, unknown:axle-wolfram-quota, unknown:baseten-saldo-budget, unknown:manus-credit-usage |
 <!-- provider-doc-maintenance:end -->

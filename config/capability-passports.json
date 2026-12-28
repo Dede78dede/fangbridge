@@ -688,8 +688,8 @@
       ],
       "cost": "free",
       "epistemic": {
-        "status": "declared",
-        "source": "docs ufficiali rate-limits/quickstart 2026-12-28; chiave assente",
+        "status": "measured",
+        "source": "eval live PUBLIC 2026-12-28 models200/11 adapter3/4 tool-schema OK streaming OK usage753",
         "probe_date": "2026-12-28",
         "ttl_days": 7
       },
@@ -716,8 +716,6 @@
       ],
       "negative": [
         "public_only",
-        "key_absent_registration_operator",
-        "phone_verification_required",
         "spare_capacity_429_503",
         "young_provider_ttl_short"
       ],
@@ -856,6 +854,447 @@
         "x402_paid_denied"
       ],
       "fallback": "deterministico/Inferway",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "blockrun-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; anonimo da testare",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "blockrun-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "upstream_may_log_train",
+        "failover_model_changes",
+        "x402_paid_denied"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "freeinference-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "freeinference-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "research_logging",
+        "quota_unknown",
+        "manual_review_possible"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "zhipu-bigmodel-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "zhipu-bigmodel-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "china_hosting",
+        "stop_if_real_name",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "merkium-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "merkium-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_only",
+        "individual_operator",
+        "specs_unverified",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "raon-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "raon-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "opt_out_before_first_prompt",
+        "free_limited_time",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "opentyphoon-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "opentyphoon-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "usage_data_improvement",
+        "thai_model_eval_italian",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "plugsky-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "plugsky-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "opaque_upstream",
+        "small_quota",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "mixlayer-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "mixlayer-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_only",
+        "small_4b_model",
+        "card_requirement_unconfirmed",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "agnes-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "agnes-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "promo_expires_2026_12_31",
+        "opt_out_training",
+        "never_pro_paid",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
+      "rollback": "core-lite + CLI broker; passport shadow rimovibile"
+    },
+    {
+      "id": "novai-provider",
+      "kind": "provider",
+      "state": "shadow",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "epistemic": {
+        "status": "declared",
+        "source": "docs ufficiali verificate 2026-12-28 doc237; chiave assente",
+        "probe_date": "2026-12-28",
+        "ttl_days": 7
+      },
+      "envelope": {
+        "max_tokens": 900,
+        "timeout_s": 60,
+        "ram_mb": 30,
+        "max_tool_calls": 2,
+        "max_retries": 0,
+        "max_output_tokens": 900
+      },
+      "egress": [
+        {
+          "destination": "novai-api",
+          "data_classes": [
+            "public"
+          ],
+          "purposes": [
+            "test",
+            "explore"
+          ],
+          "max_payload_kb": 64
+        }
+      ],
+      "negative": [
+        "public_publishable_only",
+        "tiny_daily_cap",
+        "china_upstream",
+        "key_absent_registration_operator"
+      ],
+      "fallback": "Munito/Inferway/deterministico",
       "rollback": "core-lite + CLI broker; passport shadow rimovibile"
     }
   ]

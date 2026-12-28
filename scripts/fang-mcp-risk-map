@@ -7,8 +7,8 @@ sudo/shell), network, write_local, read_only, helper. Nessun modulo
 diventa live/default: mappa governance, stato catalogo da mcp-catalog
 risolto (locale o esempio), data-class max conservativa.
 check: mappa aggiornata + ruff E722/S602 non sopra baseline ratchet
-(327 al 2026-12-28: E722 204, S602 123; scende solo, mai sale).
-Fase221: --quality ratchet moduli system (27): ruff E72264/S60267,
+(Fase240: E722 181, S602 111; scende solo, mai sale).
+Fase221/240: --quality ratchet moduli system (27): ruff E72241/S60255,
 mypy244 errori/16 file; baseline scende solo, fix per modulo sistema
 in finestre successive, niente sed cieco shell=True.
 """
@@ -144,10 +144,10 @@ def build_map(root: Path = ROOT) -> dict:
                        if m["signals"]["shell_true"]),
                    "sudo_modules": sum(1 for m in modules.values()
                                        if m["signals"]["sudo"])},
-        "ruff_baseline": {"E722": 204, "S602": 123,
+        "ruff_baseline": {"E722": 181, "S602": 111,
                           "note": "ratchet 2026-12-28: scende solo"},
         "quality_baseline_system": {
-            "modules": 27, "ruff_E722": 64, "ruff_S602": 67,
+            "modules": 27, "ruff_E722": 41, "ruff_S602": 55,
             "mypy_errors": 244, "mypy_files_with_errors": 16,
             "note": "Fase221 ratchet moduli system: scende solo"},
         "modules": modules,

@@ -60,3 +60,65 @@ action = "verificare solo se uso reale lo richiede"
 id = "manus-credit-usage"
 label = "Manus credit_usage non esposto API"
 action = "cap locali ledger restano controllo principale"
+
+[[key_checks]]
+provider = "FreeInference"
+env = "FREEINFERENCE_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "Zhipu BigModel"
+env = "ZHIPU_BIGMODEL_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "Merkium"
+env = "MERKIUM_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "Raon"
+env = "RAON_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "OpenTyphoon"
+env = "OPENTYPHOON_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "Plugsky"
+env = "PLUGSKY_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "Mixlayer"
+env = "MIXLAYER_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "Agnes"
+env = "AGNES_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[key_checks]]
+provider = "NovAI"
+env = "NOVAI_API_KEY"
+alert_if_missing = true
+action = "registrazione operator no carta una alla volta, chiave file600, eval shadow PUBLIC pubblicabile"
+
+[[deadlines]]
+id = "agnes-promo"
+provider = "agnes"
+label = "Agnes Flash $0 promo"
+date = "2026-12-31"
+alert_days = [7, 1, 0]
+action = "promo scade: eval solo se chiave operator in tempo, mai Pro paid, poi aggiornare doc234"

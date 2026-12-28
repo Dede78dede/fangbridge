@@ -553,3 +553,21 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
   inquinano eval/outcome. Nessuna registrazione, chiave o wiring,
   nemmeno per test PUBLIC. Riattivazione solo privacy verificabile,
   modello pinnato e gate operator. Doc233.
+
+## Fase238 (2026-12-28) — provider nuovi observe/scartati
+
+- Observe senza registrazione/wiring: LLM.kiwi (operatore/limiti opachi,
+  auto non riproducibile), SEA-LION (POC-only, training non escluso),
+  BeatAPI (1 RPM, entita legale non chiara), NLP Cloud (throughput
+  variable, registrazioni forse chiuse, API non OpenAI), SiliconFlow
+  internazionale (solo credito una tantum, nessun $0 permanente).
+- Kado: SCARTATA FangBridge, ad-funded con ads in output, non per
+  coding agent/batch/unattended.
+- Logfare: SCARTATA definitiva, spenta 2026-12-17 chiavi morte.
+- ML Cloud Tubinga, Dartmouth, UNC Supercómputo: SCARTATI, affiliazione
+  istituzionale richiesta.
+- iFlytek Spark Lite, SiliconFlow Cina, ModelScope: SCARTATI,
+  real-name/documenti Cina o binding Alibaba real-name.
+- Integrati shadow Fase238 doc238: BlockRun anonimo, FreeInference,
+  Zhipu BigModel condizionato +39 stop real-name, Merkium, Raon opt-out,
+  OpenTyphoon, Plugsky, Mixlayer, Agnes promo 2026-12-31, NovAI.

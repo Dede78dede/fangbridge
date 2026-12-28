@@ -3,7 +3,7 @@
 
 Classifica ogni tests/test_*.py: in_ci gate/coverage, categoria
 euristica dichiarata (critical/behavior/historical/slow_flaky/
-obsolete), lotti1-3 hermetici verificati su local-host (lotto3 Fase236). generate
+obsolete), lotti1-4 hermetici verificati su local-host (lotto4 Fase240). generate
 riscrive config/ci-test-manifest.json da ci.yml; check fallisce se
 manifest e ci.yml divergono o un test non e classificato.
 """
@@ -30,6 +30,15 @@ BATCH2 = [
 BATCH3 = [
     "test_breaker_states.py", "test_compaction.py",
     "test_concurrent.py", "test_autonomy.py",
+]
+BATCH4 = [
+    "test_crud.py", "test_debate_pattern.py",
+    "test_distillation_pattern.py", "test_error_handling.py",
+    "test_free_pool_contract.py", "test_logging.py",
+    "test_plugin_manager.py", "test_scheduler.py",
+    "test_semantic_cache.py", "test_embedding.py", "test_numerical.py",
+    "test_mixture_pattern.py", "test_patterns_mock.py",
+    "test_shadow_embed.py",
 ]
 CRITICAL = ("executor", "router", "policy", "catalog", "atlas",
             "budget", "security", "secret", "sandbox", "lazy",
@@ -73,14 +82,15 @@ def build_manifest(root: Path = ROOT) -> dict:
             "category": classify(name),
             "in_ci_gate": name in gate,
             "in_ci_coverage": name in coverage,
-            "batch": 1 if name in BATCH1 else 2 if name in BATCH2 else 3 if name in BATCH3 else None,
+            "batch": (1 if name in BATCH1 else 2 if name in BATCH2 else
+                      3 if name in BATCH3 else 4 if name in BATCH4 else None),
         }
     from collections import Counter
     return {
         "schema": "fangbridge.ci-test-manifest/1",
         "note": "generato da scripts/fang-ci-manifest; categorie "
                 "euristiche dichiarate, revisione manuale a finestre; "
-                "lotto1+lotto2 critici hermetici verdi su local-host 2026-12-28",
+                "lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
         "counts": {
             "total": len(all_tests),
             "in_ci_any": len(set(gate) | set(coverage)),
@@ -94,6 +104,7 @@ def build_manifest(root: Path = ROOT) -> dict:
         "batch1_critical": BATCH1,
         "batch2_critical": BATCH2,
         "batch3_behavior": BATCH3,
+        "batch4_behavior": BATCH4,
         "tests": entries,
     }
 
@@ -113,6 +124,10 @@ def check(root: Path = ROOT) -> dict:
     for name in BATCH2:
         if not fresh["tests"].get(name, {}).get("in_ci_gate"):
             problems.append(f"lotto2 fuori gate CI: {name}")
+    for name in BATCH3 + BATCH4:
+        entry = fresh["tests"].get(name, {})
+        if not entry.get("in_ci_gate") or not entry.get("in_ci_coverage"):
+            problems.append(f"lotto3/4 fuori gate/coverage CI: {name}")
     return {"ok": not problems, "problems": problems,
             "counts": fresh["counts"]}
 

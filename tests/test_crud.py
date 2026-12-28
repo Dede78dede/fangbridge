@@ -1,6 +1,6 @@
 """CRUD tests for Memory and Session modules."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 class TestMemoryCRUD:
     def test_create_read(self):

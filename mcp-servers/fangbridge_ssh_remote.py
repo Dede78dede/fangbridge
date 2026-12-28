@@ -8,6 +8,8 @@ Exposes 8 tools: bash, read, write, grep, glob, ls, rm, edit.
 
 import json
 import os
+import re
+import shlex
 import subprocess
 import sys
 
@@ -18,20 +20,37 @@ SSH_USER = os.environ.get("SSH_USER", "utente")
 SSH_PORT = os.environ.get("SSH_PORT", "22")
 SSH_KEY = os.environ.get("SSH_KEY", os.path.expanduser("~/.ssh/id_rsa"))
 
+# Fase240: env validato (option-injection), accept-new, timeout clamp,
+# argomenti remoti sempre shlex.quote (ssh_bash resta shell dichiarata).
+_HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$")
+_USER_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def _ssh_target_ok() -> bool:
+    return (bool(_HOST_RE.match(SSH_HOST or ""))
+            and bool(_USER_RE.match(SSH_USER or ""))
+            and SSH_PORT.isdigit() and 1 <= int(SSH_PORT) <= 65535)
+
 
 def ssh(cmd, timeout=30):
     """Execute command via SSH. Returns (stdout, stderr, returncode)."""
+    if not _ssh_target_ok():
+        return "", "SSH_HOST/SSH_USER/SSH_PORT non validi", -1
+    try:
+        timeout = max(1, min(int(timeout), 300))
+    except (TypeError, ValueError):
+        timeout = 30
     ssh_cmd = [
         "ssh",
-        "-o",
-        "StrictHostKeyChecking=no",
-        "-o",
-        "ConnectTimeout=5",
-        "-p",
-        SSH_PORT,
-        f"{SSH_USER}@{SSH_HOST}",
-        cmd,
+        "-o", "StrictHostKeyChecking=accept-new",
+        "-o", "BatchMode=yes",
+        "-o", "ConnectTimeout=5",
+        "-p", SSH_PORT,
     ]
+    if SSH_KEY and os.path.exists(os.path.expanduser(SSH_KEY)):
+        ssh_cmd += ["-i", os.path.expanduser(SSH_KEY),
+                    "-o", "IdentitiesOnly=yes"]
+    ssh_cmd += [f"{SSH_USER}@{SSH_HOST}", cmd]
     try:
         r = subprocess.run(ssh_cmd, capture_output=True, text=True, timeout=timeout)
         return r.stdout, r.stderr, r.returncode
@@ -139,7 +158,7 @@ def handle(req: dict) -> dict:
                 },
             }
         elif t == "ssh_read":
-            out, err, rc = ssh(f"cat {a['path']}")
+            out, err, rc = ssh(f"cat -- {shlex.quote(str(a['path']))}")
             return {
                 "jsonrpc": "2.0",
                 "id": rid,
@@ -156,7 +175,8 @@ def handle(req: dict) -> dict:
             import base64
 
             b64 = base64.b64encode(a["content"].encode()).decode()
-            out, err, rc = ssh(f"echo {b64} | base64 -d > {a['path']} && echo OK")
+            out, err, rc = ssh(f"printf %s {shlex.quote(b64)} | base64 -d > "
+                           f"{shlex.quote(str(a['path']))} && echo OK")
             return {
                 "jsonrpc": "2.0",
                 "id": rid,
@@ -170,7 +190,8 @@ def handle(req: dict) -> dict:
                 },
             }
         elif t == "ssh_grep":
-            out, err, rc = ssh(f"grep -n '{a['pattern']}' {a['path']} 2>&1 | head -50")
+            out, err, rc = ssh(f"grep -n -- {shlex.quote(str(a['pattern']))} "
+                           f"{shlex.quote(str(a['path']))} 2>&1 | head -50")
             return {
                 "jsonrpc": "2.0",
                 "id": rid,
@@ -182,7 +203,7 @@ def handle(req: dict) -> dict:
             }
         elif t == "ssh_ls":
             path = a.get("path", ".")
-            out, err, rc = ssh(f"ls -la {path} 2>&1 | head -100")
+            out, err, rc = ssh(f"ls -la -- {shlex.quote(str(path))} 2>&1 | head -100")
             return {
                 "jsonrpc": "2.0",
                 "id": rid,
@@ -193,7 +214,7 @@ def handle(req: dict) -> dict:
                 },
             }
         elif t == "ssh_rm":
-            out, err, rc = ssh(f"rm -f {a['path']} 2>&1 && echo REMOVED")
+            out, err, rc = ssh(f"rm -f -- {shlex.quote(str(a['path']))} 2>&1 && echo REMOVED")
             return {
                 "jsonrpc": "2.0",
                 "id": rid,

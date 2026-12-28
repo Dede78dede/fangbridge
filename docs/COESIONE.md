@@ -861,3 +861,24 @@ Regolo trial, TTL passport, verified_on45d, chiavi Munito/Regolo/Baseten
 per nome, unknown saldo/quota; blocco generato doc234 solo a cambiamento
 materiale, alert dedup stato600 fuori repo, nessun nuovo timer/spesa.
 Catalogo101 componenti82 passport19 doc235.
+
+## Fase238 provider nuovi integrazione shadow (2026-12-28)
+BlockRun anonimo + FreeInference/Zhipu/Merkium/Raon/OpenTyphoon/Plugsky/
+Mixlayer/Agnes/NovAI shadow PUBLIC pubblicabile chiave operator assente;
+observe LLM.kiwi/SEA-LION/BeatAPI/NLP/SiliconFlow-intl; scartati Kado/
+Logfare/universita affiliazione/iFlytek/SiliconFlow-cn/ModelScope.
+Catalogo111 componenti92 passport29 doc238.
+
+Componenti Fase238: blockrun-provider freeinference-provider zhipu-bigmodel-provider merkium-provider raon-provider opentyphoon-provider plugsky-provider mixlayer-provider agnes-provider novai-provider.
+
+## Fase239 Munito eval live shadow (2026-12-28)
+Chiave operator installata secrets600 backup600 upload rimosso; models200/11 eval3/4 usage421 tool-schema/streaming OK totale753 token free; shadow PUBLIC EU ZDR dichiarati, nessun default, promozione gate outcome operator. Catalogo111 componenti92 passport29 doc239.
+
+## Fase240 system hands/ssh/apt + lotto4 test (2026-12-28)
+apt argv-only allowlist password solo stdin pacchetti validati; hands
+meminfo/disk/urllib systemctl validato; ssh accept-new host/path
+validati shlex.quote remoto; shell_true36->33 E722203->181 S602122->111
+system41/55 baseline abbassata; lotto4 14 file gate+coverage manifest
+371 inCI150 gate109 coverage140; ledger287 outcome161 celle promosse
+invariate critici0; sync238-240 candidato gate operator; key fondo lista.
+Catalogo111 componenti92 passport29 doc240.

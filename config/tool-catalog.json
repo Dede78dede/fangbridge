@@ -2330,8 +2330,8 @@
       "id": "munito-provider",
       "state": "shadow",
       "kind": "cli",
-      "when": "provider free EU shadow PUBLIC Munito DeepSeek Flash chiave operator da registrare telefono verificato",
-      "command": "scripts/fang-provider-shadow register --provider munito; scripts/fang-provider-shadow status --provider munito",
+      "when": "provider free EU shadow PUBLIC Munito DeepSeek Flash chiave installata eval3/4 tool/streaming OK",
+      "command": "scripts/fang-provider-shadow status --provider munito; scripts/fang-provider-shadow eval --provider munito --live",
       "data_classes": [
         "public"
       ],
@@ -2346,8 +2346,8 @@
         "shadow",
         "public"
       ],
-      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md",
-      "gate": "registrazione operator no carta telefono verificato; chiave file600; PUBLIC only; spare capacity breaker; promozione outcome+gate operator",
+      "doc": "docs/239-munito-eval-live-shadow.md",
+      "gate": "chiave operator installata600; PUBLIC only; spare capacity breaker; promozione outcome+gate operator",
       "name": "Munito provider free EU shadow"
     },
     {
@@ -2423,6 +2423,236 @@
       "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md",
       "gate": "solo PUBLIC pubblicabile; 45s spacing cap100/giorno max3 manutenzione; mai x402/pagato; coda vuota nessuna rete",
       "name": "Pollinations coda notturna shadow"
+    },
+    {
+      "id": "blockrun-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile BlockRun nvidia/nemotron-3.5-lightning",
+      "command": "scripts/fang-provider-shadow register --provider blockrun; scripts/fang-provider-shadow status --provider blockrun",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "blockrun",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "nessuna; anonimo solo modelli free, mai x402/pagato; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "BlockRun provider free shadow"
+    },
+    {
+      "id": "freeinference-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile FreeInference Harvard glm-5.3-flash",
+      "command": "scripts/fang-provider-shadow register --provider freeinference; scripts/fang-provider-shadow status --provider freeinference",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "freeinference",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator email no carta; stop se carta/review inaccettabile; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "FreeInference Harvard provider free shadow"
+    },
+    {
+      "id": "zhipu-bigmodel-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile Zhipu BigModel glm-4.7-flash",
+      "command": "scripts/fang-provider-shadow register --provider zhipu-bigmodel; scripts/fang-provider-shadow status --provider zhipu-bigmodel",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "zhipu-bigmodel",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "signup operator telefono +39; STOP se real-name/carta/documenti; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "Zhipu BigModel provider free shadow"
+    },
+    {
+      "id": "merkium-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile Merkium charon-1.2",
+      "command": "scripts/fang-provider-shadow register --provider merkium; scripts/fang-provider-shadow status --provider merkium",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "merkium",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator no carta, chiave Console API; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "Merkium provider free shadow"
+    },
+    {
+      "id": "raon-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile KRAFTON Raon raon-1-mini",
+      "command": "scripts/fang-provider-shadow register --provider raon; scripts/fang-provider-shadow status --provider raon",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "raon",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "social login operator, OPT-OUT training prima del primo prompt, no carta stop se richiesta; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "KRAFTON Raon provider free shadow"
+    },
+    {
+      "id": "opentyphoon-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile OpenTyphoon typhoon-v2.5-30b-a3b-instruct",
+      "command": "scripts/fang-provider-shadow register --provider opentyphoon; scripts/fang-provider-shadow status --provider opentyphoon",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "opentyphoon",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator email, confermare no carta al signup; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "OpenTyphoon provider free shadow"
+    },
+    {
+      "id": "plugsky-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile Plugsky plugsky-lite",
+      "command": "scripts/fang-provider-shadow register --provider plugsky; scripts/fang-provider-shadow status --provider plugsky",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "plugsky",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator email no carta, chiave dashboard; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "Plugsky provider free shadow"
+    },
+    {
+      "id": "mixlayer-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile Mixlayer qwen/qwen3.5-4b-free",
+      "command": "scripts/fang-provider-shadow register --provider mixlayer; scripts/fang-provider-shadow status --provider mixlayer",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "mixlayer",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator, stop se carta richiesta, chiave console; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "Mixlayer provider free shadow"
+    },
+    {
+      "id": "agnes-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile Agnes AI agnes-3.0-flash",
+      "command": "scripts/fang-provider-shadow register --provider agnes; scripts/fang-provider-shadow status --provider agnes",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "agnes",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator platform, opt-out, verifica bill $0, stop se carta; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "Agnes AI provider free shadow"
+    },
+    {
+      "id": "novai-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free shadow PUBLIC pubblicabile NovAI glm-4.7-flash",
+      "command": "scripts/fang-provider-shadow register --provider novai; scripts/fang-provider-shadow status --provider novai",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "novai",
+        "free",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md",
+      "gate": "account operator email no carta; solo PUBLIC pubblicabile; promozione outcome+gate operator",
+      "name": "NovAI provider free shadow"
     }
   ]
 }

@@ -471,8 +471,8 @@
     {
       "id": "munito-provider",
       "state": "shadow",
-      "detail": "Fase233 Munito EU free1M/day modello DeepSeek V4.1 Flash chiave assente registrazione operator telefono verificato no carta shadow PUBLIC",
-      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"
+      "detail": "Fase239 Munito EU free1M/day DeepSeek V4.1 Flash chiave installata600 eval3/4 usage421 tool-schema/streaming OK models11 shadow PUBLIC",
+      "doc": "docs/239-munito-eval-live-shadow.md"
     },
     {
       "id": "regolo-provider",
@@ -491,6 +491,66 @@
       "state": "shadow",
       "detail": "Fase233 Pollinations Classic anonimo coda notturna manutenzione daily max3 pacing45s cap100/giorno probe1 OK PUBLIC pubblicabile shadow",
       "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"
+    },
+    {
+      "id": "blockrun-provider",
+      "state": "shadow",
+      "detail": "Fase238 BlockRun nvidia/nemotron-3.5-lightning 10 req/min + 100/ora/IP anonimo, body<=128KB; anonimo shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "freeinference-provider",
+      "state": "shadow",
+      "detail": "Fase238 FreeInference Harvard glm-5.3-flash quota giornaliera non pubblicata reset 00:00 UTC, review manuale non-Harvard possibile; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "zhipu-bigmodel-provider",
+      "state": "shadow",
+      "detail": "Fase238 Zhipu BigModel glm-4.7-flash Flash free permanente, concorrenza bassa ~1; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "merkium-provider",
+      "state": "shadow",
+      "detail": "Fase238 Merkium charon-1.2 30 RPM/chiave spacing>=2s; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "raon-provider",
+      "state": "shadow",
+      "detail": "Fase238 KRAFTON Raon raon-1-mini free a tempo, limiti solo console; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "opentyphoon-provider",
+      "state": "shadow",
+      "detail": "Fase238 OpenTyphoon typhoon-v2.5-30b-a3b-instruct 5 req/s, 200 RPM/modello, no cap giornaliero pubblicato; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "plugsky-provider",
+      "state": "shadow",
+      "detail": "Fase238 Plugsky plugsky-lite 100 req + 50k token/giorno, 30 RPM, 32k in/2k out; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "mixlayer-provider",
+      "state": "shadow",
+      "detail": "Fase238 Mixlayer qwen/qwen3.5-4b-free RPM/TPM non pubblicati, header runtime; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "agnes-provider",
+      "state": "shadow",
+      "detail": "Fase238 Agnes AI agnes-3.0-flash Flash $0 promo fino 2026-12-31, RPM non pubblicato; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
+    },
+    {
+      "id": "novai-provider",
+      "state": "shadow",
+      "detail": "Fase238 NovAI glm-4.7-flash 10 chiamate free/giorno, 5 RPM, $2 una tantum 14g non usare paid; chiave assente registrazione operator shadow PUBLIC pubblicabile",
+      "doc": "docs/238-provider-nuovi-integrazione-shadow.md"
     }
   ],
   "date": "2026-12-28",

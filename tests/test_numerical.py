@@ -1,7 +1,7 @@
 """Numerical stability tests for FangBridge math utilities."""
 import sys, os, math, pytest
 
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from fangbridge.utils.math_utils import (
     cosine_similarity, kahan_dot, condition_number, 
     ebbinghaus_weight, fuzzy_equal, EPSILON

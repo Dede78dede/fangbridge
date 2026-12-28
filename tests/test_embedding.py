@@ -1,7 +1,7 @@
 """Tests for semantic embedding module."""
 import sys, os, math, pytest
 
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from fangbridge.utils.embedding import (
     embed, batch_embed, cosine_sim, semantic_search, 
     EMBEDDING_DIM, _hash_embed

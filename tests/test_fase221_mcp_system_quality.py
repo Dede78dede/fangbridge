@@ -7,7 +7,7 @@ def test_quality_baseline_system_recorded():
     base = data["quality_baseline_system"]
     system = [n for n, e in data["modules"].items() if e["risk"] == "system"]
     assert base["modules"] == len(system) == 27
-    assert base["ruff_E722"] == 64 and base["ruff_S602"] == 67
+    assert base["ruff_E722"] == 41 and base["ruff_S602"] == 55  # Fase240 ratchet abbassato
     assert base["mypy_errors"] == 244
     assert base["mypy_files_with_errors"] == 16
     ci = (ROOT / ".github/workflows/ci.yml").read_text()
@@ -21,5 +21,5 @@ def test_quality_check_ratchet_live():
     assert out["ok"] is True, out["problems"]
     q = out["quality_system"]
     assert q["modules"] == 27
-    assert q["ruff_E722"] <= 64 and q["ruff_S602"] <= 67
+    assert q["ruff_E722"] <= 41 and q["ruff_S602"] <= 55
     assert q["mypy_errors"] <= 244

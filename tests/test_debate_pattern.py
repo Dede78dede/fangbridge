@@ -32,4 +32,4 @@ class TestDebate:
         assert "topic" in result
         assert "verdict" in result
         assert len(result["history"]) >= 2  # At least pro + opp
-        assert result["elapsed_ms"] > 0
+        assert result["elapsed_ms"] >= 0  # Fase240: 0ms legittimo su CI veloce

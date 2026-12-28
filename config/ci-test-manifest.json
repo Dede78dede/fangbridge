@@ -1,17 +1,17 @@
 {
  "schema": "fangbridge.ci-test-manifest/1",
- "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotto1+lotto2 critici hermetici verdi su local-host 2026-12-28",
+ "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
  "counts": {
-  "total": 367,
-  "in_ci_any": 132,
-  "in_ci_gate": 92,
-  "in_ci_coverage": 122,
-  "outside_ci": 235,
+  "total": 370,
+  "in_ci_any": 149,
+  "in_ci_gate": 109,
+  "in_ci_coverage": 139,
+  "outside_ci": 221,
   "categories": {
    "behavior": 209,
    "slow_flaky": 14,
    "critical": 53,
-   "historical": 87,
+   "historical": 90,
    "obsolete": 4
   }
  },
@@ -48,6 +48,22 @@
   "test_compaction.py",
   "test_concurrent.py",
   "test_autonomy.py"
+ ],
+ "batch4_behavior": [
+  "test_crud.py",
+  "test_debate_pattern.py",
+  "test_distillation_pattern.py",
+  "test_error_handling.py",
+  "test_free_pool_contract.py",
+  "test_logging.py",
+  "test_plugin_manager.py",
+  "test_scheduler.py",
+  "test_semantic_cache.py",
+  "test_embedding.py",
+  "test_numerical.py",
+  "test_mixture_pattern.py",
+  "test_patterns_mock.py",
+  "test_shadow_embed.py"
  ],
  "tests": {
   "test_acceptance_v7.py": {
@@ -316,9 +332,9 @@
   },
   "test_crud.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_daemon_systemd.py": {
    "category": "behavior",
@@ -334,9 +350,9 @@
   },
   "test_debate_pattern.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_defense_edge.py": {
    "category": "behavior",
@@ -364,9 +380,9 @@
   },
   "test_distillation_pattern.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_doctest_compaction.py": {
    "category": "behavior",
@@ -460,9 +476,9 @@
   },
   "test_embedding.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_embedding_85.py": {
    "category": "behavior",
@@ -556,9 +572,9 @@
   },
   "test_error_handling.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_fase118_vnext_p0.py": {
    "category": "historical",
@@ -903,6 +919,24 @@
    "batch": null
   },
   "test_fase236_shell_mcp_system.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase238_provider_nuovi.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase239_munito_live.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase240_hands_ssh_apt.py": {
    "category": "historical",
    "in_ci_gate": true,
    "in_ci_coverage": true,
@@ -1270,9 +1304,9 @@
   },
   "test_free_pool_contract.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_full_chain.py": {
    "category": "behavior",
@@ -1498,9 +1532,9 @@
   },
   "test_logging.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_logging_85.py": {
    "category": "behavior",
@@ -1762,9 +1796,9 @@
   },
   "test_mixture_pattern.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_mocks.py": {
    "category": "behavior",
@@ -1786,9 +1820,9 @@
   },
   "test_numerical.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_orchestrator_manager.py": {
    "category": "behavior",
@@ -1804,9 +1838,9 @@
   },
   "test_patterns_mock.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_pint.py": {
    "category": "behavior",
@@ -1840,9 +1874,9 @@
   },
   "test_plugin_manager.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_plugin_manager_final2.py": {
    "category": "behavior",
@@ -1978,9 +2012,9 @@
   },
   "test_scheduler.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_scheduler_85.py": {
    "category": "behavior",
@@ -2002,9 +2036,9 @@
   },
   "test_semantic_cache.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_semantic_cache_final2.py": {
    "category": "behavior",
@@ -2098,9 +2132,9 @@
   },
   "test_shadow_embed.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 4
   },
   "test_stress.py": {
    "category": "slow_flaky",

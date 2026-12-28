@@ -20,7 +20,7 @@ def is_online():
     for u in ["https://api.deepseek.com","https://openrouter.ai","https://1.1.1.1"]:
         try: _urllib()[0].urlopen(u,timeout=2); return True
         except _urllib()[1].HTTPError: return True
-        except: pass
+        except (_urllib()[1].URLError, OSError, ValueError): pass
     return False
 
 # Lazy imports (RAM optimization)
@@ -30,6 +30,21 @@ def _re(): import re; return re
 def _asyncio(): import asyncio; return asyncio
 def _concurrent(): import concurrent.futures; return concurrent.futures
 def _subprocess(): import subprocess; return subprocess
+
+def _meminfo():
+    out={}
+    try:
+        with open('/proc/meminfo') as f:
+            for line in f:
+                k,_,rest=line.partition(':')
+                parts=rest.split()
+                if parts and parts[0].isdigit(): out[k]=int(parts[0])
+    except OSError: pass
+    return out
+
+def _ram_text():
+    m=_meminfo(); total=m.get('MemTotal',0)//1024; avail=m.get('MemAvailable',0)//1024
+    return f"{total-avail}/{total}Mi" if total else "n/a"
 
 
 PROVIDERS = {
@@ -59,7 +74,7 @@ cache_lock = threading.Lock()
 def router_route(q):
     global router_hits, router_misses
     ql=q.lower().strip()
-    rules=[(r"\b(che ore sono|che ora è)\b",lambda:{"text":f"Sono le {datetime.now().strftime('%H:%M:%S')}","routed":True,"provider":"local-router"}),(r"\b(quanta ram|memoria libera)\b",lambda:{"text":"RAM: "+subprocess.run("free -h|grep Mem|awk '{print $3\"/\"$2}'",shell=True,capture_output=True,text=True).stdout.strip(),"routed":True,"provider":"local-router"}),(r"\b(stato rete|internet)\b",lambda:{"text":"Rete: "+("ONLINE" if is_online() else "OFFLINE"),"routed":True,"provider":"local-router"}),(r"\b(chi sei|come ti chiami)\b",lambda:{"text":"FangBridge v4.9 | Gateway v10 Streaming | 9 LLM | 26 rules","routed":True,"provider":"local-router"})]
+    rules=[(r"\b(che ore sono|che ora è)\b",lambda:{"text":f"Sono le {datetime.now().strftime('%H:%M:%S')}","routed":True,"provider":"local-router"}),(r"\b(quanta ram|memoria libera)\b",lambda:{"text":"RAM: "+_ram_text(),"routed":True,"provider":"local-router"}),(r"\b(stato rete|internet)\b",lambda:{"text":"Rete: "+("ONLINE" if is_online() else "OFFLINE"),"routed":True,"provider":"local-router"}),(r"\b(chi sei|come ti chiami)\b",lambda:{"text":"FangBridge v4.9 | Gateway v10 Streaming | 9 LLM | 26 rules","routed":True,"provider":"local-router"})]
     for pat,fn in rules:
         if _re().search(pat,ql): router_hits+=1; return fn()
     router_misses+=1; return None
@@ -82,7 +97,7 @@ def cache_set(p,v):
 
 def parse(body,prov):
     try: data=json.loads(body)
-    except: return None
+    except (json.JSONDecodeError, TypeError): return None
     if "error" in data: return None
     text=None
     try:
@@ -93,7 +108,7 @@ def parse(body,prov):
         elif "choices" in data:
             msg = data.get("choices",[{}])[0].get("message",{})
             text = msg.get("content") or msg.get("reasoning","")
-    except:
+    except (AttributeError, IndexError, KeyError, TypeError):
         return None
     if not text or not text.strip(): return None
     return {"text":text.strip(),"model":data.get("model",prov),"streaming":False}
@@ -114,7 +129,7 @@ def call_cloud(name,prompt):
     try:
         req=_urllib()[0].Request(url,data=json.dumps(body).encode(),headers=hdrs,method="POST")
         with _urllib()[0].urlopen(req,timeout=30) as r: return parse(r.read().decode(),name)
-    except: return None
+    except (_urllib()[1].URLError, OSError, ValueError): return None
 
 def call_cloud_stream(name,prompt):
     """Streaming: yields SSE chunks token by token."""
@@ -144,7 +159,7 @@ def call_cloud_stream(name,prompt):
                             if "choices" in obj:
                                 delta=obj["choices"][0].get("delta",{}); content=delta.get("content","")
                                 if content: yield json.dumps({"token":content,"provider":name,"streaming":True})
-                        except: pass
+                        except (json.JSONDecodeError, AttributeError, TypeError): pass
         yield json.dumps({"done":True,"provider":name,"streaming":True})
     except Exception as e: yield json.dumps({"error":str(e),"provider":name})
 
@@ -167,16 +182,11 @@ def is_complex(p):
 
 def _check_ram():
     """Guard: don't launch ensemble if RAM < 300MB."""
-    try:
-        import subprocess
-        import sys
-        r = subprocess.run("free -m|grep Mem|awk '{print $7}'",shell=True,capture_output=True,text=True,timeout=3)
-        free_mb = int(r.stdout.strip())
-        if free_mb < 300:
-            print(f"[gateway] LOW RAM ({free_mb}MB) — skipping ensemble, using single provider", file=sys.stderr)
-            return False
-        return True
-    except: return True
+    free_mb = _meminfo().get('MemAvailable', 0) // 1024
+    if 0 < free_mb < 300:
+        print(f"[gateway] LOW RAM ({free_mb}MB) — skipping ensemble, using single provider", file=sys.stderr)
+        return False
+    return True
 
 
 
@@ -280,7 +290,7 @@ def smart_route(prompt,force_provider=None,stream=False):
             try:
                 d=json.loads(t_json)
                 if d.get("token"): full_text+=d["token"]
-            except: pass
+            except (json.JSONDecodeError, AttributeError, TypeError): pass
         result={"text":full_text.strip(),"provider":providers[0],"streaming":True}
         cache_set(prompt,result); return result
 
@@ -310,7 +320,7 @@ def hand_a2a_dispatch(route_name, args=None):
             resp = json.loads(line)
             if "result" in resp:
                 return json.loads(resp["result"]["content"][0]["text"])
-        except: pass
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError): pass
     return {"error": "A2A dispatch failed"}
 
 
@@ -336,7 +346,7 @@ def hand_token_guardian():
                 if warnings:
                     return {"status":"WARNING","providers":warnings,"action":"Reduce usage or switch to paid"}
                 return {"status":"OK","providers":len(data),"message":"All quotas healthy"}
-        except: pass
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError, AttributeError): pass
     return {"status":"ERROR","message":"Could not check quotas"}
 
 def handle(req: dict) -> dict:

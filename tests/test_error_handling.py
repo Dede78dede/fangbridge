@@ -1,6 +1,6 @@
 """Error handling tests across modules."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 class TestErrorHandling:
     def test_autonomy_plan_no_gateway(self):

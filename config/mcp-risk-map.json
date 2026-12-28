@@ -11,18 +11,18 @@
    "helper": 1,
    "network": 47
   },
-  "shell_true_modules": 36,
+  "shell_true_modules": 33,
   "sudo_modules": 9
  },
  "ruff_baseline": {
-  "E722": 204,
-  "S602": 123,
+  "E722": 181,
+  "S602": 111,
   "note": "ratchet 2026-12-28: scende solo"
  },
  "quality_baseline_system": {
   "modules": 27,
-  "ruff_E722": 64,
-  "ruff_S602": 67,
+  "ruff_E722": 41,
+  "ruff_S602": 55,
   "mypy_errors": 244,
   "mypy_files_with_errors": 16,
   "note": "Fase221 ratchet moduli system: scende solo"
@@ -350,16 +350,16 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
-    "sudo"
+    "sudo",
+    "fs_write"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": true,
     "subprocess": true,
     "os_system": false,
     "network": false,
-    "write": false,
+    "write": true,
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
@@ -1521,12 +1521,11 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
     "network_egress",
     "env_secret_names_only"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,
@@ -1615,17 +1614,15 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
-    "network_egress",
-    "fs_write"
+    "network_egress"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,
     "network": true,
-    "write": true,
+    "write": false,
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",

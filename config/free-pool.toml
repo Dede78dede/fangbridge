@@ -231,6 +231,126 @@ rpd = 100
 verified_on = "2026-12-28"
 # Classic anonimo 45s/100giorno; cache/community: solo PUBLIC pubblicabile, mai x402
 [aliases.shadow-public-eval]
-providers = ["inferway-free", "malibu-free", "baseten-credits", "munito-free", "kilo-free-anon", "pollinations-night"]
+providers = ["inferway-free", "malibu-free", "baseten-credits", "munito-free", "kilo-free-anon", "pollinations-night", "blockrun-free", "freeinference-free", "zhipu-bigmodel-free", "merkium-free", "raon-free", "opentyphoon-free", "plugsky-free", "mixlayer-free", "agnes-free", "novai-free"]
 [aliases.public-night-slow]
 providers = ["pollinations-night"]
+
+# Fase238 provider nuovi shadow PUBLIC pubblicabile (doc237/238): chiavi operator assenti=blocked, BlockRun anonimo.
+[providers.blockrun-free]
+model = "nvidia/nemotron-3.5-lightning"
+base_url = "https://blockrun.ai/api/v1"
+free = true
+max_data_class = "public"
+max_context_tokens = 1000000
+timeout_s = 60.0
+[providers.blockrun-free.quota]
+rpm = 10
+verified_on = "2026-12-28"
+# host free puo usare prompt per migliorare servizio; failover cambia modello, registrare effettivo; 10 req/min + 100/ora/IP anonimo, body<=128KB
+[providers.freeinference-free]
+model = "glm-5.3-flash"
+base_url = "https://freeinference.org/v1"
+api_key_env = "FREEINFERENCE_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 1000000
+timeout_s = 60.0
+[providers.freeinference-free.quota]
+rpm = 2
+verified_on = "2026-12-28"
+# prompt/risposte loggabili per ricerca, anonimizzati pubblicabili; quota giornaliera non pubblicata reset 00:00 UTC, review manuale non-Harvard possibile
+[providers.zhipu-bigmodel-free]
+model = "glm-4.7-flash"
+base_url = "https://open.bigmodel.cn/api/paas/v4"
+api_key_env = "ZHIPU_BIGMODEL_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 200000
+timeout_s = 60.0
+[providers.zhipu-bigmodel-free.quota]
+rpm = 1
+verified_on = "2026-12-28"
+# dati in Cina, no-training non verificato ufficiale; Flash free permanente, concorrenza bassa ~1
+[providers.merkium-free]
+model = "charon-1.2"
+base_url = "https://chat.merkium.nl/api/v1"
+api_key_env = "MERKIUM_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 1000000
+timeout_s = 60.0
+[providers.merkium-free.quota]
+rpm = 30
+verified_on = "2026-12-28"
+# no-training dichiarato, operatore individuale Azzorre PT, inferenza EU/USA; 30 RPM/chiave spacing>=2s
+[providers.raon-free]
+model = "raon-1-mini"
+base_url = "https://raon-api.krafton.ai/v1"
+api_key_env = "RAON_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 262144
+timeout_s = 60.0
+[providers.raon-free.quota]
+verified_on = "2026-12-28"
+# free-use training salvo opt-out preventivo; free a tempo, limiti solo console
+[providers.opentyphoon-free]
+model = "typhoon-v2.5-30b-a3b-instruct"
+base_url = "https://api.opentyphoon.ai/v1"
+api_key_env = "OPENTYPHOON_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 128000
+timeout_s = 60.0
+[providers.opentyphoon-free.quota]
+rpm = 200
+verified_on = "2026-12-28"
+# usage data per migliorare modello/API; 5 req/s, 200 RPM/modello, no cap giornaliero pubblicato
+[providers.plugsky-free]
+model = "plugsky-lite"
+base_url = "https://api.plugsky.com/v1"
+api_key_env = "PLUGSKY_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 32000
+timeout_s = 60.0
+[providers.plugsky-free.quota]
+rpm = 30
+rpd = 100
+tpd = 50000
+verified_on = "2026-12-28"
+# no-training dichiarato, failover sub-processor puo loggare, sottostante opaco; 100 req + 50k token/giorno, 30 RPM, 32k in/2k out
+[providers.mixlayer-free]
+model = "qwen/qwen3.5-4b-free"
+base_url = "https://mixlayer.ai/v1"
+api_key_env = "MIXLAYER_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 131000
+timeout_s = 60.0
+[providers.mixlayer-free.quota]
+verified_on = "2026-12-28"
+# ZDR/no-training default dichiarati; RPM/TPM non pubblicati, header runtime
+[providers.agnes-free]
+model = "agnes-3.0-flash"
+base_url = "https://apihub.agnes-ai.com/v1"
+api_key_env = "AGNES_API_KEY"
+free = true
+max_data_class = "public"
+timeout_s = 60.0
+[providers.agnes-free.quota]
+verified_on = "2026-12-28"
+# free training/miglioramento salvo opt-out, mai modelli Pro paid; Flash $0 promo fino 2026-12-31, RPM non pubblicato
+[providers.novai-free]
+model = "glm-4.7-flash"
+base_url = "https://aiapi-pro.com/v1"
+api_key_env = "NOVAI_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 202000
+timeout_s = 60.0
+[providers.novai-free.quota]
+rpm = 5
+rpd = 10
+verified_on = "2026-12-28"
+# no-training dichiarato, gateway HK upstream Cina; 10 chiamate free/giorno, 5 RPM, $2 una tantum 14g non usare paid

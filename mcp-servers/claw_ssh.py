@@ -9,24 +9,35 @@ Usage:
 """
 
 import json
+import re
 import subprocess
 
 SSH_TIMEOUT = 30
+# Fase240: host validato (niente option-injection tipo -oProxyCommand=),
+# StrictHostKeyChecking=accept-new (TOFU, chiave cambiata = rifiuto).
+_HOST_RE = re.compile(
+    r"^(?:[A-Za-z0-9._-]+@)?[A-Za-z0-9][A-Za-z0-9._-]{0,252}$")
+_SSH_OPTS = ["-o", "StrictHostKeyChecking=accept-new",
+             "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
+
+
+def _valid_host(host) -> bool:
+    return isinstance(host, str) and bool(_HOST_RE.match(host))
+
+
+def _valid_path(path) -> bool:
+    return (isinstance(path, str) and bool(path)
+            and not path.startswith("-") and "\x00" not in path
+            and "\n" not in path)
 
 
 def ssh_exec(host: str, command: str) -> dict:
     """Execute command on remote host via SSH."""
+    if not _valid_host(host):
+        return {"host": host, "error": "host non valido"}
     try:
         r = subprocess.run(
-            [
-                "ssh",
-                "-o",
-                "StrictHostKeyChecking=no",
-                "-o",
-                "ConnectTimeout=10",
-                host,
-                command,
-            ],
+            ["ssh", *_SSH_OPTS, host, command],
             capture_output=True,
             text=True,
             timeout=SSH_TIMEOUT,
@@ -48,15 +59,12 @@ def ssh_exec(host: str, command: str) -> dict:
 
 def scp_upload(host: str, local_path: str, remote_path: str) -> dict:
     """Upload file via scp."""
+    if not _valid_host(host) or not _valid_path(local_path) \
+            or not _valid_path(remote_path):
+        return {"error": "host/path non validi"}
     try:
         r = subprocess.run(
-            [
-                "scp",
-                "-o",
-                "StrictHostKeyChecking=no",
-                local_path,
-                f"{host}:{remote_path}",
-            ],
+            ["scp", *_SSH_OPTS, local_path, f"{host}:{remote_path}"],
             capture_output=True,
             text=True,
             timeout=SSH_TIMEOUT,
@@ -68,15 +76,12 @@ def scp_upload(host: str, local_path: str, remote_path: str) -> dict:
 
 def scp_download(host: str, remote_path: str, local_path: str) -> dict:
     """Download file via scp."""
+    if not _valid_host(host) or not _valid_path(local_path) \
+            or not _valid_path(remote_path):
+        return {"error": "host/path non validi"}
     try:
         r = subprocess.run(
-            [
-                "scp",
-                "-o",
-                "StrictHostKeyChecking=no",
-                f"{host}:{remote_path}",
-                local_path,
-            ],
+            ["scp", *_SSH_OPTS, f"{host}:{remote_path}", local_path],
             capture_output=True,
             text=True,
             timeout=SSH_TIMEOUT,
