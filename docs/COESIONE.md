@@ -895,3 +895,7 @@ Catalogo111 componenti92 passport29 doc240.
   mattutino, merge manuale, push/deploy vietati; doc247.
 - FreeLLMAPI/FireClaw-MoJo/Firecrawl-self-host scartati;
   Sleepytoken/DroidPod/FireClaw-proxy observe in REGISTRO-SCARTI.
+
+## Fase250 — Monty sandbox + reverse quarantena (2026-12-28)
+- monty-sandbox shadow: code-mode host fetch_text PUBLIC, BrowserUse diretto bloccato.
+- reverse-api-quarantine blocked: installed=false, HAR SECRET, gate per-item operator.

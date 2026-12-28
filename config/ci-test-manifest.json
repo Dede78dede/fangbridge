@@ -2,16 +2,16 @@
  "schema": "fangbridge.ci-test-manifest/1",
  "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
  "counts": {
-  "total": 375,
-  "in_ci_any": 154,
-  "in_ci_gate": 114,
-  "in_ci_coverage": 144,
+  "total": 377,
+  "in_ci_any": 156,
+  "in_ci_gate": 116,
+  "in_ci_coverage": 146,
   "outside_ci": 221,
   "categories": {
    "behavior": 210,
    "slow_flaky": 14,
-   "critical": 54,
-   "historical": 93,
+   "critical": 55,
+   "historical": 94,
    "obsolete": 4
   }
  },
@@ -961,6 +961,18 @@
    "batch": null
   },
   "test_fase247_web_sanitize_evening_queue.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase250_monty_sandbox.py": {
+   "category": "critical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase251_credential_hotfix.py": {
    "category": "historical",
    "in_ci_gate": true,
    "in_ci_coverage": true,

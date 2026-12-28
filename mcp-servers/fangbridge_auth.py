@@ -7,12 +7,21 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import sqlite3
 import sys
 import time
 
 DB = os.path.expanduser("~/.deepseek/data/auth.db")
-S = os.environ.get("FB_SECRET", "fangbridge")
+S = os.environ.get("FB_SECRET", "")
+if not S:
+    try:
+        with open(os.path.expanduser("~/.config/fangbridge/secrets.env"), encoding="utf-8") as _fh:
+            for _line in _fh:
+                if _line.startswith("FB_SECRET="):
+                    S = _line.split("=", 1)[1].strip().strip(chr(34)).strip(chr(39))
+    except OSError:
+        S = ""
 os.makedirs(os.path.dirname(DB), exist_ok=True)
 c = sqlite3.connect(DB)
 c.execute(
@@ -38,6 +47,8 @@ def b64d(s):
 
 
 def create_jwt(tid, role="viewer", ttl=3600):
+    if not S:
+        raise RuntimeError("FB_SECRET not configured (fail-closed)")
     h = b64e(json.dumps({"alg": "HS256"}).encode())
     n = int(time.time())
     p = b64e(json.dumps({"tid": tid, "role": role, "iat": n, "exp": n + ttl}).encode())
@@ -46,8 +57,12 @@ def create_jwt(tid, role="viewer", ttl=3600):
 
 
 def verify_jwt(t):
+    if not S:
+        return None
     try:
         h, p, s = t.split(".")
+        if json.loads(_d(h)).get("alg") != "HS256":
+            return None
         e = b64e(hmac.new(S.encode(), f"{h}.{p}".encode(), hashlib.sha256).digest())
         if not hmac.compare_digest(s, e):
             return None
@@ -59,8 +74,8 @@ def verify_jwt(t):
         return None
 
 
-def create_key(tid, role="admin"):
-    r = f"fb_{_h(f'{tid}.{time.time()}')[:32]}"
+def create_key(tid, role="viewer"):
+    r = "fb_" + secrets.token_urlsafe(32)
     k = _h(r)
     n = time.time()
     c.execute(

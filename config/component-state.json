@@ -593,6 +593,18 @@
       "state": "shadow",
       "detail": "Fase247 pattern Sleepytoken seriale approvata operator, report mattutino, merge manuale",
       "doc": "docs/247-web-sanitize-evening-queue.md"
+    },
+    {
+      "id": "monty-sandbox",
+      "state": "shadow",
+      "detail": "Fase250 Monty 1.7.0 code-mode host fetch_text PUBLIC, BrowserUse diretto bloccato",
+      "doc": "docs/250-monty-sandbox-reverse-quarantena.md"
+    },
+    {
+      "id": "reverse-api-quarantine",
+      "state": "blocked",
+      "detail": "Fase250 reverse/mitmproxy quarantena dichiarativa installed=false HAR SECRET",
+      "doc": "docs/250-monty-sandbox-reverse-quarantena.md"
     }
   ],
   "date": "2026-12-28",

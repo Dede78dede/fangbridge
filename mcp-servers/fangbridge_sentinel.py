@@ -241,13 +241,13 @@ def network_recover():
         return {"status": "already_online", "actions": []}
 
     # 2. Restart NetworkManager
-    r = subprocess.run("echo '1234' | sudo -S systemctl restart NetworkManager 2>/dev/null",shell=True,capture_output=True,text=True)
+    r = subprocess.run(["sudo", "-n", "systemctl", "restart", "NetworkManager"], capture_output=True, text=True, timeout=30)
     results.append({"action": "restart_networkmanager", "ok": r.returncode == 0})
 
     # 3. Renew DHCP
     time.sleep(2)
-    r = subprocess.run("echo '1234' | sudo -S dhclient -r && sudo dhclient 2>/dev/null",shell=True,capture_output=True,text=True)
-    results.append({"action": "renew_dhcp", "ok": True})
+    r = subprocess.run(["sudo", "-n", "dhclient"], capture_output=True, text=True, timeout=30)
+    results.append({"action": "renew_dhcp", "ok": r.returncode == 0})
 
     # 4. Check again
     online = subprocess.run("ping -c1 -W1 1.1.1.1>/dev/null 2>&1",shell=True).returncode == 0

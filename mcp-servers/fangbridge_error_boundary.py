@@ -68,10 +68,9 @@ def emergency():
     _sh(
         "ps aux --sort=-%mem|grep chrome|head -3|awk '{print $2}'|xargs -r kill 2>/dev/null"
     )
-    _sh("echo 1234|sudo -S sh -c 'echo 3>/proc/sys/vm/drop_caches' 2>/dev/null")
-    _sh(
-        "echo 1234|sudo -S swapoff -a 2>/dev/null; echo 1234|sudo -S swapon -a 2>/dev/null"
-    )
+    # Privileged cache/swap cleanup is fail-closed: it needs operator's
+    # temporary sudo gate, never an embedded password.
+    log("EMERGENCY", "Privileged cleanup skipped (operator sudo gate)")
     log("EMERGENCY", "Done. RAM: " + str(free_ram()) + "MB")
 
 

@@ -274,6 +274,26 @@ def bluetooth_info(mac: str = "") -> dict:
 
 
 # ═══ SYNCTHING ═══
+
+def _syncthing_api_key() -> str:
+    """Syncthing API key from env or the protected secrets source.
+
+    Process-only: never logged, never returned to the model. Empty
+    string means REST is skipped and the CLI fallback is used.
+    """
+    key = os.environ.get("SYNCTHING_API_KEY", "").strip()
+    if key:
+        return key
+    secrets_file = os.path.expanduser("~/.config/fangbridge/secrets.env")
+    try:
+        with open(secrets_file, encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("SYNCTHING_API_KEY="):
+                    return line.split("=", 1)[1].strip().strip(chr(34)).strip(chr(39))
+    except OSError:
+        pass
+    return ""
+
 def sync_status() -> dict:
     """Check Syncthing status."""
     out, _, rc = _cmd(["syncthing", "cli", "status"], 5)
@@ -285,7 +305,7 @@ def sync_status() -> dict:
 
         req = urllib.request.Request(
             "http://localhost:8384/rest/system/status",
-            headers={"X-API-Key": "fangbridge"},
+            headers={"X-API-Key": _syncthing_api_key()},
         )
         with urllib.request.urlopen(req, timeout=3) as r:
             return json.loads(r.read())
@@ -300,7 +320,7 @@ def sync_folders() -> dict:
 
         req = urllib.request.Request(
             "http://localhost:8384/rest/config/folders",
-            headers={"X-API-Key": "fangbridge"},
+            headers={"X-API-Key": _syncthing_api_key()},
         )
         with urllib.request.urlopen(req, timeout=3) as r:
             folders = json.loads(r.read())

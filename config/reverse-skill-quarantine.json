@@ -1,0 +1,27 @@
+{
+  "schema": "fangbridge.reverse-skill-quarantine/1",
+  "state": "blocked",
+  "installed": false,
+  "candidates": [
+    {"id": "reverse-api-engineer", "license": "MIT dichiarato",
+     "verdict": "quarantena: HAR=SECRET, solo sito proprio/autorizzato"},
+    {"id": "mitmproxy2swagger", "license": "MIT dichiarato metadata",
+     "verdict": "preferito offline su HAR redatto, opt-in gated"},
+    {"id": "mitmproxy-mcp", "license": "MIT vari giovani",
+     "verdict": "observe, NO residente: intercept/modify/replay"},
+    {"id": "apiscope", "license": "ambiguo",
+     "verdict": "observe identita non univoca"},
+    {"id": "private-harness-anti-replay", "license": "n/a",
+     "verdict": "scartato salvo API propria autorizzata"}
+  ],
+  "gate": [
+    "autorizzazione scritta/ToS del sito target",
+    "profilo browser isolato, mai Chrome personale/loggato",
+    "HAR fuori repo permessi 600 TTL e cancellazione",
+    "redazione locale deterministica cookie/auth/body prima di ogni LLM",
+    "SECRET mai free/web/modello remoto; INTERNAL locale",
+    "client generato audit, read-only default, rate limit",
+    "attivazione per-item gate operator"
+  ],
+  "doc": "docs/250-monty-sandbox-reverse-quarantena.md"
+}

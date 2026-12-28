@@ -2820,6 +2820,53 @@
       ],
       "doc": "docs/247-web-sanitize-evening-queue.md",
       "gate": "solo --operator-ok, un running, merge manuale operator, push/deploy vietati, nessun daemon"
+    },
+    {
+      "id": "monty-sandbox",
+      "name": "Monty sandbox code-mode shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "codice modello orchestrato host-function tipizzate PUBLIC, alternativa BrowserUse bloccato",
+      "command": "scripts/fang-monty-shadow status",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 256,
+      "schema_tokens": 0,
+      "tags": [
+        "monty",
+        "sandbox",
+        "browser",
+        "code-mode",
+        "shadow"
+      ],
+      "doc": "docs/250-monty-sandbox-reverse-quarantena.md",
+      "gate": "run --operator-ok, fetch solo PUBLIC, SECRET mai, nessun mount/login/click"
+    },
+    {
+      "id": "reverse-api-quarantine",
+      "name": "Reverse API skill quarantena",
+      "state": "blocked",
+      "kind": "cli",
+      "when": "mai senza autorizzazione sito proprio e redazione HAR locale",
+      "command": "cat config/reverse-skill-quarantine.json",
+      "data_classes": [
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 0,
+      "schema_tokens": 0,
+      "tags": [
+        "reverse",
+        "mitmproxy",
+        "har",
+        "quarantena",
+        "blocked"
+      ],
+      "doc": "docs/250-monty-sandbox-reverse-quarantena.md",
+      "gate": "blocked installed=false, HAR SECRET 600 TTL, attivazione per-item operator"
     }
   ]
 }

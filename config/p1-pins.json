@@ -210,5 +210,14 @@
     "wrapper": "scripts/fang-stirling-pdf-shadow",
     "measured": "dir440MB boot33s job pdf-text 3.1s PSS436.1MiB testo corretto",
     "gate": "on-demand loopback job singolo; OCR esterni assenti"
+  },
+  "monty": {
+    "artifact": "pydantic-monty==1.7.0",
+    "license": "MIT",
+    "status": "shadow",
+    "version": "1.7.0",
+    "venv": "~/.local/share/fangbridge/p1/monty-1.7.0",
+    "wrapper": "scripts/fang-monty-shadow",
+    "doc": "docs/250-monty-sandbox-reverse-quarantena.md"
   }
 }

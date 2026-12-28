@@ -3,6 +3,16 @@
 Curated for the public snapshot. The full operational history stays in
 the private repository; phase/design documents are under `docs/`.
 
+## Unreleased — curated sync candidate, phases 248-251 (2026-12-29)
+
+- Credential hotfix (phase 251): removed embedded sudo password and
+  literal Syncthing API-key header, auth/JWT fail-closed defaults,
+  generic credential patterns in the leak scanner with negative tests.
+  History note: earlier public trees contained the embedded patterns;
+  rotation of any still-valid credential is the operator's action.
+- Monty sandbox code-mode shadow (phase 250) and reverse-API
+  quarantine registry entries (phases 248-249 analysis).
+
 ## Unreleased — curated sync candidate, phase 247 (2026-12-28)
 
 - Deterministic web sanitization (phase 247): strip hidden/script

@@ -1,22 +1,68 @@
 #!/usr/bin/env python3
-"""Secret-pattern scan for changed files (names only, never values).
+"""Secret-pattern scan for changed files (categories/files only, never values).
 
 Tracked history may contain old patterns: this gate prevents *new* ones in
-a diff.  Full-repo audit is report-only via --all (exit 0, names listed).
+a diff. Full-repo audit is report-only via --all (exit 0, names listed).
+
+Fase251: generic credential patterns added after a hardcoded sudo password
+in an ``echo ... | sudo -S`` shell string and a literal Syncthing API-key
+header passed the provider-shape-only scan and reached the public repo.
+Short/generic passwords are credentials too.
 """
 from __future__ import annotations
-import argparse, re, subprocess, sys
+import argparse, re, subprocess
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
-PATTERNS = [
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),
-    re.compile(r"AIza[0-9A-Za-z_-]{35}"),
-    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
-    re.compile(r"ghp_[A-Za-z0-9]{30,}"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
+
+# (category, pattern, applies_to_tests)
+PATTERNS: list[tuple[str, re.Pattern[str], bool]] = [
+    ("provider_key_shape", re.compile(
+        r"sk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|"
+        r"github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{30,}|"
+        r"xox[baprs]-[A-Za-z0-9-]{10,}|\bAKIA[0-9A-Z]{16}\b"), True),
+    ("private_key_block", re.compile(
+        r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"), True),
+    # echo/printf of a literal piped into sudo -S: embedded password.
+    # Templates ({password}), $VAR and empty strings are not literals.
+    ("sudo_echo_pipe", re.compile(
+        r"(?:echo|printf)\s+['\"]?(?!\{|\$)[^\s|'\"{}]+['\"]?\s*\|\s*sudo\s+-S\b"), True),
+    ("header_api_key_literal", re.compile(
+        r"(?i)[\"'](?:X-API-Key|Api-Key|X-Auth-Token)[\"']\s*:\s*"
+        r"[\"'](?!(?:your_|test[-_]|placeholder|example|xxx|\$\{|<))[^\s\"']+[\"']"), False),
+    ("authorization_literal", re.compile(
+        r"(?i)[\"']Authorization[\"']\s*:\s*[\"'](?:Bearer|Basic)\s+"
+        r"(?!(?:your_|test[-_]|placeholder|example|xxx|\$\{|<))[A-Za-z0-9._\-]{8,}[\"']"), False),
+    ("env_default_credential", re.compile(
+        r"(?i)(?:os\.environ\.get|os\.getenv|getenv)\(\s*"
+        r"[\"'][A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|TOKEN|API_KEY|AUTH|JWT|PSK)[A-Z0-9_]*[\"']"
+        r"\s*,\s*[\"'][^\"']+[\"']"), False),
+    ("shell_env_default_credential", re.compile(
+        r"\$\{[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|TOKEN|API_KEY|AUTH|JWT|PSK)"
+        r"[A-Z0-9_]*:-(?!\}|\$)[^}]+\}"), False),
+    ("url_basic_auth", re.compile(
+        r"https?://[^\s/:@{}]+:[^\s/@{}]+@"
+        r"(?!(?:[^\s/]*\.)?example(?:\.(?:com|invalid|org))?\b)"), False),
+    ("db_url_password", re.compile(
+        r"(?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://"
+        r"[^\s/:@{}]+:(?!<)[^\s/@{}]+@"), False),
+    ("jwt_literal", re.compile(
+        r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"), False),
+    ("credential_assignment", re.compile(
+        r"(?i)\b[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD)"
+        r"(?!_ENV\b)[A-Z0-9_]*\s*[:=]\s*"
+        r"[\"'](?!(?:your_|test[-_]|placeholder|example|xxx|\$\{|<|none|\"|'|"
+        r"operator|local-host))[A-Za-z0-9._\-]{16,}[\"']"), False),
 ]
 EXCLUDE = {"docs/local-network-monitor.md", "scripts/fang-leak-scan"}
+
+
+def scan_text(rel: str, text: str) -> list[str]:
+    """Categories hit in *text* for repo-relative path *rel*."""
+    is_test = rel.startswith("tests/") or "/tests/" in rel
+    return [name for name, rx, in_tests in PATTERNS
+            if (in_tests or not is_test) and rx.search(text)]
+
 
 def changed_files(ref: str) -> list[str]:
     out = subprocess.run(["git", "diff", "--name-only", ref],
@@ -27,14 +73,16 @@ def changed_files(ref: str) -> list[str]:
     files += [l.strip() for l in out.stdout.splitlines() if l.strip()]
     return sorted(set(files) - EXCLUDE)
 
+
 def tracked_files() -> list[str]:
     return sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*")
                   if p.is_file() and ".git" not in p.parts
                   and "__pycache__" not in p.parts
                   and str(p.relative_to(ROOT)) not in EXCLUDE)
 
-def scan(files: list[str]) -> list[str]:
-    hits = []
+
+def scan(files: list[str]) -> list[tuple[str, str]]:
+    hits: list[tuple[str, str]] = []
     for rel in files:
         path = ROOT / rel
         if not path.is_file() or path.stat().st_size > 2_000_000:
@@ -43,9 +91,9 @@ def scan(files: list[str]) -> list[str]:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        if any(p.search(text) for p in PATTERNS):
-            hits.append(rel)
+        hits += [(rel, cat) for cat in scan_text(rel, text)]
     return hits
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
@@ -54,10 +102,12 @@ def main() -> int:
     args = ap.parse_args()
     files = tracked_files() if args.all else changed_files(args.ref)
     hits = scan(files)
-    for hit in hits:
-        print(f"secret-pattern: {hit}")
-    print(f"scanned={len(files)} hits={len(hits)} mode={'all-report' if args.all else 'changed-gate'}")
+    for rel, cat in hits:
+        print(f"secret-pattern: {cat} {rel}")
+    print(f"scanned={len(files)} hits={len(hits)} "
+          f"mode={'all-report' if args.all else 'changed-gate'}")
     return 0 if not hits else 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

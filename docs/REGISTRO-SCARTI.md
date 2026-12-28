@@ -604,3 +604,11 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
 - FireClaw proxy: OBSERVE componente (AGPL, residente, LLM summarizer);
   pattern adottato Fase247 sanitizzazione deterministica zero-token.
 - Integrati shadow Fase247 doc247: web-sanitize, evening-queue.
+
+## Fase250 (2026-12-28) — Monty/Reverse
+
+- Browser Use run diretto: resta BLOCCATO (CPython modello non sandboxato);
+  alternativa Monty code-mode shadow doc250, host function tipizzate.
+- Reverse-API/mitmproxy skill: QUARANTENA blocked installed=false
+  (config/reverse-skill-quarantine.json), HAR=SECRET, gate doc248/250.
+- Private harness anti-replay: SCARTATO salvo API propria autorizzata.
