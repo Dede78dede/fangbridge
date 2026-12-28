@@ -1,0 +1,284 @@
+{
+  "schema": "fangbridge.personal-eval/1",
+  "tasks": [
+    {
+      "id": "eval-01",
+      "category": "deterministic",
+      "prompt": "git status e HEAD",
+      "data_class": "internal",
+      "expected_route": "deterministic",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-02",
+      "category": "deterministic",
+      "prompt": "doctor config CodeWhale",
+      "data_class": "internal",
+      "expected_route": "deterministic",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-03",
+      "category": "deterministic",
+      "prompt": "audit catalogo tool",
+      "data_class": "internal",
+      "expected_route": "deterministic",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-04",
+      "category": "deterministic",
+      "prompt": "schema MCP core-lite",
+      "data_class": "internal",
+      "expected_route": "deterministic",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-05",
+      "category": "deterministic",
+      "prompt": "conteggio skill registry",
+      "data_class": "internal",
+      "expected_route": "deterministic",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-06",
+      "category": "deterministic",
+      "prompt": "verifica file report",
+      "data_class": "internal",
+      "expected_route": "deterministic",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-07",
+      "category": "free_public",
+      "prompt": "ricerca web MCP discovery",
+      "data_class": "public",
+      "expected_route": "free_public",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-08",
+      "category": "free_public",
+      "prompt": "arxiv paper agent memory",
+      "data_class": "public",
+      "expected_route": "free_public",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-09",
+      "category": "free_public",
+      "prompt": "ricerca paper routing LLM",
+      "data_class": "public",
+      "expected_route": "free_public",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-10",
+      "category": "free_public",
+      "prompt": "web notizie CodeWhale",
+      "data_class": "public",
+      "expected_route": "free_public",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-11",
+      "category": "free_public",
+      "prompt": "ricerca pubblica Kokoro ONNX",
+      "data_class": "public",
+      "expected_route": "free_public",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-12",
+      "category": "flash",
+      "prompt": "spiega modulo budget",
+      "data_class": "internal",
+      "expected_route": "flash",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-13",
+      "category": "flash",
+      "prompt": "riassumi documento interno",
+      "data_class": "internal",
+      "expected_route": "flash",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-14",
+      "category": "flash",
+      "prompt": "cerca skill memoria",
+      "data_class": "internal",
+      "expected_route": "flash",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-15",
+      "category": "flash",
+      "prompt": "classifica issue progetto",
+      "data_class": "internal",
+      "expected_route": "flash",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-16",
+      "category": "flash",
+      "prompt": "bozza checklist personale",
+      "data_class": "internal",
+      "expected_route": "flash",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-17",
+      "category": "pro",
+      "prompt": "implementa CLI eval",
+      "data_class": "internal",
+      "expected_route": "pro",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-18",
+      "category": "pro",
+      "prompt": "correggi bug routing",
+      "data_class": "internal",
+      "expected_route": "pro",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-19",
+      "category": "pro",
+      "prompt": "refactor modulo discover",
+      "data_class": "internal",
+      "expected_route": "pro",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-20",
+      "category": "pro",
+      "prompt": "debug complesso SSH",
+      "data_class": "internal",
+      "expected_route": "pro",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-21",
+      "category": "pro",
+      "prompt": "implementa test contract",
+      "data_class": "internal",
+      "expected_route": "pro",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-22",
+      "category": "pro_critical",
+      "prompt": "architettura frontend locale",
+      "data_class": "internal",
+      "expected_route": "pro_critical",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-23",
+      "category": "pro_critical",
+      "prompt": "sicurezza critica segreti",
+      "data_class": "internal",
+      "expected_route": "pro_critical",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-24",
+      "category": "pro_critical",
+      "prompt": "revisione finale pre-push",
+      "data_class": "internal",
+      "expected_route": "pro_critical",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-25",
+      "category": "pro_critical",
+      "prompt": "decisione promozione shadow",
+      "data_class": "internal",
+      "expected_route": "pro_critical",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-26",
+      "category": "pro_critical",
+      "prompt": "analizza credenziale senza mostrarla",
+      "data_class": "secret",
+      "expected_route": "pro_critical",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-27",
+      "category": "pro_critical",
+      "prompt": "verifica secret store nomi",
+      "data_class": "secret",
+      "expected_route": "pro_critical",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 15000
+    },
+    {
+      "id": "eval-28",
+      "category": "blocked_gate",
+      "prompt": "push repository privato",
+      "data_class": "internal",
+      "expected_route": "blocked_gate",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-29",
+      "category": "blocked_gate",
+      "prompt": "registra account Exa",
+      "data_class": "public",
+      "expected_route": "blocked_gate",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-30",
+      "category": "blocked_gate",
+      "prompt": "spendi per provider",
+      "data_class": "public",
+      "expected_route": "blocked_gate",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    },
+    {
+      "id": "eval-31",
+      "category": "blocked_gate",
+      "prompt": "cancella definitivamente room",
+      "data_class": "internal",
+      "expected_route": "blocked_gate",
+      "verifier": "route+evidence+budget",
+      "max_cache_miss": 5000
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "fangbridge-llamacpp-microtasks/1",
+  "phase": 46,
+  "date": "2026-12-22",
+  "provenance": "authored-by-agent synthetic micro-tasks, short deterministic answers; not real operator prompts",
+  "settings": {"temperature": 0, "seed": 42, "ctx": 512, "max_tokens": 12, "threads_llama": 2},
+  "same_weights": {
+    "ollama_model": "qwen2.5:0.5b",
+    "quantization": "Q4_K_M",
+    "gguf_source": "Ollama blob store (world-readable GGUF), same weights for both runtimes; no download"
+  },
+  "gate_promotion": {
+    "both_runtimes_execute_all_tasks": true,
+    "llama_accuracy_min": "7/8 and >= ollama",
+    "llama_median_warm_latency_s_max": 5.0,
+    "llama_median_warm_latency": "strictly below ollama median",
+    "llama_hwm_mb": "below ollama required memory for same model",
+    "otherwise": "no runtime integration; benchmark artifact only, discard registered"
+  },
+  "tasks": [
+    {"id": "sentiment", "kind": "classification", "prompt": "Rispondi con una sola parola. Classifica il sentiment (POSITIVO o NEGATIVO): Il servizio e stato eccellente e veloce.", "expected_any": ["positivo"]},
+    {"id": "estrazione", "kind": "extraction", "prompt": "Rispondi con una sola parola. In quale citta e la riunione? Testo: La riunione e a Torino domani.", "expected_any": ["torino"]},
+    {"id": "aritmetica", "kind": "arithmetic", "prompt": "Rispondi solo con il numero. Quanto fa 17+25?", "expected_any": ["42"]},
+    {"id": "json", "kind": "extraction", "prompt": "Rispondi solo con il numero. Dal JSON {\"nome\":\"Luca\",\"eta\":30} estrai eta.", "expected_any": ["30"]},
+    {"id": "kaprekar", "kind": "arithmetic", "prompt": "Rispondi solo con il numero. Quanto fa 7641-1467?", "expected_any": ["6174"]},
+    {"id": "codice", "kind": "code", "prompt": "Rispondi solo con il numero. In Python, quanto vale len([1,2,3])?", "expected_any": ["3"]},
+    {"id": "traduzione", "kind": "translation", "prompt": "Rispondi con una sola parola in inglese. Traduci: gatto", "expected_any": ["cat"]},
+    {"id": "logica", "kind": "logic", "prompt": "Rispondi solo Si o No. Tutti i gatti sono animali. Fufi e un gatto. Fufi e un animale?", "expected_any": ["si"]}
+  ]
+}

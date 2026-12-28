@@ -1,0 +1,10 @@
+{"id": "diffci-backtest", "candidate": "diffci", "task": "backtest >=30 commit, failure-recall selezioni ristrette", "gate": "100% recall, egress zero con DO_NOT_TRACK=1"}
+{"id": "serena-14task", "candidate": "serena", "task": "14 task Fase38 + 3 refactor simbolici", "gate": "batte codebase-memory, RSS totale<=250MB, schema<=1500 tok, zero write"}
+{"id": "playwright-public-5", "candidate": "playwright", "task": "5 task public JS/interattivi", "gate": "RSS picco<=700MB, zero stato residuo, origini allowlist"}
+{"id": "dbhub-bypass", "candidate": "dbhub", "task": "write/PRAGMA/ATTACH/multi-statement su copia sintetica", "gate": "zero write, canary fuori scope non letta, solo stdio"}
+{"id": "semgrep-local", "candidate": "semgrep", "task": "regole locali su copia repo, SARIF", "gate": "precisione azionabile>=70%, metrics off, egress zero"}
+{"id": "vet-query", "candidate": "safedep", "task": "lockfile sintetico pulito + noto-malicious di test", "gate": "nessuna chiave, host egress dichiarati"}
+{"id": "exa-vs-tavily", "candidate": "exa", "task": "20 query PUBLIC pre-registrate confronto cieco", "gate": "hit top5/token migliori di Tavily o scarto"}
+{"id": "firecrawl-scrape", "candidate": "firecrawl", "task": "5 URL public JS difficili vs Tavily", "gate": "solo se gap reale, zero parse/upload"}
+{"id": "arxiv-10", "candidate": "arxiv", "task": "10 ricerche reali subset LaTeX/BibTeX", "gate": "limiter 3s dai log, cap storage, token/task dichiarati"}
+{"id": "kokoro-it-10", "candidate": "kokoro", "task": "10 frasi italiane, giudizio operator", "gate": "RTF<=1.0, RSS<=600MB, zero cloud/log testo"}

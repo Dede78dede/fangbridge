@@ -3,14 +3,6 @@
   "components": [],
   "metadata": {
     "component": {
-      "copyright": "Copyright 2026 Andrea",
-      "licenses": [
-        {
-          "license": {
-            "id": "Apache-2.0"
-          }
-        }
-      ],
       "name": "fangbridge",
       "type": "application",
       "version": "8.0.0"

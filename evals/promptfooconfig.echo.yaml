@@ -1,0 +1,15 @@
+# Smoke config Promptfoo con provider echo integrato (offline, zero costi).
+# Serve solo a verificare un'installazione Promptfoo futura; le regressioni
+# vere sono in promptfooconfig.yaml (provider script locale).
+description: FangBridge smoke echo (Fase 34)
+providers:
+  - id: echo
+    label: echo-offline
+prompts:
+  - "{{input}}"
+tests:
+  - description: echo-smoke
+    vars: {input: "fangbridge-eval-ok"}
+    assert:
+      - type: contains
+        value: "fangbridge-eval-ok"

@@ -1,0 +1,236 @@
+{
+ "cases": [
+  {
+   "acceptable": [
+    "THM-4DIGIT-6174",
+    "METRIC-6174"
+   ],
+   "id": "q01",
+   "query": "costante 6174 quattro cifre punto fisso"
+  },
+  {
+   "acceptable": [
+    "THM-3DIGIT-495",
+    "METRIC-495"
+   ],
+   "id": "q02",
+   "query": "numeri a tre cifre convergono a 495"
+  },
+  {
+   "acceptable": [
+    "THM-REPDIGIT-ZERO",
+    "DEF-REPDIGIT"
+   ],
+   "id": "q03",
+   "query": "cifre tutte uguali repdigit dove finiscono zero"
+  },
+  {
+   "acceptable": [
+    "THM-MOD-B-MINUS-1"
+   ],
+   "id": "q04",
+   "query": "divisibilita per base meno uno modulo"
+  },
+  {
+   "acceptable": [
+    "THM-BASE10-NONPRIME-AFTER-FIRST-STEP",
+    "CONN-PRIMES-MOD9"
+   ],
+   "id": "q05",
+   "query": "dopo il primo passo niente numeri primi base 10"
+  },
+  {
+   "acceptable": [
+    "THM-FINITE-EVENTUAL-CYCLE",
+    "DEF-CYCLE"
+   ],
+   "id": "q06",
+   "query": "sistema finito prima o poi entra in un ciclo"
+  },
+  {
+   "acceptable": [
+    "THM-CANONICAL-COUNT",
+    "METRIC-CANONICAL-STATES-D4-B10"
+   ],
+   "id": "q07",
+   "query": "quanti stati canonici formula combinatoria stelle e barre"
+  },
+  {
+   "acceptable": [
+    "DEF-KAP-ROUTINE"
+   ],
+   "id": "q08",
+   "query": "definizione routine sottrazione cifre ordinate discendenti ascendenti"
+  },
+  {
+   "acceptable": [
+    "DEF-FIXED-WIDTH"
+   ],
+   "id": "q09",
+   "query": "perche servono gli zeri iniziali larghezza fissa"
+  },
+  {
+   "acceptable": [
+    "DEF-BASIN",
+    "DEF-ATTRACTOR"
+   ],
+   "id": "q10",
+   "query": "bacino di attrazione insieme stati che raggiungono attrattore"
+  },
+  {
+   "acceptable": [
+    "DEF-FUNCTIONAL-GRAPH"
+   ],
+   "id": "q11",
+   "query": "grafo funzionale ogni nodo un solo successore"
+  },
+  {
+   "acceptable": [
+    "DEF-QUOTIENT-STATE",
+    "DEF-CANONICAL-STATE"
+   ],
+   "id": "q12",
+   "query": "quoziente per multiset permutazioni stesse cifre equivalenti"
+  },
+  {
+   "acceptable": [
+    "DEF-STOPPING-TIME"
+   ],
+   "id": "q13",
+   "query": "tempo di arresto passi per raggiungere attrattore"
+  },
+  {
+   "acceptable": [
+    "METRIC-MAX-DEPTH-D4"
+   ],
+   "id": "q14",
+   "query": "profondita massima quattro cifre base dieci passi"
+  },
+  {
+   "acceptable": [
+    "T2",
+    "CONN-ODD-BASES-PROJECTIVE"
+   ],
+   "id": "q15",
+   "query": "basi dispari raddoppio proiettivo coniugazione"
+  },
+  {
+   "acceptable": [
+    "T3",
+    "I2",
+    "C2",
+    "CONN-ODD-BASES-PRIMES"
+   ],
+   "id": "q16",
+   "query": "lunghezza massima cicli terminali basi dispari primi"
+  },
+  {
+   "acceptable": [
+    "T4",
+    "I3",
+    "DEF-ENTROPY-FUNNEL"
+   ],
+   "id": "q17",
+   "query": "entropia che decade monotona ipotesi"
+  },
+  {
+   "acceptable": [
+    "T5"
+   ],
+   "id": "q18",
+   "query": "spettro quantistico caotico speculativo"
+  },
+  {
+   "acceptable": [
+    "T1",
+    "DEF-LIFECYCLE-POLINOMIAL",
+    "DEF-LIFECYCLE-POLYNOMIAL"
+   ],
+   "id": "q19",
+   "query": "polinomio ciclo di vita fattorizzazione canonica"
+  },
+  {
+   "acceptable": [
+    "DEF-KSG"
+   ],
+   "id": "q20",
+   "query": "geometria spettrale KSG definizione operativa mancante"
+  },
+  {
+   "acceptable": [
+    "DEF-GAP-FEATURES"
+   ],
+   "id": "q21",
+   "query": "feature di gap differenze tra cifre"
+  },
+  {
+   "acceptable": [
+    "DEF-CANTORIAN-OPERATOR"
+   ],
+   "id": "q22",
+   "query": "operatore cantoriano definizione formale richiesta"
+  },
+  {
+   "acceptable": [
+    "DEF-NUMBER-CIRCLES",
+    "CONN-POLAR-NUMBER-CIRCLES"
+   ],
+   "id": "q23",
+   "query": "number circles visualizzazione geometria polare"
+  },
+  {
+   "acceptable": [
+    "HYP-PI-PHI-RANDOM",
+    "CONN-PI-PHI-DIGIT-SOURCES"
+   ],
+   "id": "q24",
+   "query": "blocchi pi phi sorgenti casuali espansioni decimali"
+  },
+  {
+   "acceptable": [
+    "HYP-GAUSSIAN-KAP",
+    "HYP-COMPLEX-VIS"
+   ],
+   "id": "q25",
+   "query": "variante gaussiana numeri complessi ipotesi speculativa"
+  },
+  {
+   "acceptable": [
+    "METRIC-MU1"
+   ],
+   "id": "q26",
+   "query": "firma spettrale mu_1 non verificata"
+  },
+  {
+   "acceptable": [
+    "CONN-ENTROPY-MARKOV"
+   ],
+   "id": "q27",
+   "query": "processi markoviani teoria informazione entropia connessione"
+  },
+  {
+   "acceptable": [
+    "CONN-GRAPH-LAPLACIAN"
+   ],
+   "id": "q28",
+   "query": "spettri laplaciani grafo funzionale connessione speculativa"
+  },
+  {
+   "acceptable": [
+    "TAB-VERIFICATION-STATUSES"
+   ],
+   "id": "q29",
+   "query": "significato stati verifica verified claimed speculative tabella"
+  },
+  {
+   "acceptable": [
+    "THM-4DIGIT-6174"
+   ],
+   "id": "q30",
+   "query": "THM-4DIGIT-6174"
+  }
+ ],
+ "gate_recall_at_5": 0.8,
+ "note": "Fase 45: 30 query authored-by-agent (bias dichiarato) parafrasate dai titoli/statement dell'archivio Kaprekar F4.6; acceptable = chunk che rispondono correttamente. Gate roadmap: recall@5 >= 0.80 con baseline FTS5+simboli. Non sono query reali di operator: promozione piena richiede query reali/shadow.",
+ "schema": "fangbridge.kaprekar-rag-queries/1"
+}

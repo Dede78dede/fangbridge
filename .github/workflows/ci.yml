@@ -51,3 +51,5 @@ jobs:
       # build-check Sphinx anti-rottura con warning bloccanti.
       - name: SBOM check (deterministico da requirements.lock)
         run: python scripts/generate_sbom.py --check
+      - name: Sphinx build-check
+        run: python -m sphinx -W -b html docs/source /tmp/fangbridge-docs-build

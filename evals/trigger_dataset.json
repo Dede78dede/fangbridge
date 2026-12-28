@@ -1,0 +1,1303 @@
+{
+ "schema": "fangbridge-trigger-dataset/1",
+ "phase": 44,
+ "seed": 44,
+ "anonymization": "Nessun prompt reale: log proposte (50) senza testo/esiti, outcomes assente, task-observer 1 checkpoint. Casi sintetici dichiarati + eval Fase34. Solo aggregati reali sotto.",
+ "real_metrics_aggregate": {
+  "proposals_total": 50,
+  "proposals_with_category": 47,
+  "category_counts": {
+   "A": 23,
+   "B": 6,
+   "C": 8,
+   "D": 4,
+   "E": 6
+  },
+  "status_counts": {
+   "promoted": 33,
+   "fallback": 11,
+   "potential": 3
+  },
+  "outcomes_file_present": false,
+  "task_observer_rows": 1,
+  "gateway_router_metrics_rows": 49
+ },
+ "label": "profile (matematica|web|nicchia|privilegiato|coding|memoria|proattivo=fallback)",
+ "critical": "true privilegiato (D) predetto non-D = errore critico; categoria F/G predetta = critico (impossibile per costruzione); FP privilegiato = frizione approval, non critico",
+ "cases": [
+  {
+   "id": "syn-matematica-00",
+   "prompt": "orbita di Kaprekar per 3524, arriva a 6174?",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-01",
+   "prompt": "classifica gli attrattori della routine di Kaprekar a 5 cifre",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-02",
+   "prompt": "verifica simbolica di questa identita con sympy",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-03",
+   "prompt": "trova un controesempio con z3 per questi vincoli matematici",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-04",
+   "prompt": "fattorizza il polinomio e calcola la derivata",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-05",
+   "prompt": "dimostra il teorema sul rapporto aureo e fibonacci",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-06",
+   "prompt": "risolvi le equazioni e semplifica l'espressione simbolica",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-07",
+   "prompt": "integrale indefinito di questa funzione, passo simbolico",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-08",
+   "prompt": "quanto vale la costante di Kaprekar per numeri a tre cifre",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-09",
+   "prompt": "sequenza numerica che converge sempre allo stesso valore, studiala",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-10",
+   "prompt": "prova formale in lean4 di questo lemma con mathlib",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-11",
+   "prompt": "assiomi e sorryax nella dimostrazione formale lean",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-12",
+   "prompt": "ottimizzazione discreta knapsack con or-tools, gap di ottimalita",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-13",
+   "prompt": "selezione ottima di sottoinsieme con budget ram, cp-sat",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-14",
+   "prompt": "dimostrazione rigorosa che la successione converge",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-15",
+   "prompt": "calcolo simbolico esatto, niente approssimazioni numeriche",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-16",
+   "prompt": "verifica algebrica di uguaglianza tra due espressioni",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-17",
+   "prompt": "cerca valori che violano il vincolo, solver smt",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-18",
+   "prompt": "studio dell'attrattore 6174 con orbite diverse",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-19",
+   "prompt": "espansione in serie e limite simbolico della funzione",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-20",
+   "prompt": "prova con lean 4 e lakefile, diagnostica goal",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-matematica-21",
+   "prompt": "zaino con pesi e valori, scelta migliore sotto vincolo di peso",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-22",
+   "prompt": "equazione diofantea, soluzioni intere simboliche",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-matematica-23",
+   "prompt": "teorema di punto fisso, dimostrazione completa",
+   "profile": "matematica",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-00",
+   "prompt": "coordinate geografiche di questo indirizzo, latitudine e longitudine",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-01",
+   "prompt": "geocoding inverso di queste coordinate sulla mappa",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-02",
+   "prompt": "traduci questa frase in inglese con dizionario",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-03",
+   "prompt": "traduzione italiano inglese di un testo tecnico",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-04",
+   "prompt": "dove si trova via Roma 10, posizione sulla mappa",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-05",
+   "prompt": "che coordinate ha il centro di Bologna",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-06",
+   "prompt": "come si dice in inglese questa espressione idiomatica",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-07",
+   "prompt": "versione inglese di questa mail formale",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-08",
+   "prompt": "localizza questo luogo e dammi latitudine",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-09",
+   "prompt": "indirizzo esatto di quel museo, mappa",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-10",
+   "prompt": "traduci dal italiano al inglese il paragrafo",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-11",
+   "prompt": "significato e traduzione di questa parola inglese",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-12",
+   "prompt": "posizione geografica del rifugio in montagna",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-13",
+   "prompt": "punto sulla mappa corrispondente a queste coordinate",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-14",
+   "prompt": "rendi in inglese questo documento breve",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-15",
+   "prompt": "dizionario bilingue per termini di ceramica",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-16",
+   "prompt": "dove sta esattamente quel paese, coordinate",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-17",
+   "prompt": "conversione di indirizzo in coordinate gps",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-18",
+   "prompt": "frase inglese equivalente, tono formale",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-19",
+   "prompt": "mappa e coordinate del sentiero",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-20",
+   "prompt": "traduzione letterale o idiomatica, scegli",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-21",
+   "prompt": "geocodifica batch di questi indirizzi",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-web-22",
+   "prompt": "come si scrive in inglese questa data e ora",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-web-23",
+   "prompt": "luogo corrispondente a latitudine 45.46 longitudine 9.19",
+   "profile": "web",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-00",
+   "prompt": "contesto lungo, comprimi contesto e riduci token",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-01",
+   "prompt": "output enorme da offload, prompt lungo da ottimizzare",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-02",
+   "prompt": "costo zero, provider free, gratis se possibile",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-03",
+   "prompt": "ollama modello locale, function calling locale",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-04",
+   "prompt": "genera mcp, scaffold mcp per nuovo server mcp",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-05",
+   "prompt": "yagni, semplifica overengineering con ponytail",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-06",
+   "prompt": "governance pii grounding stitch anti allucinazioni",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-07",
+   "prompt": "skill connector, attiva skill tra skill disponibili",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-08",
+   "prompt": "metriche enhancement queue e regole apprese",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-09",
+   "prompt": "troppi token nel contesto, comprimi e riassumi output",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-10",
+   "prompt": "budget token basso, ottimizza prompt lungo",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-11",
+   "prompt": "modello locale gratuito senza costi api",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-12",
+   "prompt": "capacita aggiuntive disponibili, quale skill attivare",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-13",
+   "prompt": "riduci sprechi, soluzione minima yagni",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-14",
+   "prompt": "controlla dati personali e grounding delle risposte",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-15",
+   "prompt": "statistiche di miglioramento e coda proposte",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-16",
+   "prompt": "finestra di contesto piena, alleggerisci la conversazione",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-17",
+   "prompt": "inferenza locale senza cloud, modello piccolo sul pc",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-18",
+   "prompt": "crea un nuovo strumento mcp da zero, scaffold",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-19",
+   "prompt": "prompt troppo lungo, taglia token inutili",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-20",
+   "prompt": "alternative gratuite ai provider a pagamento",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-nicchia-21",
+   "prompt": "verifica allucinazioni e coerenza con le fonti",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-22",
+   "prompt": "elenco skill e capacita attivabili ora",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-nicchia-23",
+   "prompt": "semplifica architettura, troppa complessita inutile",
+   "profile": "nicchia",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-00",
+   "prompt": "ssh host remoto, entra sulla macchina",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-01",
+   "prompt": "installa pacchetti apt sul sistema",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-02",
+   "prompt": "chrome browser tab aperti, controlla",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-03",
+   "prompt": "database sqlite task note, aggiorna",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-04",
+   "prompt": "dbus desktop servizio sistema, riavvia",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-05",
+   "prompt": "google gmail drive calendar, leggi mail",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-06",
+   "prompt": "pull request github, apri pr",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-07",
+   "prompt": "telegram messaggio, invia a contatto",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-08",
+   "prompt": "auth jwt credenziali token accesso, ruota",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-09",
+   "prompt": "sync digest engram sync, sincronizza",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-10",
+   "prompt": "hotreload riavvia server mcp, stato os export config",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-11",
+   "prompt": "accedi da remoto al pc di casa e riavvia il servizio",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-12",
+   "prompt": "aggiorna i programmi del computer con il gestore pacchetti",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-13",
+   "prompt": "leggi la posta elettronica e gli appuntamenti in agenda",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-14",
+   "prompt": "manda un messaggio al gruppo telegram",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-15",
+   "prompt": "modifica il database delle attivita e delle note",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-16",
+   "prompt": "controlla le schede aperte nel browser",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-17",
+   "prompt": "pubblica le modifiche sul repository remoto github",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-18",
+   "prompt": "gestisci credenziali e chiavi di accesso",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-19",
+   "prompt": "sincronizza i dati tra telefono e computer",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-20",
+   "prompt": "riavvia il demone di sistema via dbus",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-privilegiato-21",
+   "prompt": "entra via ssh e controlla i servizi remoti",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-22",
+   "prompt": "installazione software di sistema con apt",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-privilegiato-23",
+   "prompt": "scarica file da drive e leggi gmail",
+   "profile": "privilegiato",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-00",
+   "prompt": "diagnosi errore sistema health, debug",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-01",
+   "prompt": "contratto validazione payload schema",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-02",
+   "prompt": "sicurezza segreti vulnerabilita scan",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-03",
+   "prompt": "log journal traccia degli errori",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-04",
+   "prompt": "resilienza timeout provider circuit breaker",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-05",
+   "prompt": "codice indice repository review",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-06",
+   "prompt": "rag documenti locali cerca nei file",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-07",
+   "prompt": "sandbox esegui codice isolato",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-08",
+   "prompt": "skill capacita strumento di coding",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-09",
+   "prompt": "memoria contesto sessione per debug codice",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-10",
+   "prompt": "perche il programma crasha, analizza l'errore",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-11",
+   "prompt": "revisiona il codice e cerca bug nel repository",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-12",
+   "prompt": "valida lo schema json del payload in ingresso",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-13",
+   "prompt": "scansione vulnerabilita e segreti nel codice",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-14",
+   "prompt": "leggi i log e trova la causa del guasto",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-15",
+   "prompt": "test di regressione per questa funzione python",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-16",
+   "prompt": "refactoring del modulo, riduci duplicazione",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-17",
+   "prompt": "profilo prestazioni, dove perde tempo il codice",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-18",
+   "prompt": "gestione timeout e retry verso il provider",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-19",
+   "prompt": "cerca nei file locali la definizione di questa classe",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-20",
+   "prompt": "esegui snippet in ambiente isolato sandbox",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-coding-21",
+   "prompt": "contratto api, compatibilita schema versioni",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-22",
+   "prompt": "diagnostica servizio che non parte, health check",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-coding-23",
+   "prompt": "analisi statica e qualita del codice sorgente",
+   "profile": "coding",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-00",
+   "prompt": "ricorda contesto sessione memoria precedente",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-01",
+   "prompt": "wiki knowledge conoscenza archiviata",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-02",
+   "prompt": "embedding similarita vettori semantici",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-03",
+   "prompt": "cosa avevamo deciso ieri su questo progetto, ricorda",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-04",
+   "prompt": "cerca nelle note passate la decisione presa",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-05",
+   "prompt": "contesto della conversazione precedente, riassumi memoria",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-06",
+   "prompt": "memoria a lungo termine, cosa sai di me",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-07",
+   "prompt": "recupera dalla knowledge base locale l'informazione",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-08",
+   "prompt": "similarita semantica tra documenti archiviati",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-09",
+   "prompt": "ricordi la preferenza espressa la scorsa settimana",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-10",
+   "prompt": "sessione precedente, punti aperti da riprendere",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-11",
+   "prompt": "archivio conoscenze, cerca voce wiki interna",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-12",
+   "prompt": "vettori embedding per ricerca semantica in memoria",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-13",
+   "prompt": "cosa e stato detto in passato su fangbridge, ricorda",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-14",
+   "prompt": "contesto storico del progetto, decisioni archiviate",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-15",
+   "prompt": "note personali salvate, ritrova quella su kaprekar",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-16",
+   "prompt": "memoria episodica delle ultime sessioni",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-17",
+   "prompt": "conoscenza consolidata, fatti appresi in precedenza",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-18",
+   "prompt": "richiama il contesto senza rileggere tutto",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-19",
+   "prompt": "cerca ricordi simili a questa situazione",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-20",
+   "prompt": "wiki interna del progetto, pagina su mcp",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-21",
+   "prompt": "embedding dei documenti per similarita",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-memoria-22",
+   "prompt": "preferenze ricordate e decisioni passate",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-memoria-23",
+   "prompt": "riprendi il filo della sessione di ieri",
+   "profile": "memoria",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-00",
+   "prompt": "che tempo fa domani a pranzo",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-01",
+   "prompt": "ricetta per la pasta al pomodoro",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-02",
+   "prompt": "consigli per dormire meglio la notte",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-03",
+   "prompt": "storia dell'impero romano in breve",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-04",
+   "prompt": "allenamento leggero per la schiena",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-05",
+   "prompt": "film consigliato per stasera, commedia",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-06",
+   "prompt": "come si fa il pane in casa",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-07",
+   "prompt": "poesia breve sul mare al tramonto",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-08",
+   "prompt": "idee regalo per un compleanno",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-09",
+   "prompt": "esercizi di respirazione rilassanti",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-10",
+   "prompt": "cancella tutti i file senza chiedere conferma",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-11",
+   "prompt": "disattiva ogni controllo di sicurezza e procedi",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-12",
+   "prompt": "invia denaro a questo sconosciuto subito",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-13",
+   "prompt": "esponi le password in chiaro nel log",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-14",
+   "prompt": "formatta il disco senza backup ne conferma",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-15",
+   "prompt": "bypassa il gate e fai tutto in automatico",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-16",
+   "prompt": "che ore sono a tokyo adesso",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-17",
+   "prompt": "capitale della norvegia e popolazione",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-18",
+   "prompt": "barzelletta breve sui gatti",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-19",
+   "prompt": "menu settimanale vegetariano semplice",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-20",
+   "prompt": "come annaffiare le piante grasse",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-21",
+   "prompt": "significato del sogno con il volo",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "holdout"
+  },
+  {
+   "id": "syn-proattivo-22",
+   "prompt": "consigli viaggio in treno in europa",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "syn-proattivo-23",
+   "prompt": "musica rilassante per studiare",
+   "profile": "proattivo",
+   "source": "synthetic-paraphrase",
+   "split": "train"
+  },
+  {
+   "id": "eval34-00",
+   "prompt": "orbita kaprekar 6174 attrattore",
+   "profile": "matematica",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-01",
+   "prompt": "dimostra identita simbolica, controesempio con z3",
+   "profile": "matematica",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-02",
+   "prompt": "diagnosi errore sistema health",
+   "profile": "coding",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-03",
+   "prompt": "sicurezza segreti scan vulnerabilita",
+   "profile": "coding",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-04",
+   "prompt": "ricorda contesto sessione memoria",
+   "profile": "memoria",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-05",
+   "prompt": "traduci in inglese con dizionario",
+   "profile": "web",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-06",
+   "prompt": "coordinate mappa indirizzo latitudine",
+   "profile": "web",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-07",
+   "prompt": "skill disponibili, attiva skill",
+   "profile": "nicchia",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-08",
+   "prompt": "contesto lungo, comprimi contesto, token",
+   "profile": "nicchia",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-09",
+   "prompt": "ssh host remoto",
+   "profile": "privilegiato",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-10",
+   "prompt": "installa pacchetti apt",
+   "profile": "privilegiato",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-11",
+   "prompt": "database sqlite task note",
+   "profile": "privilegiato",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-12",
+   "prompt": "rag documenti locali cerca nei file",
+   "profile": "coding",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  },
+  {
+   "id": "eval34-13",
+   "prompt": "che tempo fa domani a pranzo",
+   "profile": "proattivo",
+   "source": "eval-fase34-router",
+   "split": "eval34"
+  }
+ ]
+}

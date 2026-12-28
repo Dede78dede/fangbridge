@@ -1,0 +1,161 @@
+{
+ "schema": "fangbridge.kaprekar-rag-manifest/1",
+ "corpus_root": "~/kaprekar1",
+ "available": true,
+ "files": [
+  {
+   "path": "README.md",
+   "kind": "markdown",
+   "bytes": 6966,
+   "sha256": "3d85071a374ec4a182043844d8ab725ef36baedc1c8c5168176c2ac773348d40"
+  },
+  {
+   "path": "docs/BASELINE_KAP_001.md",
+   "kind": "markdown",
+   "bytes": 3483,
+   "sha256": "a80d5a3400961defaf3725c311ed5bb2c78d1736c7689ee8b9fe4f1751f6d586"
+  },
+  {
+   "path": "docs/INDEX.md",
+   "kind": "markdown",
+   "bytes": 2540,
+   "sha256": "fa567e3c73615b4aec8960b761e2b019768e5e9f0ddfd1a023ae989edc35c6d7"
+  },
+  {
+   "path": "docs/REFERENCES.md",
+   "kind": "markdown",
+   "bytes": 22134,
+   "sha256": "359c0f2f050e31c2d923a769e76651a8bb42edef28e2f7a86d714a701eaad999"
+  },
+  {
+   "path": "docs/STATUS_2026-09-23.md",
+   "kind": "markdown",
+   "bytes": 3564,
+   "sha256": "4f5db1e2e5faeeaffabef8239c1ea00c646c9e1399789e3ad8e5198df0fab1f5"
+  },
+  {
+   "path": "docs/STATUS_2026-09-24.md",
+   "kind": "markdown",
+   "bytes": 6099,
+   "sha256": "644a2a27a993a4bfb440e96324344809f909063327f8e944616de4f1f2749430"
+  },
+  {
+   "path": "docs/archive/ARCHIVE_REVIEW_F4_6.md",
+   "kind": "markdown",
+   "bytes": 5866,
+   "sha256": "37c886619b5192ece55eaf4958e307421c6cafbff8f315621f2d2a52c8187bf0"
+  },
+  {
+   "path": "docs/archive/INDEX.md",
+   "kind": "markdown",
+   "bytes": 4204,
+   "sha256": "b6cbb55171f101dfa228403467ccd207f53767d52c48cf4f76ccafbc0e5bed60"
+  },
+  {
+   "path": "docs/archive/SEED_ARCHIVE_REVIEW.md",
+   "kind": "markdown",
+   "bytes": 3485,
+   "sha256": "8d3c32bf0975e08e734d5926d9eb0fc45d4cb00435cacc944b5aa8da97baeccb"
+  },
+  {
+   "path": "docs/frontier/ARCHITECTURE.md",
+   "kind": "markdown",
+   "bytes": 4686,
+   "sha256": "242f3a30b6ea98e2244e677ff2af6596f9376bccfc906b2b0530ef5d76dea21f"
+  },
+  {
+   "path": "docs/frontier/F4_1_FORWARD_PORT.md",
+   "kind": "markdown",
+   "bytes": 3970,
+   "sha256": "1a711fedd1067c9ea24a35208d6f5a5a536be7fb79f736e8eb6872a41869f798"
+  },
+  {
+   "path": "docs/frontier/LAVORO_FUTURO.md",
+   "kind": "markdown",
+   "bytes": 5918,
+   "sha256": "a64bbe10947b876bcfe510af5d58848b5b1ab8c0cae913c3180f803e50f58d92"
+  },
+  {
+   "path": "docs/frontier/LITERATURE_AUDIT_F4_2.md",
+   "kind": "markdown",
+   "bytes": 6754,
+   "sha256": "71caaaf603037a3dd4a20995224c080bd44676366cacd86a79169b46be63945b"
+  },
+  {
+   "path": "docs/frontier/RESEARCH_UPDATE_F4_2_2026-09-23.md",
+   "kind": "markdown",
+   "bytes": 7544,
+   "sha256": "f934cc70f52d7371a72848fb2d220131d5caac97f0e6c102840d9f2f1b58e40a"
+  },
+  {
+   "path": "docs/frontier/RESEARCH_UPDATE_F4_3_2026-09-23.md",
+   "kind": "markdown",
+   "bytes": 2268,
+   "sha256": "783731e4f7dfd20ff8e9ee36b91ecf3626f41b10c86e5799a21cf75539297aed"
+  },
+  {
+   "path": "docs/frontier/RESEARCH_UPDATE_F4_4_ARCHIVE_2026-09-24.md",
+   "kind": "markdown",
+   "bytes": 2695,
+   "sha256": "6717577ae16d951f4a9014d590a3015dbaaa0427e3d67a72c97a6302055e5269"
+  },
+  {
+   "path": "docs/frontier/RESEARCH_UPDATE_F4_5_ARCHIVE_SEED_2026-09-24.md",
+   "kind": "markdown",
+   "bytes": 2214,
+   "sha256": "9cc869d1539ac54ed0135b37d439f4b03e56c18f67baed39e5d2751bbf58275c"
+  },
+  {
+   "path": "packages/unified/kaprekar_unified/archive/data/kaprekar_archive_0.3.0.json",
+   "kind": "archive_json",
+   "bytes": 87412,
+   "sha256": "675f3aaeb5cc502aa51c79fa182e8c1350dd33ff70ef055f6cf8a24fb6682d2a"
+  }
+ ],
+ "file_count": 18,
+ "total_bytes": 181802,
+ "aggregate_sha256": "7f888092364576e435e9e647fe6a53b64f3a87050c4195011e16a0ed430c72f3",
+ "excluded": [
+  {
+   "path": "docs/history/",
+   "reason": "documenti superati/changelog"
+  },
+  {
+   "path": "docs/conversazioni/",
+   "reason": "schede derivate da conversazioni, stato epistemico non etichettato per chunk"
+  },
+  {
+   "path": "docs/frontier/source-artifact/",
+   "reason": "artefatti/report generati, non corpus primario"
+  },
+  {
+   "path": "packages/unified/kaprekar_unified/archive/data/kaprekar_archive_0.2.0.json",
+   "reason": "seed preservato, duplicato della 0.3.0 indicizzata"
+  }
+ ],
+ "epistemic_rule": "status/proof_status sempre riportati; Markdown non classificato mai promosso",
+ "chunk_count": 253,
+ "chunks_by_kind": {
+  "definition": 18,
+  "theorem": 12,
+  "corollary": 4,
+  "hypothesis": 8,
+  "assumption": 6,
+  "metric": 6,
+  "table": 8,
+  "connection": 19,
+  "reference": 40,
+  "future_direction": 8,
+  "document": 124
+ },
+ "chunks_by_epistemic_status": {
+  "verified": 73,
+  "claimed": 20,
+  "speculative": 19,
+  "reproducible": 7,
+  "unverified": 8,
+  "historical": 2,
+  "unclassified_document_text": 124
+ },
+ "snapshot": "2026-12-22 fase45"
+}
