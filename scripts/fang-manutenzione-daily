@@ -134,6 +134,87 @@ def free_pool_maintenance(env, dry):
          "out": (r.stdout or r.stderr).strip()[:200]})
     return 0, 0, 1
 
+def provider_onboarding_maintenance(env, dry):
+    """Fase233: Regolo trial check locale + Pollinations coda notturna.
+
+    Nessun nuovo timer: gira nella manutenzione daily esistente. Coda
+    Pollinations vuota = nessuna rete. Trial non iniziato/scaduto = solo
+    log locale, nessun auto-paid. Max 3 task, pacing 45s nel modulo.
+    """
+    name = "provider-onboarding-fase233"
+    if dry:
+        log({"passo": name, "esito": "dry-run", "cmd": "maintenance_check max3"})
+        return 1, 0, 0
+    code = (
+        f"import sys, json\n"
+        f"sys.path.insert(0, {str(BASE / 'src')!r})\n"
+        "from fangbridge.provider_onboarding import maintenance_check\n"
+        "print(json.dumps(maintenance_check(max_items=3), ensure_ascii=False))\n"
+    )
+    t0 = time.time()
+    try:
+        r = subprocess.run(["python3", "-c", code], capture_output=True, text=True,
+                           timeout=600, env=env, cwd=str(BASE))
+    except subprocess.TimeoutExpired:
+        log({"passo": name, "esito": "timeout", "secondi": 600})
+        return 0, 0, 1
+    try:
+        res = json.loads((r.stdout or "").strip() or "{}")
+    except json.JSONDecodeError:
+        res = {}
+    elapsed = round(time.time() - t0, 1)
+    if r.returncode == 0 and res:
+        poll = res.get("pollinations_night") or {}
+        trial = res.get("regolo_trial") or {}
+        log({"passo": name, "esito": "ok", "regolo_trial": trial.get("status"),
+             "pollinations": poll.get("status"),
+             "processed": poll.get("processed"), "queue_len": poll.get("queue_len"),
+             "secondi": elapsed})
+        return 1, 0, 0
+    log({"passo": name, "esito": "errore", "rc": r.returncode,
+         "secondi": elapsed, "out": (r.stdout or r.stderr).strip()[:200]})
+    return 0, 0, 1
+
+
+def provider_doc_maintenance(env, dry):
+    """Fase235: doc234 provider aggiornato/alert, locale zero-token.
+
+    Fingerprint sorgenti, scadenze/TTL, chiavi per nome; blocco generato
+    doc234 aggiornato solo se cambia materiale. Nessuna rete/spesa.
+    """
+    name = "provider-doc-fase235"
+    if dry:
+        log({"passo": name, "esito": "dry-run", "cmd": "provider_doc check apply"})
+        return 1, 0, 0
+    code = (
+        f"import sys, json\n"
+        f"sys.path.insert(0, {str(BASE / 'src')!r})\n"
+        "from fangbridge.provider_doc_maintenance import check\n"
+        "print(json.dumps(check(apply=True), ensure_ascii=False))\n"
+    )
+    t0 = time.time()
+    try:
+        r = subprocess.run(["python3", "-c", code], capture_output=True, text=True,
+                           timeout=120, env=env, cwd=str(BASE))
+    except subprocess.TimeoutExpired:
+        log({"passo": name, "esito": "timeout", "secondi": 120})
+        return 0, 0, 1
+    try:
+        res = json.loads((r.stdout or "").strip() or "{}")
+    except json.JSONDecodeError:
+        res = {}
+    elapsed = round(time.time() - t0, 1)
+    if r.returncode == 0 and res.get("status") == "ok":
+        log({"passo": name, "esito": "ok", "doc_updated": res.get("doc_updated"),
+             "changed_sources": res.get("changed_sources"),
+             "alerts_new": [a.get("id") for a in res.get("alerts_new", [])],
+             "alerts_repeated": res.get("alerts_repeated"),
+             "critical": res.get("critical"), "secondi": elapsed})
+        return 1, 0, 0
+    log({"passo": name, "esito": "errore", "rc": r.returncode,
+         "secondi": elapsed, "out": (r.stdout or r.stderr).strip()[:200]})
+    return 0, 0, 1
+
 
 def main():
     dry = "--dry-run" in sys.argv
@@ -178,6 +259,14 @@ def main():
     ok += mo
     skip += ms
     fail += mf
+    po, ps, pf = provider_onboarding_maintenance(env, dry)
+    ok += po
+    skip += ps
+    fail += pf
+    do, ds, df = provider_doc_maintenance(env, dry)
+    ok += do
+    skip += ds
+    fail += df
     log({"evento": "fine", "ok": ok, "saltati": skip, "errori": fail})
     return 0 if fail == 0 else 1
 

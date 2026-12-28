@@ -467,6 +467,30 @@
       "state": "shadow",
       "detail": "Fasi224-226 superficie frozen one-in-one-out residente KPI ledger decisioni docs vivi6 link-check archive gate operator",
       "doc": "docs/224-226-governance-kpi-docs-vivi.md"
+    },
+    {
+      "id": "munito-provider",
+      "state": "shadow",
+      "detail": "Fase233 Munito EU free1M/day modello DeepSeek V4.1 Flash chiave assente registrazione operator telefono verificato no carta shadow PUBLIC",
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"
+    },
+    {
+      "id": "regolo-provider",
+      "state": "shadow",
+      "detail": "Fase233 Regolo Italia trial30gg1M/day dichiarato chiave assente timer non iniziato stop scadenza nessun auto-paid shadow PUBLIC",
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"
+    },
+    {
+      "id": "kilo-provider",
+      "state": "shadow",
+      "detail": "Fase233 Kilo anonimo catalogo482 free19 modello pinnato recursive/flint-v1.1:free eval2/4 usage697 cost0 latenza2.4-9.3s PUBLIC pubblicabile shadow",
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"
+    },
+    {
+      "id": "pollinations-night",
+      "state": "shadow",
+      "detail": "Fase233 Pollinations Classic anonimo coda notturna manutenzione daily max3 pacing45s cap100/giorno probe1 OK PUBLIC pubblicabile shadow",
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"
     }
   ],
   "date": "2026-12-28",

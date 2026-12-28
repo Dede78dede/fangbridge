@@ -2325,6 +2325,104 @@
       ],
       "doc": "docs/224-226-governance-kpi-docs-vivi.md",
       "gate": "shadow; frozen manutenzione reversibile; archive/pubblico gate operator"
+    },
+    {
+      "id": "munito-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider free EU shadow PUBLIC Munito DeepSeek Flash chiave operator da registrare telefono verificato",
+      "command": "scripts/fang-provider-shadow register --provider munito; scripts/fang-provider-shadow status --provider munito",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "munito",
+        "free",
+        "eu",
+        "provider",
+        "shadow",
+        "public"
+      ],
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md",
+      "gate": "registrazione operator no carta telefono verificato; chiave file600; PUBLIC only; spare capacity breaker; promozione outcome+gate operator",
+      "name": "Munito provider free EU shadow"
+    },
+    {
+      "id": "regolo-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider trial Italia EU shadow PUBLIC Regolo 30 giorni timer dopo chiave operator",
+      "command": "scripts/fang-provider-shadow register --provider regolo; scripts/fang-provider-shadow trial --action status",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "trial",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "regolo",
+        "trial",
+        "italy",
+        "eu",
+        "provider",
+        "shadow",
+        "public"
+      ],
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md",
+      "gate": "signup operator no carta; timer30gg parte solo chiave presente+conferma; scadenza stop nessun auto-paid; PUBLIC only",
+      "name": "Regolo provider trial EU shadow"
+    },
+    {
+      "id": "kilo-provider",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "provider anonimo free shadow PUBLIC pubblicabile Kilo modello pinnato recursive flint",
+      "command": "scripts/fang-provider-shadow status --provider kilo; scripts/fang-provider-shadow eval --live --provider kilo",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "kilo",
+        "free",
+        "anonymous",
+        "provider",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md",
+      "gate": "solo PUBLIC pubblicabile; upstream puo loggare/trainare; mai Auto Free eval; modello pinnato; promozione outcome+gate operator",
+      "name": "Kilo provider anonimo shadow"
+    },
+    {
+      "id": "pollinations-night",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "task lenti notturni PUBLIC pubblicabile Pollinations Classic anonimo coda manutenzione daily",
+      "command": "scripts/fang-provider-shadow queue --action list; scripts/fang-provider-shadow queue --action enqueue < prompt.txt",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 40,
+      "schema_tokens": 0,
+      "tags": [
+        "pollinations",
+        "free",
+        "anonymous",
+        "night",
+        "queue",
+        "shadow",
+        "public-publishable"
+      ],
+      "doc": "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md",
+      "gate": "solo PUBLIC pubblicabile; 45s spacing cap100/giorno max3 manutenzione; mai x402/pagato; coda vuota nessuna rete",
+      "name": "Pollinations coda notturna shadow"
     }
   ]
 }

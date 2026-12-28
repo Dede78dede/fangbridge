@@ -841,3 +841,23 @@ VRAM, local-host CPU 3,3 GB inadatta) e Sarashina scartata per decisione
 operator (solo residenti Giappone, non GDPR/EU, training use); nessuna
 registrazione/chiave/wiring, nessun componente/catalogo aggiunto.
 Catalogo97 componenti78 doc230.
+
+## Fase233 provider EU/anonimi Munito Regolo Kilo Pollinations (2026-12-28)
+Munito EU free1M/day chiave assente registrazione operator telefono no carta; Regolo Italia trial30gg chiave assente timer not_started stop scadenza no auto-paid; Kilo anonimo modello pinnato recursive/flint-v1.1:free probe200 usage71 cost0 PUBLIC pubblicabile; Pollinations coda notturna manutenzione daily max3 pacing45s cap100 PUBLIC pubblicabile; AI Horde scartata volontari. Catalogo101 componenti82 passport19 doc233.
+
+Componenti Fase233: munito-provider regolo-provider kilo-provider pollinations-night.
+
+## Fase234 provider free token tabella completa (2026-12-28)
+Tabella completa provider free token FangBridge/CodeWhale: attivi/live,
+shadow con chiave o anonimi, opt-in, Munito/Regolo in attesa chiave
+operator, scartati/blocked con motivi; limiti e modelli da config/catalogo/
+passport verificati, valori segreti mai registrati. Catalogo101
+componenti82 passport19 doc234.
+
+## Fase235 provider doc manutenzione daily alert (2026-12-28)
+Doc234 tenuto aggiornato: check locale zero-token nella manutenzione
+daily 04:30, fingerprint sorgenti, scadenze Inferway pack2027-01-25 e
+Regolo trial, TTL passport, verified_on45d, chiavi Munito/Regolo/Baseten
+per nome, unknown saldo/quota; blocco generato doc234 solo a cambiamento
+materiale, alert dedup stato600 fuori repo, nessun nuovo timer/spesa.
+Catalogo101 componenti82 passport19 doc235.

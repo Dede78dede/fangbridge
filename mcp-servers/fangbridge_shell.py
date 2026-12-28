@@ -104,12 +104,13 @@ def shell_status() -> dict:
     except Exception:
         active = "?"
     try:
-        rm = subprocess.run(
-            'free -m | grep Mem | awk \'{print $3"/"$2" MB"}\'',
-            shell=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
+        mem = {}
+        with open("/proc/meminfo") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 2 and parts[0] in ("MemTotal:", "MemAvailable:"):
+                    mem[parts[0]] = int(parts[1]) // 1024
+        rm = f"{mem['MemTotal:'] - mem['MemAvailable:']}/{mem['MemTotal:']} MB"
     except Exception:
         rm = "?"
     return {

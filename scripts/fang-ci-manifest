@@ -3,7 +3,7 @@
 
 Classifica ogni tests/test_*.py: in_ci gate/coverage, categoria
 euristica dichiarata (critical/behavior/historical/slow_flaky/
-obsolete), lotto1 critico hermetico verificato su local-host. generate
+obsolete), lotti1-3 hermetici verificati su local-host (lotto3 Fase236). generate
 riscrive config/ci-test-manifest.json da ci.yml; check fallisce se
 manifest e ci.yml divergono o un test non e classificato.
 """
@@ -26,6 +26,10 @@ BATCH2 = [
     "test_gateway_push.py", "test_integration_gateway_fallback.py",
     "test_router_advanced.py", "test_router_async.py",
     "test_router_final3.py", "test_router_learn.py", "test_router_more.py",
+]
+BATCH3 = [
+    "test_breaker_states.py", "test_compaction.py",
+    "test_concurrent.py", "test_autonomy.py",
 ]
 CRITICAL = ("executor", "router", "policy", "catalog", "atlas",
             "budget", "security", "secret", "sandbox", "lazy",
@@ -69,7 +73,7 @@ def build_manifest(root: Path = ROOT) -> dict:
             "category": classify(name),
             "in_ci_gate": name in gate,
             "in_ci_coverage": name in coverage,
-            "batch": 1 if name in BATCH1 else 2 if name in BATCH2 else None,
+            "batch": 1 if name in BATCH1 else 2 if name in BATCH2 else 3 if name in BATCH3 else None,
         }
     from collections import Counter
     return {
@@ -89,6 +93,7 @@ def build_manifest(root: Path = ROOT) -> dict:
         },
         "batch1_critical": BATCH1,
         "batch2_critical": BATCH2,
+        "batch3_behavior": BATCH3,
         "tests": entries,
     }
 

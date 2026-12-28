@@ -7,6 +7,8 @@ TUI can request credentials; they're decrypted in-memory only.
 
 import base64
 import hashlib
+import hmac
+import tempfile
 import json
 import os
 from typing import Optional
@@ -20,60 +22,70 @@ try:
 
     HAS_AES = True
 except Exception:
-    try:
-
-        HAS_FERNET = True
-        HAS_AES = False
-    except Exception:
-        HAS_AES = False
-        HAS_FERNET = False
+    HAS_AES = False
 
 
-def _derive_key(master_password: str, salt: bytes = None) -> tuple:
+PBKDF2_ITERATIONS = 600000
+LEGACY_PBKDF2_ITERATIONS = 100000
+
+
+def _derive_key(master_password: str, salt: bytes = None, iterations: int = PBKDF2_ITERATIONS) -> tuple:
     """Derive a 256-bit key from master password using PBKDF2."""
     if salt is None:
         salt = os.urandom(16)
     key = hashlib.pbkdf2_hmac(
-        "sha256", master_password.encode(), salt, 100000, dklen=32
+        "sha256", master_password.encode(), salt, iterations, dklen=32
     )
     return key, salt
 
 
 def _encrypt(plaintext: str, master_password: str) -> str:
-    """Encrypt plaintext with AES-256-GCM."""
+    """Encrypt with AES-256-GCM; fail closed without cryptography AES."""
+    if not HAS_AES:
+        raise ImportError("Install cryptography: pip install cryptography")
     key, salt = _derive_key(master_password)
     nonce = os.urandom(12)
-
-    if HAS_AES:
-        aesgcm = AESGCM(key)
-        ciphertext = aesgcm.encrypt(nonce, plaintext.encode(), None)
-        # Format: base64(salt + nonce + ciphertext)
-        return base64.b64encode(salt + nonce + ciphertext).decode()
-    elif HAS_FERNET:
-        from cryptography.fernet import Fernet
-
-        f = Fernet(base64.urlsafe_b64encode(key))
-        return f.encrypt(plaintext.encode()).decode()
-    else:
-        raise ImportError("Install cryptography: pip install cryptography")
+    ciphertext = AESGCM(key).encrypt(nonce, plaintext.encode(), None)
+    # fb1:<iterations>:base64(salt+nonce+ciphertext)
+    return f"fb1:{PBKDF2_ITERATIONS}:" + base64.b64encode(salt + nonce + ciphertext).decode()
 
 
 def _decrypt(encrypted: str, master_password: str) -> str:
-    """Decrypt ciphertext."""
-    raw = base64.b64decode(encrypted)
-    key, _ = _derive_key(master_password, raw[:16])
-
-    if HAS_AES:
-        salt, nonce, ciphertext = raw[:16], raw[16:28], raw[28:]
-        aesgcm = AESGCM(key)
-        return aesgcm.decrypt(nonce, ciphertext, None).decode()
-    elif HAS_FERNET:
-        from cryptography.fernet import Fernet
-
-        f = Fernet(base64.urlsafe_b64encode(key))
-        return f.decrypt(encrypted.encode()).decode()
-    else:
+    """Decrypt fb1 format; legacy bare base64 (100k PBKDF2) still readable."""
+    if not HAS_AES:
         raise ImportError("Install cryptography: pip install cryptography")
+    iterations = LEGACY_PBKDF2_ITERATIONS
+    payload = encrypted.strip()
+    if payload.startswith("fb1:"):
+        _, iter_s, payload = payload.split(":", 2)
+        iterations = int(iter_s)
+        if not 100000 <= iterations <= 5000000:
+            raise ValueError("invalid PBKDF2 iterations")
+    raw = base64.b64decode(payload, validate=True)
+    if len(raw) < 16 + 12 + 16:
+        raise ValueError("ciphertext too short")
+    salt, nonce, ciphertext = raw[:16], raw[16:28], raw[28:]
+    key, _ = _derive_key(master_password, salt, iterations)
+    return AESGCM(key).decrypt(nonce, ciphertext, None).decode()
+
+
+def _atomic_write_600(path: str, text: str) -> None:
+    """Write owner-only file atomically (temp in same dir + os.replace)."""
+    directory = os.path.dirname(path)
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".tmp-")
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        os.replace(tmp, path)
+        os.chmod(path, 0o600)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 # ═══ Credential Store ═══
@@ -92,9 +104,7 @@ def _load_store(master_password: str) -> dict:
 def _save_store(data: dict, master_password: str):
     """Encrypt and save the credential store."""
     encrypted = _encrypt(json.dumps(data), master_password)
-    os.makedirs(os.path.dirname(CREDS_FILE), exist_ok=True)
-    with open(CREDS_FILE, "w") as f:
-        f.write(encrypted)
+    _atomic_write_600(CREDS_FILE, encrypted)
 
 
 def _verify_master(master_password: str) -> bool:
@@ -102,16 +112,18 @@ def _verify_master(master_password: str) -> bool:
     if not os.path.exists(MASTER_HASH_FILE):
         # First time: store the hash
         key, salt = _derive_key(master_password)
-        with open(MASTER_HASH_FILE, "w") as f:
-            f.write(base64.b64encode(salt + key).decode())
+        _atomic_write_600(MASTER_HASH_FILE, base64.b64encode(salt + key).decode())
         return True
 
     with open(MASTER_HASH_FILE) as f:
         stored = base64.b64decode(f.read())
 
     salt, stored_key = stored[:16], stored[16:]
-    key, _ = _derive_key(master_password, salt)
-    return key == stored_key
+    for iterations in (PBKDF2_ITERATIONS, LEGACY_PBKDF2_ITERATIONS):
+        key, _ = _derive_key(master_password, salt, iterations)
+        if hmac.compare_digest(key, stored_key):
+            return True
+    return False
 
 
 # ═══ Public API ═══

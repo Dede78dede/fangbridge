@@ -2,16 +2,16 @@
  "schema": "fangbridge.ci-test-manifest/1",
  "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotto1+lotto2 critici hermetici verdi su local-host 2026-12-28",
  "counts": {
-  "total": 364,
-  "in_ci_any": 125,
-  "in_ci_gate": 85,
-  "in_ci_coverage": 115,
-  "outside_ci": 239,
+  "total": 367,
+  "in_ci_any": 132,
+  "in_ci_gate": 92,
+  "in_ci_coverage": 122,
+  "outside_ci": 235,
   "categories": {
    "behavior": 209,
    "slow_flaky": 14,
    "critical": 53,
-   "historical": 84,
+   "historical": 87,
    "obsolete": 4
   }
  },
@@ -43,6 +43,12 @@
   "test_router_learn.py",
   "test_router_more.py"
  ],
+ "batch3_behavior": [
+  "test_breaker_states.py",
+  "test_compaction.py",
+  "test_concurrent.py",
+  "test_autonomy.py"
+ ],
  "tests": {
   "test_acceptance_v7.py": {
    "category": "behavior",
@@ -70,9 +76,9 @@
   },
   "test_autonomy.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 3
   },
   "test_autonomy_85.py": {
    "category": "behavior",
@@ -118,9 +124,9 @@
   },
   "test_breaker_states.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 3
   },
   "test_bridge_85.py": {
    "category": "behavior",
@@ -208,9 +214,9 @@
   },
   "test_compaction.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 3
   },
   "test_compaction_85.py": {
    "category": "behavior",
@@ -226,9 +232,9 @@
   },
   "test_concurrent.py": {
    "category": "behavior",
-   "in_ci_gate": false,
-   "in_ci_coverage": false,
-   "batch": null
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": 3
   },
   "test_config.py": {
    "category": "behavior",
@@ -879,6 +885,24 @@
    "batch": null
   },
   "test_fase230_registro_scarti.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase233_provider_eu_anonimi.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase235_provider_doc_maintenance.py": {
+   "category": "historical",
+   "in_ci_gate": true,
+   "in_ci_coverage": true,
+   "batch": null
+  },
+  "test_fase236_shell_mcp_system.py": {
    "category": "historical",
    "in_ci_gate": true,
    "in_ci_coverage": true,

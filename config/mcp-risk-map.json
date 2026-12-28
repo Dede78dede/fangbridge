@@ -11,7 +11,7 @@
    "helper": 1,
    "network": 47
   },
-  "shell_true_modules": 37,
+  "shell_true_modules": 36,
   "sudo_modules": 9
  },
  "ruff_baseline": {
@@ -481,7 +481,8 @@
    "risk": "system",
    "data_class_max": "internal",
    "privileges": [
-    "subprocess"
+    "subprocess",
+    "fs_write"
    ],
    "signals": {
     "shell_true": false,
@@ -489,7 +490,7 @@
     "subprocess": true,
     "os_system": false,
     "network": false,
-    "write": false,
+    "write": true,
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
@@ -895,14 +896,16 @@
   "fangbridge_credentials.py": {
    "risk": "system",
    "data_class_max": "secret_local_only",
-   "privileges": [],
+   "privileges": [
+    "fs_write"
+   ],
    "signals": {
     "shell_true": false,
     "sudo": false,
     "subprocess": false,
     "os_system": false,
     "network": false,
-    "write": false,
+    "write": true,
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
@@ -2851,13 +2854,12 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
     "network_egress",
     "fs_write",
     "env_secret_names_only"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,

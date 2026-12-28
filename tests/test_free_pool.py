@@ -264,8 +264,8 @@ def test_config_real_file_loads_and_validates():
     cfg = load_config("config/free-pool.toml")
     assert cfg.enabled is True
     assert cfg.paid_fallback is False
-    assert len(cfg.aliases) == 7
-    assert len(cfg.providers) == 10
+    assert len(cfg.aliases) == 9  # Fase233 +public-night-slow
+    assert len(cfg.providers) == 17  # Fase233 Munito Regolo Kilo Pollinations
     assert cfg.aliases[Alias.PUBLIC_SECOND_OPINION] == (
         "ovh-anon-120b", "openrouter-free", "nvidia-lightning", "zai-flash", "cohere-trial")
 

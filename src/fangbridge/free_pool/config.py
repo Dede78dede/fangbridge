@@ -85,6 +85,7 @@ def load_config(path: str | os.PathLike[str] = DEFAULT_CONFIG_PATH) -> PoolConfi
             timeout_s=float(spec.get("timeout_s", 30.0)),
             max_context_tokens=_int_or_none(spec.get("max_context_tokens")),
             data_collection=(str(spec["data_collection"]) if spec.get("data_collection") else None),
+            chat_path=str(spec.get("chat_path", "/chat/completions")),
         )
         validate_provider(provider)
         providers[pname] = provider

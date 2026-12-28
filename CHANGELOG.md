@@ -19,6 +19,22 @@ the private repository; phase/design documents are under `docs/`.
   runtime state, ledger/raw outcomes, account balances, home-network
   documents, third-party skills or personal automations synced.
 
+## Unreleased — curated sync candidate, phases 202-230 (2026-12-28)
+
+- Lane allocator with promoted PUBLIC/INTERNAL cells, capability
+  passport, unified ledger, Atlas disk cache, CI test manifest and
+  nightly/test-select tooling (nightly workflow manual-only,
+  schedule pending operator choice),
+  MCP risk map, Python 3.12-3.14 matrix, footprint/safe-mode,
+  governance/KPI and living docs, observable resident budget.
+- Third-party attribution corrected: vendored htmx 1.9.12 under
+  Zero-Clause BSD (0BSD) in `THIRD_PARTY_NOTICES.md`; complete
+  deterministic SBOM (dev lock, extras, Rust crates, CI actions,
+  Lean toolchain, vendored htmx).
+- Provider discards registered (AirLLM, Sarashina); no credentials,
+  runtime state, ledger/raw outcomes, account balances, home-network
+  documents, third-party skills or personal automations synced.
+
 ## Unreleased — public snapshot candidate (2026-12-28)
 
 - First curated public candidate built by allowlist from the private

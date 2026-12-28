@@ -182,5 +182,55 @@ max_context_tokens = 1048576
 verified_on = "2026-12-28"
 # crediti iniziali workspace importo non pubblicato: saldo/budget Enforce da console operator
 # pricing models API 2026-12-28: input 0.13 USD/M output 0.26 USD/M cached 0.028 USD/M
+[providers.munito-free]
+model = "deepseek-ai/deepseek-v4.1-flash-1017"
+base_url = "https://api.eu.munito.ai/inference/v1"
+api_key_env = "MUNITO_API_KEY"
+free = true
+max_data_class = "public"
+max_context_tokens = 256000
+timeout_s = 60.0
+[providers.munito-free.quota]
+rpm = 2
+tpd = 1000000
+verified_on = "2026-12-28"
+# EU ZDR/no-training dichiarati; telefono verificato, nessuna carta; spare capacity 429/503
+[providers.regolo-trial]
+model = "Llama-3.3-70B-Instruct"
+base_url = "https://api.regolo.ai/v1"
+api_key_env = "REGOLO_API_KEY"
+free = false
+max_data_class = "public"
+timeout_s = 60.0
+[providers.regolo-trial.quota]
+tpd = 1000000
+verified_on = "2026-12-28"
+# trial 30gg no carta: free=false finche timer operator attivo, mai auto-paid dopo scadenza
+[providers.kilo-free-anon]
+model = "recursive/flint-v1.1:free"
+base_url = "https://ai-gateway.kilo.ai/api/v1"
+free = true
+max_data_class = "public"
+max_context_tokens = 262144
+timeout_s = 60.0
+[providers.kilo-free-anon.quota]
+rpm = 3
+verified_on = "2026-12-28"
+# anonimo 200/h/IP dichiarato; upstream puo loggare/trainare: solo PUBLIC pubblicabile, modello pinnato
+[providers.pollinations-night]
+model = "openai-fast"
+base_url = "https://text.pollinations.ai"
+chat_path = "/openai"
+free = true
+max_data_class = "public"
+max_context_tokens = 4000
+timeout_s = 90.0
+[providers.pollinations-night.quota]
+rpm = 1
+rpd = 100
+verified_on = "2026-12-28"
+# Classic anonimo 45s/100giorno; cache/community: solo PUBLIC pubblicabile, mai x402
 [aliases.shadow-public-eval]
-providers = ["inferway-free", "malibu-free", "baseten-credits"]
+providers = ["inferway-free", "malibu-free", "baseten-credits", "munito-free", "kilo-free-anon", "pollinations-night"]
+[aliases.public-night-slow]
+providers = ["pollinations-night"]

@@ -5,7 +5,7 @@
     "buildDefinition": {
       "buildType": "fangbridge:scripts/generate_sbom.py",
       "externalParameters": {
-        "git_commit": "84cd6c654c3b4fc78a6a41e42ec038b1fa79fdda",
+        "git_commit": "4cc9541",
         "git_dirty": false,
         "level": "SLSA Build L1 (locale, non firmata)"
       },
@@ -53,7 +53,7 @@
         "id": "fangbridge-local"
       },
       "metadata": {
-        "invocationId": "f8d94ae5-dbe3-556f-8ae4-eea0b442c2c6",
+        "invocationId": "a3fa7552-3dae-57e9-839e-cc5a66d9da9f",
         "startedOn": "2026-12-28T00:00:00+00:00"
       }
     }

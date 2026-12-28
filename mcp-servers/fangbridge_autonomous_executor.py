@@ -53,7 +53,8 @@ def run_tentacle(name: str, tool: str, args: dict, timeout: int = 30) -> dict:
                 resp = json.loads(line)
                 if "result" in resp:
                     return {"name": name, "status": "ok", "data": json.loads(resp["result"]["content"][0]["text"])}
-            except: pass
+            except (json.JSONDecodeError, KeyError, IndexError, TypeError):
+                continue
         return {"name": name, "status": "error", "reason": r.stderr[:100] or "no output"}
     except subprocess.TimeoutExpired:
         return {"name": name, "status": "timeout"}
@@ -130,8 +131,12 @@ def execute_plan() -> dict:
         "results": results,
     }
 
-    with open(RESULTS_FILE, 'w') as f:
+    os.makedirs(os.path.dirname(RESULTS_FILE), exist_ok=True)
+    tmp = RESULTS_FILE + ".tmp"
+    with open(tmp, "w") as f:
         json.dump(output, f, indent=2)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, RESULTS_FILE)
 
     return output
 

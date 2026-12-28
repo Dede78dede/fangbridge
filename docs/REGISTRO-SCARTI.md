@@ -544,3 +544,12 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
   (account Italia/EU non eleggibile), condizioni non GDPR/EU e uso dei
   dati per training. Riattivazione solo eleggibilita EU/Italia e
   no-training/GDPR verificati + gate operator. Doc230.
+
+## Fase233 (2026-12-28) — AI Horde scartata
+
+- AI Horde: SCARTATA per decisione operator. Prompt processati su
+  macchine di volontari e operatori potenzialmente in grado di
+  accedervi; coda anonima a priorita minima, modelli/worker variabili
+  inquinano eval/outcome. Nessuna registrazione, chiave o wiring,
+  nemmeno per test PUBLIC. Riattivazione solo privacy verificabile,
+  modello pinnato e gate operator. Doc233.

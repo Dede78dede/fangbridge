@@ -255,7 +255,7 @@ class FreePool:
         key = _env_value(p.api_key_env)
         if key:
             headers["Authorization"] = "Bearer " + key
-        url = _resolve_base_url(p).rstrip("/") + "/chat/completions"
+        url = _resolve_base_url(p).rstrip("/") + p.chat_path
         req = urllib.request.Request(url, data=body, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as r:

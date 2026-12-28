@@ -1,0 +1,62 @@
+# Fase235: manutenzione documento provider (docs/234).
+# Solo nomi env, mai valori. Check locale nella manutenzione daily 04:30,
+# zero rete/token, nessun nuovo timer, nessun auto-paid/registrazione.
+document = "docs/234-provider-free-token-tabella-completa.md"
+state_path = "~/.local/state/fangbridge/provider-doc-maintenance.json"
+secrets_path = "~/.config/fangbridge/secrets.env"
+passport_file = "config/capability-passports.json"
+free_pool_file = "config/free-pool.toml"
+passport_alert_days = 3
+verified_max_age_days = 45
+alert_cooldown_days = 7
+sources = [
+  "config/free-pool.toml",
+  "config/tool-catalog.json",
+  "config/component-state.json",
+  "config/capability-passports.json",
+  "config/manus-shadow.toml",
+  "config/math-formal.toml",
+  "config/provider-doc-maintenance.toml",
+  "docs/REGISTRO-SCARTI.md",
+]
+
+[[deadlines]]
+id = "inferway-pack-20m"
+provider = "inferway"
+label = "Inferway pack regalo 20M"
+date = "2027-01-25"
+alert_days = [30, 14, 7, 1]
+action = "usare solo task PUBLIC utili entro scadenza, senza forzare consumo; poi aggiornare doc234"
+
+[[key_checks]]
+provider = "Munito AI"
+env = "MUNITO_API_KEY"
+alert_if_missing = true
+action = "registrazione operator telefono verificato EU no carta, chiave file600, eval shadow PUBLIC"
+
+[[key_checks]]
+provider = "Regolo.ai"
+env = "REGOLO_API_KEY"
+alert_if_missing = true
+action = "registrazione operator trial30g no carta, chiave file600, avvio timer con conferma"
+
+[[key_checks]]
+provider = "Baseten"
+env = "BASETEN_API_KEY"
+alert_if_missing = true
+action = "chiave attesa presente; se assente verificare fonte segreti"
+
+[[unknowns]]
+id = "baseten-saldo-budget"
+label = "Baseten saldo crediti/carta assente/Enforce budget UNKNOWN"
+action = "conferma console operator; solo Model APIs, mai dedicated/training"
+
+[[unknowns]]
+id = "axle-wolfram-quota"
+label = "Quota AXLE/Wolfram UNKNOWN"
+action = "verificare solo se uso reale lo richiede"
+
+[[unknowns]]
+id = "manus-credit-usage"
+label = "Manus credit_usage non esposto API"
+action = "cap locali ledger restano controllo principale"

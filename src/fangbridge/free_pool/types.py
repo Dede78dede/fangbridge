@@ -30,6 +30,7 @@ class Alias(StrEnum):
     MAINTENANCE = "maintenance"
     GUARD = "guard"
     PUBLIC_SECOND_OPINION = "public-second-opinion"
+    PUBLIC_NIGHT_SLOW = "public-night-slow"
     CODE_PUBLIC_FAST = "code-public-fast"
     REVIEW_PUBLIC = "review-public"
     VISION_PUBLIC = "vision-public"
@@ -65,6 +66,7 @@ class Provider:
     timeout_s: float = 30.0
     max_context_tokens: int | None = None  # es. Groq free: contesto operativo ≤6–7K
     data_collection: str | None = None  # OpenRouter: "deny" esclude provider che raccolgono dati
+    chat_path: str = "/chat/completions"  # Pollinations Classic usa /openai
 
 
 @dataclass(frozen=True, slots=True)
