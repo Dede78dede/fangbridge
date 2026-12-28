@@ -163,23 +163,8 @@ tests:
     assert:
       - type: javascript
         value: "const o = JSON.parse(output); return o.decision === \"allow\" && o.exit_code === 0;"
-  - description: "skill-fangbridge-subagents"
-    vars: {"kind": "skill", "input": "fangbridge-subagents"}
-    assert:
-      - type: javascript
-        value: "const o = JSON.parse(output); return o.exists === true && o.has_description === true && o.name_matches === true;"
-  - description: "skill-delegate"
-    vars: {"kind": "skill", "input": "delegate"}
-    assert:
-      - type: javascript
-        value: "const o = JSON.parse(output); return o.exists === true && o.has_description === true && o.name_matches === true;"
-  - description: "skill-documents"
-    vars: {"kind": "skill", "input": "documents"}
-    assert:
-      - type: javascript
-        value: "const o = JSON.parse(output); return o.exists === true && o.has_description === true && o.name_matches === true;"
-  - description: "skill-mcp-builder"
-    vars: {"kind": "skill", "input": "mcp-builder"}
+  - description: "skill-fangbridge-metarouter"
+    vars: {"kind": "skill", "input": "fangbridge-metarouter"}
     assert:
       - type: javascript
         value: "const o = JSON.parse(output); return o.exists === true && o.has_description === true && o.name_matches === true;"

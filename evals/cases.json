@@ -346,38 +346,8 @@
                 "has_description": true,
                 "name_matches": true
             },
-            "id": "skill-fangbridge-subagents",
-            "input": "fangbridge-subagents",
-            "kind": "skill"
-        },
-        {
-            "expect": {
-                "exists": true,
-                "has_description": true,
-                "name_matches": true
-            },
-            "id": "skill-delegate",
-            "input": "delegate",
-            "kind": "skill"
-        },
-        {
-            "expect": {
-                "exists": true,
-                "has_description": true,
-                "name_matches": true
-            },
-            "id": "skill-documents",
-            "input": "documents",
-            "kind": "skill"
-        },
-        {
-            "expect": {
-                "exists": true,
-                "has_description": true,
-                "name_matches": true
-            },
-            "id": "skill-mcp-builder",
-            "input": "mcp-builder",
+            "id": "skill-fangbridge-metarouter",
+            "input": "fangbridge-metarouter",
             "kind": "skill"
         }
     ],
