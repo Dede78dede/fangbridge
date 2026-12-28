@@ -11,21 +11,21 @@
    "helper": 1,
    "network": 47
   },
-  "shell_true_modules": 33,
+  "shell_true_modules": 30,
   "sudo_modules": 9
  },
  "ruff_baseline": {
   "E722": 181,
-  "S602": 111,
-  "note": "ratchet 2026-12-28: scende solo"
+  "S602": 95,
+  "note": "ratchet Fase252 Batch A: scende solo"
  },
  "quality_baseline_system": {
   "modules": 27,
   "ruff_E722": 41,
-  "ruff_S602": 55,
-  "mypy_errors": 244,
+  "ruff_S602": 39,
+  "mypy_errors": 200,
   "mypy_files_with_errors": 16,
-  "note": "Fase221 ratchet moduli system: scende solo"
+  "note": "Fase252 ratchet moduli system: scende solo"
  },
  "modules": {
   "audit_multilevel.py": {
@@ -101,11 +101,10 @@
    "risk": "system",
    "data_class_max": "internal",
    "privileges": [
-    "subprocess",
-    "shell_true"
+    "subprocess"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,
@@ -114,7 +113,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "claw_ssh.py": {
    "risk": "system",
@@ -132,7 +131,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "codebase_memory_subset.py": {
    "risk": "write_local",
@@ -289,7 +288,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_agent_bridge.py": {
    "risk": "write_local",
@@ -331,7 +330,8 @@
    "privileges": [
     "subprocess",
     "network_egress",
-    "fs_write"
+    "fs_write",
+    "env_secret_names_only"
    ],
    "signals": {
     "shell_true": false,
@@ -340,10 +340,12 @@
     "os_system": false,
     "network": true,
     "write": true,
-    "env_secret_names": []
+    "env_secret_names": [
+     "SYNCTHING_API_KEY"
+    ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_apt.py": {
    "risk": "system",
@@ -363,7 +365,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_arxiv.py": {
    "risk": "network",
@@ -381,7 +383,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_audit.py": {
    "risk": "read_only",
@@ -397,7 +399,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_auth.py": {
    "risk": "system",
@@ -456,7 +458,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_auto_discovery.py": {
    "risk": "write_local",
@@ -510,7 +512,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_background_launcher.py": {
    "risk": "write_local",
@@ -548,7 +550,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_briefing_md.py": {
    "risk": "write_local",
@@ -609,11 +611,10 @@
    "risk": "system",
    "data_class_max": "internal",
    "privileges": [
-    "subprocess",
-    "shell_true"
+    "subprocess"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,
@@ -622,7 +623,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_circuit_breaker.py": {
    "risk": "read_only",
@@ -638,7 +639,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_cli_orchestrator.py": {
    "risk": "write_local",
@@ -674,7 +675,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_code_agent.py": {
    "risk": "system",
@@ -699,7 +700,7 @@
     ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_code_quality.py": {
    "risk": "read_only",
@@ -715,7 +716,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_codebase_map.py": {
    "risk": "read_only",
@@ -731,7 +732,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_codegraph.py": {
    "risk": "read_only",
@@ -747,7 +748,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_codewhale_analyst.py": {
    "risk": "write_local",
@@ -819,7 +820,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_consciousness.py": {
    "risk": "write_local",
@@ -839,7 +840,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_context_offloader.py": {
    "risk": "network",
@@ -859,7 +860,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_contract.py": {
    "risk": "read_only",
@@ -875,7 +876,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_contract_v2.py": {
    "risk": "read_only",
@@ -909,7 +910,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_cross.py": {
    "risk": "write_local",
@@ -983,18 +984,17 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_dbus_bridge.py": {
    "risk": "system",
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
     "env_secret_names_only"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,
@@ -1005,7 +1005,7 @@
     ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_debate.py": {
    "risk": "read_only",
@@ -1021,7 +1021,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_decide.py": {
    "risk": "write_local",
@@ -1039,7 +1039,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_decision_engine.py": {
    "risk": "write_local",
@@ -1079,7 +1079,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_distillation.py": {
    "risk": "read_only",
@@ -1114,7 +1114,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_doctor.py": {
    "risk": "write_local",
@@ -1137,7 +1137,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_dynamic_model.py": {
    "risk": "network",
@@ -1159,7 +1159,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_edge_mode.py": {
    "risk": "write_local",
@@ -1178,7 +1178,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_embed_onnx.py": {
    "risk": "read_only",
@@ -1254,7 +1254,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_engram_sync.py": {
    "risk": "write_local",
@@ -1275,7 +1275,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_enhancements.py": {
    "risk": "network",
@@ -1294,7 +1294,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_epistemic.py": {
    "risk": "read_only",
@@ -1310,7 +1310,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_error_analyzer.py": {
    "risk": "read_only",
@@ -1346,7 +1346,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_evo.py": {
    "risk": "write_local",
@@ -1366,7 +1366,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_export.py": {
    "risk": "read_only",
@@ -1382,7 +1382,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_fireforget.py": {
    "risk": "write_local",
@@ -1400,7 +1400,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_free_router.py": {
    "risk": "read_only",
@@ -1416,7 +1416,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_gateway_proxy.py": {
    "risk": "network",
@@ -1498,7 +1498,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_google.py": {
    "risk": "read_only",
@@ -1514,7 +1514,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_hands.py": {
    "risk": "system",
@@ -1541,7 +1541,7 @@
     ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_hands_delegate.py": {
    "risk": "system",
@@ -1607,7 +1607,7 @@
     ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_hands_unified.py": {
    "risk": "system",
@@ -1644,7 +1644,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_health.py": {
    "risk": "write_local",
@@ -1681,7 +1681,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_it_en_dict.py": {
    "risk": "read_only",
@@ -1697,7 +1697,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_kaprekar_rag.py": {
    "risk": "read_only",
@@ -1713,7 +1713,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_lean.py": {
    "risk": "write_local",
@@ -1732,7 +1732,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_learned_router.py": {
    "risk": "read_only",
@@ -1748,7 +1748,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_log_analyzer.py": {
    "risk": "write_local",
@@ -1786,7 +1786,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_marag.py": {
    "risk": "network",
@@ -1820,7 +1820,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_master_index.py": {
    "risk": "write_local",
@@ -1838,7 +1838,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_math_eval.py": {
    "risk": "write_local",
@@ -1873,7 +1873,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_mcp_diag.py": {
    "risk": "read_only",
@@ -1907,7 +1907,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_mcp_logger.py": {
    "risk": "write_local",
@@ -1945,7 +1945,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_memory.py": {
    "risk": "network",
@@ -1967,7 +1967,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_memory_consolidation.py": {
    "risk": "network",
@@ -2003,7 +2003,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_memory_extractor.py": {
    "risk": "network",
@@ -2105,7 +2105,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_metaorch.py": {
    "risk": "read_only",
@@ -2121,7 +2121,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "deprecated"
   },
   "fangbridge_metarouter.py": {
    "risk": "write_local",
@@ -2139,7 +2139,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_mixture.py": {
    "risk": "read_only",
@@ -2155,7 +2155,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_ollama_background.py": {
    "risk": "network",
@@ -2191,7 +2191,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_ollama_stream.py": {
    "risk": "network",
@@ -2209,7 +2209,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_openfang_bridge.py": {
    "risk": "network",
@@ -2232,7 +2232,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_optimizer.py": {
    "risk": "write_local",
@@ -2254,7 +2254,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_orchestrator.py": {
    "risk": "network",
@@ -2307,7 +2307,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_os.py": {
    "risk": "system",
@@ -2327,7 +2327,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_pipelines.py": {
    "risk": "write_local",
@@ -2380,7 +2380,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_plugin_mgr.py": {
    "risk": "read_only",
@@ -2396,7 +2396,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_policy.py": {
    "risk": "write_local",
@@ -2414,7 +2414,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_ponytail.py": {
    "risk": "network",
@@ -2433,7 +2433,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_pr_automation.py": {
    "risk": "write_local",
@@ -2454,7 +2454,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_precompute.py": {
    "risk": "write_local",
@@ -2571,7 +2571,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_provider_health.py": {
    "risk": "network",
@@ -2623,7 +2623,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_rate_limiter.py": {
    "risk": "read_only",
@@ -2655,7 +2655,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "experimental"
   },
   "fangbridge_router_thin.py": {
    "risk": "read_only",
@@ -2690,7 +2690,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_security.py": {
    "risk": "system",
@@ -2727,7 +2727,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_self_healing.py": {
    "risk": "write_local",
@@ -2765,7 +2765,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_semantic_router.py": {
    "risk": "read_only",
@@ -2785,7 +2785,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_sentinel.py": {
    "risk": "system",
@@ -2867,7 +2867,7 @@
     ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_skill_activator.py": {
    "risk": "write_local",
@@ -2904,7 +2904,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_skill_detector.py": {
    "risk": "network",
@@ -2974,7 +2974,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_snapshot.py": {
    "risk": "write_local",
@@ -2994,7 +2994,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_ssh_remote.py": {
    "risk": "system",
@@ -3015,7 +3015,7 @@
     ]
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_stitch.py": {
    "risk": "read_only",
@@ -3031,7 +3031,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_sympy.py": {
    "risk": "read_only",
@@ -3047,7 +3047,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_systemops.py": {
    "risk": "read_only",
@@ -3063,7 +3063,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_telegram_gateway.py": {
    "risk": "network",
@@ -3085,7 +3085,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_tokenflux.py": {
    "risk": "system",
@@ -3104,7 +3104,7 @@
     "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_tui_bridge.py": {
    "risk": "network",
@@ -3183,7 +3183,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_unified_gateway.py": {
    "risk": "network",
@@ -3202,7 +3202,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "deprecated"
   },
   "fangbridge_unified_memory.py": {
    "risk": "network",
@@ -3224,7 +3224,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "deprecated"
   },
   "fangbridge_unified_search.py": {
    "risk": "write_local",
@@ -3245,7 +3245,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_web_utils.py": {
    "risk": "network",
@@ -3263,7 +3263,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_websearch.py": {
    "risk": "read_only",
@@ -3279,7 +3279,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_websocket.py": {
    "risk": "write_local",
@@ -3357,7 +3357,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "fangbridge_z3.py": {
    "risk": "read_only",
@@ -3373,7 +3373,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_zero_cost.py": {
    "risk": "read_only",
@@ -3389,7 +3389,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "fangbridge_zeromcp_demo.py": {
    "risk": "read_only",
@@ -3443,7 +3443,7 @@
     ]
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "google_cloud.py": {
    "risk": "network",
@@ -3531,7 +3531,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "active"
   },
   "openfang_local.py": {
    "risk": "network",
@@ -3571,7 +3571,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   },
   "preflight_fangbridge.py": {
    "risk": "network",
@@ -3775,7 +3775,7 @@
     "env_secret_names": []
    },
    "gate": "profilo/restart o opt-in dichiarato",
-   "catalog_status": null
+   "catalog_status": "excluded"
   }
  }
 }

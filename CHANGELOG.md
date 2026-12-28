@@ -3,6 +3,14 @@
 Curated for the public snapshot. The full operational history stays in
 the private repository; phase/design documents are under `docs/`.
 
+## Unreleased — curated sync candidate, phase 252 (2026-12-29)
+
+- Batch A system hardening (phase 252): dbus/chrome modules argv-only
+  with validated inputs and session-bus default, Chrome lifecycle via
+  /proc and per-pid signals, governance ratchet fail-closed and
+  catalog-status resolution fixed; baselines lowered to measured
+  counts, negative injection tests added.
+
 ## Unreleased — curated sync candidate, phases 248-251 (2026-12-29)
 
 - Credential hotfix (phase 251): removed embedded sudo password and

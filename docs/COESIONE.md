@@ -899,3 +899,6 @@ Catalogo111 componenti92 passport29 doc240.
 ## Fase250 — Monty sandbox + reverse quarantena (2026-12-28)
 - monty-sandbox shadow: code-mode host fetch_text PUBLIC, BrowserUse diretto bloccato.
 - reverse-api-quarantine blocked: installed=false, HAR SECRET, gate per-item operator.
+
+## Fase252 Batch A dbus/chrome/governance (2026-12-29)
+claw_dbus/dbus_bridge/chrome_manager zero shell argv validati session-bus default system esplicito, chrome /proc+segnali pid propri niente pkill/memory-scrape; governance catalog_status underscore/hyphen null188->85, ruff/mypy fail-closed, baseline S602 globale95/system39 mypy200/16 shell_true30; nessun live/default. Doc252.

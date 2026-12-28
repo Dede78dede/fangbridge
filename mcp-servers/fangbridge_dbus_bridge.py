@@ -8,6 +8,7 @@ Proactive cycle: observe(D-Bus) → reason(LLM) → act(D-Bus write) → remembe
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -131,44 +132,145 @@ Return JSON: {{"action": "...", "reason": "..."}}"""
 
 
 # ═══ D-BUS OUTPUT TOOL ═══
-def dbus_call(service, object_path, interface, method, args=""):
-    """Execute a D-Bus method call via busctl."""
-    cmd = f"busctl call {service} {object_path} {interface} {method} {args}"
+# Batch A hardening (Fase252): argv-only, validated D-Bus names/paths,
+# session bus by default; system bus only when explicitly requested.
+# Arguments are typed lists (signature + scalar values), never a
+# free-form string appended to a shell command.
+_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$")
+_UNIQUE_RE = re.compile(r"^:[0-9]+\.[0-9]+$")
+_MEMBER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_PATH_RE = re.compile(r"^/$|^(/[A-Za-z0-9_]+)+$")
+_SIGNATURE_RE = re.compile(r"^[ybnqiuxtdsogavh(){}]{1,64}$")
+
+
+def _valid_name(value, *, allow_unique=False):
+    return isinstance(value, str) and len(value) <= 255 and (
+        bool(_NAME_RE.match(value))
+        or (allow_unique and bool(_UNIQUE_RE.match(value))))
+
+
+def _valid_member(value):
+    return (isinstance(value, str) and len(value) <= 255
+            and bool(_MEMBER_RE.match(value)))
+
+
+def _valid_path(value):
+    return (isinstance(value, str) and len(value) <= 1024
+            and bool(_PATH_RE.match(value)))
+
+
+def _bus_flag(bus):
+    if bus in ("session", "user"):
+        return "--user"
+    if bus == "system":
+        return "--system"
+    return None
+
+
+def _scalar_args(args):
+    """Validate a typed argument list; return argv strings or None."""
+    if not isinstance(args, list) or len(args) > 32:
+        return None
+    out = []
+    for arg in args:
+        if isinstance(arg, bool):
+            out.append("true" if arg else "false")
+        elif isinstance(arg, (int, float)):
+            out.append(repr(arg))
+        elif isinstance(arg, str) and len(arg) <= 1000 and not any(
+                ord(c) < 32 or ord(c) == 127 for c in arg):
+            out.append(arg)
+        else:
+            return None
+    return out
+
+
+def dbus_call(service, object_path, interface, method, args=None,
+              signature="", bus="session"):
+    """Execute a D-Bus method call via busctl (argv only)."""
+    flag = _bus_flag(bus)
+    if flag is None:
+        return {"ok": False, "error": "invalid bus: session|system"}
+    if not _valid_name(service, allow_unique=True):
+        return {"ok": False, "error": "invalid service"}
+    if not _valid_path(object_path):
+        return {"ok": False, "error": "invalid object_path"}
+    if not _valid_name(interface):
+        return {"ok": False, "error": "invalid interface"}
+    if not _valid_member(method):
+        return {"ok": False, "error": "invalid method"}
+    argv = ["busctl", flag, "call", service, object_path, interface, method]
+    if args:
+        values = _scalar_args(args)
+        if values is None or not _SIGNATURE_RE.match(signature or ""):
+            return {"ok": False,
+                    "error": "invalid args/signature: typed list required"}
+        argv += [signature, *values]
     try:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)
-        return {
-            "ok": r.returncode == 0,
-            "output": r.stdout.strip()[:200],
-            "command": cmd,
-        }
-    except Exception as e:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired) as e:
         return {"ok": False, "error": str(e)}
+    return {"ok": r.returncode == 0, "output": r.stdout.strip()[:200],
+            "bus": bus, "service": service, "method": method}
 
 
-def dbus_emit(signal_interface, signal_member, body=""):
-    """Emit a custom D-Bus signal."""
-    # Use gdbus for signal emission
-    cmd = f"gdbus emit --system --object-path /com/fangbridge --signal {signal_interface}.{signal_member} '{body}'"
+def dbus_emit(signal_interface, signal_member, body="", bus="session"):
+    """Emit a custom D-Bus signal (session bus by default)."""
+    if bus not in ("session", "user", "system"):
+        return {"ok": False, "error": "invalid bus: session|system"}
+    if not _valid_name(signal_interface):
+        return {"ok": False, "error": "invalid interface"}
+    if not _valid_member(signal_member):
+        return {"ok": False, "error": "invalid member"}
+    if not isinstance(body, str) or len(body) > 1000 or any(
+            ord(c) < 32 or ord(c) == 127 for c in body):
+        return {"ok": False, "error": "invalid body"}
+    argv = ["gdbus", "emit",
+            "--system" if bus == "system" else "--session",
+            "--object-path", "/com/fangbridge",
+            "--signal", f"{signal_interface}.{signal_member}"]
+    if body:
+        argv.append(body)
     try:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)
-        return {"ok": True, "signal": f"{signal_interface}.{signal_member}"}
-    except Exception as e:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired) as e:
         return {"ok": False, "error": str(e)}
+    return {"ok": r.returncode == 0, "bus": bus,
+            "signal": f"{signal_interface}.{signal_member}"}
 
 
-def dbus_property(
-    service, object_path, interface, property_name, action="get", value=None
-):
-    """Get or set a D-Bus property."""
+def dbus_property(service, object_path, interface, property_name,
+                  action="get", value=None, signature="", bus="session"):
+    """Get or set a D-Bus property (session bus by default)."""
+    flag = _bus_flag(bus)
+    if flag is None:
+        return {"ok": False, "error": "invalid bus: session|system"}
+    if not _valid_name(service, allow_unique=True):
+        return {"ok": False, "error": "invalid service"}
+    if not _valid_path(object_path):
+        return {"ok": False, "error": "invalid object_path"}
+    if not _valid_name(interface):
+        return {"ok": False, "error": "invalid interface"}
+    if not _valid_member(property_name):
+        return {"ok": False, "error": "invalid property_name"}
     if action == "get":
-        cmd = f"busctl get-property {service} {object_path} {interface} {property_name}"
+        argv = ["busctl", flag, "get-property", service, object_path,
+                interface, property_name]
+    elif action == "set":
+        values = _scalar_args([value])
+        if values is None or not _SIGNATURE_RE.match(signature or ""):
+            return {"ok": False,
+                    "error": "set requires signature and scalar value"}
+        argv = ["busctl", flag, "set-property", service, object_path,
+                interface, property_name, signature, values[0]]
     else:
-        cmd = f"busctl set-property {service} {object_path} {interface} {property_name} {value}"
+        return {"ok": False, "error": "invalid action: get|set"}
     try:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=10)
-        return {"ok": r.returncode == 0, "output": r.stdout.strip()[:200]}
-    except Exception as e:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired) as e:
         return {"ok": False, "error": str(e)}
+    return {"ok": r.returncode == 0, "output": r.stdout.strip()[:200],
+            "bus": bus}
 
 
 # ═══ PROACTIVE EVENT HANDLER ═══
@@ -286,6 +388,10 @@ def handle(req: dict) -> dict:
                                 "object_path": {"type": "string"},
                                 "interface": {"type": "string"},
                                 "method": {"type": "string"},
+                                "args": {"type": "array"},
+                                "signature": {"type": "string"},
+                                "bus": {"type": "string",
+                                        "enum": ["session", "system"]},
                             },
                             "required": [
                                 "service",
@@ -303,6 +409,9 @@ def handle(req: dict) -> dict:
                             "properties": {
                                 "interface": {"type": "string"},
                                 "member": {"type": "string"},
+                                "body": {"type": "string"},
+                                "bus": {"type": "string",
+                                        "enum": ["session", "system"]},
                             },
                             "required": ["interface", "member"],
                         },
@@ -317,8 +426,12 @@ def handle(req: dict) -> dict:
                                 "object_path": {"type": "string"},
                                 "interface": {"type": "string"},
                                 "property_name": {"type": "string"},
-                                "action": {"type": "string"},
-                                "value": {"type": "string"},
+                                "action": {"type": "string",
+                                           "enum": ["get", "set"]},
+                                "value": {},
+                                "signature": {"type": "string"},
+                                "bus": {"type": "string",
+                                        "enum": ["session", "system"]},
                             },
                             "required": [
                                 "service",
@@ -348,11 +461,10 @@ def handle(req: dict) -> dict:
             }
         elif t == "dbus_call":
             r = dbus_call(
-                a["service"],
-                a["object_path"],
-                a["interface"],
-                a["method"],
-                a.get("args", ""),
+                a.get("service", ""), a.get("object_path", ""),
+                a.get("interface", ""), a.get("method", ""),
+                a.get("args"), a.get("signature", ""),
+                a.get("bus", "session"),
             )
             return {
                 "jsonrpc": "2.0",
@@ -360,7 +472,7 @@ def handle(req: dict) -> dict:
                 "result": {"content": [{"type": "text", "text": json.dumps(r)}]},
             }
         elif t == "dbus_emit":
-            r = dbus_emit(a["interface"], a["member"], a.get("body", ""))
+            r = dbus_emit(a.get("interface", ""), a.get("member", ""), a.get("body", ""), a.get("bus", "session"))
             return {
                 "jsonrpc": "2.0",
                 "id": rid,
@@ -368,12 +480,10 @@ def handle(req: dict) -> dict:
             }
         elif t == "dbus_property":
             r = dbus_property(
-                a["service"],
-                a["object_path"],
-                a["interface"],
-                a["property_name"],
-                a.get("action", "get"),
-                a.get("value"),
+                a.get("service", ""), a.get("object_path", ""),
+                a.get("interface", ""), a.get("property_name", ""),
+                a.get("action", "get"), a.get("value"),
+                a.get("signature", ""), a.get("bus", "session"),
             )
             return {
                 "jsonrpc": "2.0",

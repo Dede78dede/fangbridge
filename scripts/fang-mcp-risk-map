@@ -7,10 +7,13 @@ sudo/shell), network, write_local, read_only, helper. Nessun modulo
 diventa live/default: mappa governance, stato catalogo da mcp-catalog
 risolto (locale o esempio), data-class max conservativa.
 check: mappa aggiornata + ruff E722/S602 non sopra baseline ratchet
-(Fase240: E722 181, S602 111; scende solo, mai sale).
-Fase221/240: --quality ratchet moduli system (27): ruff E72241/S60255,
-mypy244 errori/16 file; baseline scende solo, fix per modulo sistema
+(Fase252 Batch A: E722 181, S602 95; scende solo, mai sale).
+Fase221/252: --quality ratchet moduli system (27): ruff E72241/S60239,
+mypy200 errori/16 file; baseline scende solo, fix per modulo sistema
 in finestre successive, niente sed cieco shell=True.
+Governance Fase252: catalog_status risolto normalizzando underscore
+modulo -> hyphen catalogo; ruff/mypy fail-closed (tool rotto o exit
+anomalo = check fallito, mai conteggio zero vacuo).
 """
 import argparse, ast, json, re, shutil, subprocess, sys
 from collections import Counter
@@ -116,6 +119,13 @@ def build_map(root: Path = ROOT) -> dict:
     except Exception:
         catalog, source = {}, "unavailable"
     modules = {}
+    # Catalog keys are hyphenated (claw-dbus), module stems underscored
+    # (claw_dbus): normalize both sides or status is almost always None.
+    catalog_by_stem = {}
+    for key, entry in catalog.items():
+        if isinstance(entry, dict):
+            catalog_by_stem[key] = entry
+            catalog_by_stem[key.replace("-", "_")] = entry
     # Solo moduli tracciati Git (202): moduli locali gitignored
     # *secret* restano fuori mappa/repo, dichiarati in doc218.
     tracked = subprocess.run(
@@ -127,9 +137,9 @@ def build_map(root: Path = ROOT) -> dict:
     for name in sorted(names):
         path = root / "mcp-servers" / name
         entry = classify_module(path)
+        matched = catalog_by_stem.get(path.stem)
         entry["catalog_status"] = (
-            (catalog.get(path.stem) or {}).get("_status")
-            if isinstance(catalog.get(path.stem), dict) else None)
+            matched.get("_status") if isinstance(matched, dict) else None)
         modules[path.name] = entry
     return {
         "schema": "fangbridge.mcp-risk-map/1",
@@ -144,12 +154,12 @@ def build_map(root: Path = ROOT) -> dict:
                        if m["signals"]["shell_true"]),
                    "sudo_modules": sum(1 for m in modules.values()
                                        if m["signals"]["sudo"])},
-        "ruff_baseline": {"E722": 181, "S602": 111,
-                          "note": "ratchet 2026-12-28: scende solo"},
+        "ruff_baseline": {"E722": 181, "S602": 95,
+                          "note": "ratchet Fase252 Batch A: scende solo"},
         "quality_baseline_system": {
-            "modules": 27, "ruff_E722": 41, "ruff_S602": 55,
-            "mypy_errors": 244, "mypy_files_with_errors": 16,
-            "note": "Fase221 ratchet moduli system: scende solo"},
+            "modules": 27, "ruff_E722": 41, "ruff_S602": 39,
+            "mypy_errors": 200, "mypy_files_with_errors": 16,
+            "note": "Fase252 ratchet moduli system: scende solo"},
         "modules": modules,
     }
 
@@ -159,13 +169,20 @@ def ruff_counts(root: Path = ROOT) -> dict | None:
         Path.home() / "venvs/fangbridge/bin/ruff")
     if not Path(exe).exists() and shutil.which("ruff") is None:
         return None
-    r = subprocess.run([exe, "check", "--select", "E722,S602",
-                        "--output-format", "json", "mcp-servers"],
-                       cwd=root, capture_output=True, text=True,
-                       timeout=180)
+    try:
+        r = subprocess.run([exe, "check", "--select", "E722,S602",
+                            "--output-format", "json", "mcp-servers"],
+                           cwd=root, capture_output=True, text=True,
+                           timeout=180)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if r.returncode not in (0, 1):
+        return None
     try:
         findings = json.loads(r.stdout or "[]")
     except json.JSONDecodeError:
+        return None
+    if not isinstance(findings, list):
         return None
     return dict(Counter(f["code"] for f in findings))
 
@@ -189,21 +206,39 @@ def quality_counts(root: Path = ROOT) -> dict | None:
         Path.home() / "venvs/fangbridge/bin/mypy")
     if not Path(ruff_exe).exists() or not Path(mypy_exe).exists():
         return None
-    r = subprocess.run([ruff_exe, "check", "--select", "E722,S602",
-                        "--output-format", "json", *mods],
-                       cwd=root, capture_output=True, text=True,
-                       timeout=180)
+    try:
+        r = subprocess.run([ruff_exe, "check", "--select", "E722,S602",
+                            "--output-format", "json", *mods],
+                           cwd=root, capture_output=True, text=True,
+                           timeout=180)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if r.returncode not in (0, 1):
+        return None
     try:
         findings = json.loads(r.stdout or "[]")
     except json.JSONDecodeError:
         return None
+    if not isinstance(findings, list):
+        return None
     counts = Counter(f["code"] for f in findings)
-    m = subprocess.run([mypy_exe, *mods, "--ignore-missing-imports",
-                        "--no-error-summary"],
-                       cwd=root, capture_output=True, text=True,
-                       timeout=300)
+    try:
+        m = subprocess.run([mypy_exe, *mods, "--ignore-missing-imports",
+                            "--no-error-summary"],
+                           cwd=root, capture_output=True, text=True,
+                           timeout=300)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    # Fail closed: a broken mypy (exit >=2, fatal on stderr) must not
+    # read as zero errors and pass the ratchet vacuously.
+    if m.returncode not in (0, 1):
+        return None
+    if m.returncode == 0 and ": error:" in m.stdout:
+        return None
     errors = [line for line in m.stdout.splitlines()
               if ": error:" in line]
+    if m.returncode == 1 and not errors:
+        return None
     return {"modules": len(mods),
             "ruff_E722": counts.get("E722", 0),
             "ruff_S602": counts.get("S602", 0),
@@ -225,6 +260,17 @@ def check(root: Path = ROOT, *, ruff: bool = False,
     fresh_risk = {k: v["risk"] for k, v in fresh["modules"].items()}
     if saved_risk != fresh_risk:
         problems.append("classificazione rischio diverge: rigenera/revisiona")
+    # Signals/privileges are deterministic from source: drift means the
+    # saved map is stale (catalog_status excluded: local vs example).
+    def _shape(modules):
+        return {k: (v.get("privileges"), v.get("signals"))
+                for k, v in modules.items()}
+    if _shape(saved.get("modules", {})) != _shape(fresh["modules"]):
+        problems.append("segnali/privilegi mappa divergono: rigenera")
+    if saved.get("ruff_baseline") != fresh["ruff_baseline"]:
+        problems.append("ruff_baseline diverge da script: ratchet manomesso?")
+    if saved.get("quality_baseline_system") != fresh["quality_baseline_system"]:
+        problems.append("quality_baseline diverge da script: ratchet manomesso?")
     out = {"ok": not problems, "problems": problems,
            "counts": fresh["counts"]}
     if ruff:
@@ -262,10 +308,11 @@ if __name__ == "__main__":
     p.add_argument("--quality", action="store_true")
     a = p.parse_args()
     if a.cmd == "generate":
-        MAP.write_text(json.dumps(build_map(), indent=1,
+        built = build_map()
+        MAP.write_text(json.dumps(built, indent=1,
                                   ensure_ascii=False) + "\n",
                        encoding="utf-8")
-        print(json.dumps(build_map()["counts"], indent=1))
+        print(json.dumps(built["counts"], indent=1))
     else:
         out = check(ruff=a.ruff, quality=a.quality)
         print(json.dumps(out, indent=1, ensure_ascii=False))
