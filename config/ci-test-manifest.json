@@ -2,13 +2,13 @@
  "schema": "fangbridge.ci-test-manifest/1",
  "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
  "counts": {
-  "total": 387,
-  "in_ci_any": 166,
-  "in_ci_gate": 126,
+  "total": 388,
+  "in_ci_any": 167,
+  "in_ci_gate": 127,
   "in_ci_coverage": 156,
   "outside_ci": 221,
   "categories": {
-   "behavior": 211,
+   "behavior": 212,
    "slow_flaky": 14,
    "critical": 55,
    "historical": 103,
@@ -2025,6 +2025,12 @@
   "test_property_more.py": {
    "category": "behavior",
    "in_ci_gate": false,
+   "in_ci_coverage": false,
+   "batch": null
+  },
+  "test_public_docs_antidrift.py": {
+   "category": "behavior",
+   "in_ci_gate": true,
    "in_ci_coverage": false,
    "batch": null
   },
