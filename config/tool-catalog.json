@@ -2916,6 +2916,35 @@
       ],
       "doc": "docs/256-prompt-audit-provider-purity.md",
       "gate": "run solo dichiarato consentito --operator-ok cap, chiave processo fonte600, INTERNAL SECRET mai, breaker"
+    },
+    {
+      "id": "deploy-patterns",
+      "name": "Pattern deploy Gocker shadow locali",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "deploy plan diff manifest health rollback preview TTL socket activation PSS sandbox shared hybrid full",
+      "command": "scripts/fang-deploy-patterns status|plan|health|preview|socket-template|pss|profiles",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "deploy",
+        "plan",
+        "diff",
+        "rollback",
+        "preview",
+        "ttl",
+        "socket-activation",
+        "pss",
+        "sandbox",
+        "shadow"
+      ],
+      "doc": "docs/258-gocker-pattern-shadow.md",
+      "gate": "shadow deterministico locale; apply/installazione/promozione solo gate operator, mai auto-deploy/socket Docker/segreti manifest"
     }
   ]
 }

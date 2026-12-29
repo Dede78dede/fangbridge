@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Fase258 pattern Gocker shadow: plan/health/preview/socket/pss/profili, nessun apply."""
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from fangbridge.deploy_patterns import main
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

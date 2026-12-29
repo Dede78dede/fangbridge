@@ -617,6 +617,12 @@
       "doc": "docs/256-prompt-audit-provider-purity.md",
       "id": "provider-purity",
       "state": "shadow"
+    },
+    {
+      "id": "deploy-patterns",
+      "state": "shadow",
+      "detail": "Fase258 pattern Gocker locali plan/diff redatto health rollback gated preview TTL sintetico socket template PSS completo profili sandbox, nessun Gocker/Docker/daemon",
+      "doc": "docs/258-gocker-pattern-shadow.md"
     }
   ],
   "date": "2026-12-29",

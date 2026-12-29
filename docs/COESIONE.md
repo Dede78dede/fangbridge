@@ -931,3 +931,16 @@ KGAT completo solo fonte600); kaggle-mcp-server terzi scartato,
 timsch11 observe pattern; Freebuff SCARTATA ads/training/
 vendita dati/ToS no wrapper-headless/duplicazione CodeWhale.
 Nessun live/default core-lite invariato. Doc257.
+
+## Fase258 pattern Gocker shadow (2026-12-29)
+Nessun Gocker/Docker socket/installazione: boracomet observe macchina
+separata, lunguini/TUI/log scartati local-host, didattici solo checklist.
+Pattern shadow deterministici locali fang-deploy-patterns: deploy
+plan/diff manifest senza segreti redatto hash apply mai automatico,
+health/rollback plan gated non distruttivo, preview TTL 60-86400
+sintetico public loopback, template systemd socket activation
+loopback nessun daemon default, PSS scenari panel+runtime+app+build
+completi, profili sandbox shared bwrap/hybrid podman-rootless-opt-in/
+full macchina separata. Negativi segreti/socket/auto-deploy/TTL.
+Nessun live/default core-lite invariato. Catalogo123 componenti104.
+Doc258.

@@ -656,3 +656,24 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
 - timsch11/kaggle-mcp: OBSERVE pattern, componente non adottato,
   maintainer singolo non auditato, write/run/submit/publish,
   HTTP token-in-path da tenere spento; MCP ufficiale preferito.
+
+## Fase258 (2026-12-29) — Gocker famiglia
+
+- boracomet/gocker: OBSERVE componente, non adottato su local-host. PaaS
+  root giovane (terminale/file/firewall/cloud/auto-update), duplica
+  Git+CI+systemd con secondo stato, build Docker su RAM limitata;
+  eventuale trial solo macchina separata audit/pin/rollback gate
+  operator. Pattern adottati shadow Fase258: plan/diff senza segreti,
+  health rollback gated, preview TTL sintetico, socket activation,
+  PSS completo.
+- lunguini/gocker: SCARTATO per local-host. Linux senza microVM Apple =
+  containerd/nerdctl + socket API, sandbox 4 GB oltre RAM totale,
+  secret/session forwarding contrario FangBridge. Pattern profili
+  shared/hybrid/full adottato dichiarativo onesto.
+- Runtime didattici gocker (shuveb containers-the-hard-way ecc.):
+  solo lettura/checklist negative test, mai runtime, LICENSE assente,
+  root/bridge/NAT permissivo.
+- dinoba/gocker log ES/Kafka, markbates/gocker Go obsoleto,
+  pommee/gocker TUI socket Docker senza LICENSE: SCARTATI. Socket
+  Docker mai a modello/TUI/sandbox (= root host).
+- Integrato shadow Fase258 doc258: deploy-patterns.
