@@ -4,7 +4,7 @@ Questa pagina descrive l'assetto documentale corrente del repository. Non certif
 
 ## Stato corrente
 
-Il catalogo contiene 129 voci: 21 `live`, 33 `opt_in`, 61 `shadow`, 10 `blocked` e 4 `excluded`. Il registro dei componenti contiene 110 voci e mantiene una propria classificazione. Questi numeri descrivono inventari e dichiarazioni nel repository, non processi attivi sulla macchina dell'utente.
+Il catalogo e il registro dei componenti sono inventari distinti. Per i conteggi aggiornati e la distribuzione degli stati nel commit, consultare [CATALOG-STATUS](CATALOG-STATUS.md). I valori descrivono voci nei registri, non processi attivi o capacità disponibili in ogni ambiente.
 
 `live` identifica una capacità dichiarata disponibile nel perimetro previsto dal registro. `opt_in` richiede una scelta esplicita. `shadow` indica valutazione o osservazione senza promozione al percorso normale. `blocked` impedisce l'uso fino alla rimozione della condizione di blocco. `excluded` indica una voce esclusa dal perimetro operativo. Questi stati non sono sinonimi e non autorizzano un passaggio automatico tra categorie.
 
