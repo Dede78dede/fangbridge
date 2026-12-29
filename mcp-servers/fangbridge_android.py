@@ -19,7 +19,10 @@ protected secrets source (regular file, owner-only mode, owned by
 the effective user), is held process-only, is never logged and
 never returned to the model. When the key is absent or the source
 is not owner-only, REST is skipped (fail-closed) and the declared
-CLI fallback is used and reported as such.
+CLI fallback is used and reported as such. Fase261: the REST opener
+ignores proxy environment and never follows redirects (loopback
+only, fixed paths), and no raw CLI output or folder path is ever
+returned to the model.
 
 No tool here is live/default: the server stays opt-in (telefono
 profile), core-lite is unchanged.
@@ -531,15 +534,36 @@ def _syncthing_api_key() -> str:
     return ""
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Loopback REST must never follow a redirect off-box."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def,override]
+        return None
+
+
+_SYNCTHING_PATHS = frozenset(
+    {"/rest/system/status", "/rest/config/folders"})
+
+
 def _syncthing_rest(path: str) -> Any | None:
-    """Fixed loopback REST GET; None on any failure (no detail)."""
+    """Fixed loopback REST GET; None on any failure (no detail).
+
+    Opener without proxy env and without redirects: a stray
+    HTTP_PROXY must not route the loopback request (which carries
+    the API key header) through an egress proxy, and a 3xx from a
+    local impostor must not carry the key off-box.
+    """
+    if path not in _SYNCTHING_PATHS:
+        return None
     key = _syncthing_api_key()
     if not key:
         return None
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), _NoRedirect())
     request = urllib.request.Request(
         _SYNCTHING_BASE + path, headers={"X-API-Key": key})
     try:
-        with urllib.request.urlopen(request, timeout=3) as response:
+        with opener.open(request, timeout=3) as response:
             return json.loads(response.read(1_000_000))
     except (OSError, ValueError, urllib.error.URLError):
         return None
@@ -547,15 +571,16 @@ def _syncthing_rest(path: str) -> Any | None:
 
 def sync_status() -> Result:
     """Syncthing status: REST allowlisted fields, else CLI fallback."""
-    out, _, rc = _cmd(["syncthing", "cli", "status"], 5)
+    _out, _, rc = _cmd(["syncthing", "cli", "status"], 5)
     if rc:
         return {"error": "Syncthing not running"}
     if not _syncthing_api_key():
-        return {"status": "running", "raw": _clean(out, 500),
+        # No raw CLI output to the model (Fase261): status only.
+        return {"status": "running", "cli_ok": True,
                 "rest": "skipped_no_api_key", "fallback": "cli"}
     data = _syncthing_rest("/rest/system/status")
     if not isinstance(data, dict):
-        return {"status": "running", "raw": _clean(out, 500),
+        return {"status": "running", "cli_ok": True,
                 "rest": "unavailable", "fallback": "cli"}
     allowed = ("uptime", "cpuPercent", "alloc", "sys", "goroutines",
                "startTime", "discoveryEnabled")
@@ -564,26 +589,31 @@ def sync_status() -> Result:
 
 
 def sync_folders() -> Result:
-    """Syncthing folders: REST, else declared CLI fallback."""
+    """Syncthing folders: REST id/devices only, else CLI fallback.
+
+    No raw CLI output and no local folder paths to the model
+    (Fase261); without REST the folder list is declared unavailable
+    instead of leaking CLI text.
+    """
     if not _syncthing_api_key():
-        out, _, _ = _cmd(
+        _out, _, rc = _cmd(
             ["syncthing", "cli", "config", "folders", "list"], 5)
-        return {"folders_raw": _clean(out, 1000),
+        return {"folders": [], "cli_ok": rc == 0,
                 "rest": "skipped_no_api_key", "fallback": "cli"}
     data = _syncthing_rest("/rest/config/folders")
     if not isinstance(data, list):
-        out, _, _ = _cmd(
+        _out, _, rc = _cmd(
             ["syncthing", "cli", "config", "folders", "list"], 5)
-        return {"folders_raw": _clean(out, 1000),
+        return {"folders": [], "cli_ok": rc == 0,
                 "rest": "unavailable", "fallback": "cli"}
     folders = []
     for entry in data[:100]:
         if isinstance(entry, dict):
             folders.append({
                 "id": _clean(entry.get("id"), 200),
-                "path": _clean(entry.get("path"), 500),
                 "devices": len(entry.get("devices", []))
                 if isinstance(entry.get("devices"), list) else 0,
+                "paused": entry.get("paused") is True,
             })
     return {"folders": folders, "rest": "ok"}
 

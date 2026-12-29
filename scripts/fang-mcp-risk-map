@@ -7,9 +7,9 @@ sudo/shell), network, write_local, read_only, helper. Nessun modulo
 diventa live/default: mappa governance, stato catalogo da mcp-catalog
 risolto (locale o esempio), data-class max conservativa.
 check: mappa aggiornata + ruff E722/S602 non sopra baseline ratchet
-(Fase253 Batch B: E722 180, S602 93; scende solo, mai sale).
-Fase221/253/254: --quality ratchet moduli system (27): ruff
-E72241/S60237, mypy166 errori/15 file (Batch C android tipizzato); baseline scende solo, fix per modulo sistema
+(Fase260 Batch D: E722 141, S602 57; scende solo, mai sale).
+Fase221/253/254/260: --quality ratchet moduli system (27): ruff
+E7222/S6021, mypy166 errori/15 file (Batch C/D tipizzati); baseline scende solo, fix per modulo sistema
 in finestre successive, niente sed cieco shell=True.
 Fase253 Batch B: fangbridge_diag resta system per stem esatto
 (diagnostica di sistema/rete/servizi) anche senza segnali shell/sudo;
@@ -30,9 +30,10 @@ SYSTEM_NAME = ("apt", "ssh", "dbus", "android", "chrome", "credential",
                "shell", "terminal", "desktop", "os_", "_os", "security",
                "sentinel", "auth", "token", "secret")
 # Exact stems classified system by role, not by text signals:
-# fangbridge_diag probes system/network/services (internal data),
-# so removing its shell/sudo signals must not downgrade its gate.
-SYSTEM_STEMS = {"fangbridge_diag"}
+# fangbridge_diag probes system/network/services (internal data) and
+# fangbridge_code_agent reads repo code and spawns the LLM gateway,
+# so removing their shell/sudo signals must not downgrade the gate.
+SYSTEM_STEMS = {"fangbridge_diag", "fangbridge_code_agent"}
 NET_IMPORTS = {"socket", "requests", "urllib", "http", "httpx",
                "websocket", "websockets", "aiohttp"}
 WRITE_CALLS = {"write_text", "write_bytes", "unlink", "rmtree",
@@ -162,12 +163,12 @@ def build_map(root: Path = ROOT) -> dict:
                        if m["signals"]["shell_true"]),
                    "sudo_modules": sum(1 for m in modules.values()
                                        if m["signals"]["sudo"])},
-        "ruff_baseline": {"E722": 180, "S602": 93,
-                          "note": "ratchet Fase253 Batch B: scende solo"},
+        "ruff_baseline": {"E722": 141, "S602": 57,
+                          "note": "ratchet Fase260 Batch D: scende solo"},
         "quality_baseline_system": {
-            "modules": 27, "ruff_E722": 41, "ruff_S602": 37,
+            "modules": 27, "ruff_E722": 2, "ruff_S602": 1,
             "mypy_errors": 166, "mypy_files_with_errors": 15,
-            "note": "Fase254 ratchet moduli system: scende solo"},
+            "note": "Fase260 ratchet moduli system: scende solo"},
         "modules": modules,
     }
 

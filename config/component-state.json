@@ -567,8 +567,8 @@
     {
       "id": "browser-use-shadow",
       "state": "shadow",
-      "detail": "Fase245 opt-in shadow gated PSS misurato, fallback playwright-public",
-      "doc": "docs/245-external-tools-shadow.md"
+      "detail": "Fase261 sandbox bwrap+systemd-limits+egress proxy dimostrata negativi, run gate-blocked senza allowlist/LLM, fallback playwright-public",
+      "doc": "docs/261-browseruse-sandbox-syncthing.md"
     },
     {
       "id": "crawl4ai-shadow",

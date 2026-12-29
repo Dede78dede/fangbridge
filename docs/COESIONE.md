@@ -433,7 +433,7 @@ pinning esclusa per sempre, sudo/monitor invariati.
 | webui | excluded | inattiva per decisione operator, bind localhost | docs/COESIONE.md |
 | webui-readonly | shadow | Fase255 W2 manifest/arm inerte solo PC loopback 8787 manuale opt-in, legacy server.py excluded non importato | docs/255-webui-manifest-arm-w2.md |
 | public-apis-catalog | shadow | Fase243 snapshot public-apis 549fabe MIT 2844 voci FTS offline sponsor esclusi gate per-item | docs/243-public-apis-quarantena-offline.md |
-| browser-use-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
+| browser-use-shadow | shadow | Fase261 sandbox bwrap+egress dimostrata negativi, run gate-blocked senza allowlist/LLM, nessun residente | docs/261-browseruse-sandbox-syncthing.md |
 | crawl4ai-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
 | stirling-pdf-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
 | prompt-audit | shadow | Fase256 audit locale read-only zero-token finding hash segreti redatti nessun auto-apply | docs/256-prompt-audit-provider-purity.md |
@@ -727,7 +727,7 @@ doc155 roadmap integrazione idee 151-154.
 eval-cascade-context: dashboard aggiornata, session-pack 10 task reali PUBLIC/INTERNAL, rubrica qualita/verifier, domande minime operator, nessun outcome sintetico/promozione/push. Doc156.
 
 ## Frontend session reale doc157 (2026-12-26)
-launcher-dashboard: evidenze tecniche avvio/auth/reconnect/stop su porte isolate, nessun secondo stato/residuo; qualita Andrea1 registrata doc158, approvazione E2E non dimostrata, nessun outcome sintetico/promozione/push. Doc157.
+launcher-dashboard: evidenze tecniche avvio/auth/reconnect/stop su porte isolate, nessun secondo stato/residuo; qualita operator1 registrata doc158, approvazione E2E non dimostrata, nessun outcome sintetico/promozione/push. Doc157.
 
 ## Frontend outcome dashboard doc158 (2026-12-26)
 eval-cascade-context/launcher-dashboard: outcome id14 pro/internal ok qualita1 critico no treatment, dashboard validi11, readiness invariata non eleggibile; base esperienza precedente confermata, shadow resta shadow. Doc158.
@@ -961,3 +961,31 @@ Nessun live/default core-lite invariato. Catalogo128 componenti109.
 Doc259.
 
 Componenti Fase259: causal-edges-ledger failure-fix-fts5 context-settlement prefix-audit-ladder dynamic-need-search.
+
+## Fase260 Batch D sentinel/code_agent hardening (2026-12-29)
+sentinel zero shell argv fissi niente escalation/credenziali: distruttive
+(autoheal/rollback/restart rete/auto-restore) inerti senza operator_ok+plan
+allowlist, autoheal solo triggerate, docker/ollama-restart ritirati,
+rollback solo backup allowlist no-symlink con pre-backup700/600, probe
+Ollama loopback opener no-proxy/no-redirect, niente egress diagnostica;
+code_agent self_repair ritirato inerte fuori tools/list, letture solo
+radici allowlist estensioni cap sensibili in ogni componente path
+traversal/symlink-escape rifiutati, review deterministica default AI
+solo include_ai=true gateway argv fisso nessuna chiave nel modulo;
+code_agent resta system per stem esatto; baseline shell_true26 sudo6
+E722 globale141/system2 S60257/1 mypy166/15; catalogo128 componenti109;
+nessun live/default core-lite invariato. Doc260.
+
+## Fase261 BrowserUse sandbox + Syncthing opener (2026-12-29)
+browseruse_sandbox shadow: bwrap unshare-all clearenv FS ro selettivo
+home/repo/segreti assenti job0700 rete loopback no-DNS, systemd scope
+solo limiti, egress proxy unix fuori sandbox CONNECT443 allowlist
+domini DNS host-side anti-rebinding IP pinnato HTTP/porte/locali 403,
+chiave LLM solo host-side dummy dentro POST chat modello/cap allowlist;
+runner fang-browser-use-shadow status sandbox, run blocked senza
+allowlist/LLM/modello exit3 nulla eseguito, smoke PUBLIC no-LLM gated
+allowlist; negativi reali local-host home/segreti assenti dummy-only egress/
+DNS negati proxy403 orfani no; agente LLM live non eseguito gate operator.
+Syncthing REST opener no-proxy/no-redirect path fissi, raw CLI e path
+cartelle rimossi dalle risposte. Catalogo128 componenti109 nessun
+live/default core-lite invariato. Doc261.

@@ -67,7 +67,11 @@ def test_catalog_component_passport_registro():
     for tid in ("browser-use-shadow", "crawl4ai-shadow",
                 "stirling-pdf-shadow"):
         assert by_id[tid]["state"] == "shadow"
-        assert by_id[tid]["doc"] == "docs/245-external-tools-shadow.md"
+        # Fase261: browser-use doc moves to the sandbox closure doc.
+        expected_doc = ("docs/261-browseruse-sandbox-syncthing.md"
+                        if tid == "browser-use-shadow"
+                        else "docs/245-external-tools-shadow.md")
+        assert by_id[tid]["doc"] == expected_doc
         assert "secret" not in by_id[tid]["data_classes"]
     assert by_id["browser-use-shadow"]["data_classes"] == ["public"]
     assert by_id["crawl4ai-shadow"]["data_classes"] == ["public"]

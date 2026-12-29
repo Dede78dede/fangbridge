@@ -218,12 +218,15 @@ def test_syncthing_key_never_returned(monkeypatch):
             return json.dumps({"uptime": 10, "myID": "DEVICEID",
                                "guiAddressUsed": "x"}).encode()
 
-    def fake_urlopen(request, timeout=0):
-        seen["header"] = request.headers.get("X-api-key")
-        seen["url"] = request.full_url
-        return FakeResponse()
+    class FakeOpener:
+        def open(self, request, timeout=0):
+            seen["header"] = request.headers.get("X-api-key")
+            seen["url"] = request.full_url
+            return FakeResponse()
 
-    monkeypatch.setattr(android.urllib.request, "urlopen", fake_urlopen)
+    # Fase261: opener without proxy/redirect, not urlopen.
+    monkeypatch.setattr(android.urllib.request, "build_opener",
+                        lambda *handlers: FakeOpener())
     out = android.sync_status()
     assert out == {"status": "running", "rest": "ok", "uptime": 10}
     assert "env-key-value" not in json.dumps(out)
@@ -271,13 +274,13 @@ def test_risk_map_batch_c_counts():
     assert entry["signals"]["shell_true"] is False
     assert entry["signals"]["sudo"] is False
     assert entry["signals"]["env_secret_names"] == ["SYNCTHING_API_KEY"]
-    assert data["counts"]["shell_true_modules"] == 28
-    assert data["counts"]["sudo_modules"] == 7
+    assert data["counts"]["shell_true_modules"] == 26  # Fase260
+    assert data["counts"]["sudo_modules"] == 6  # Fase260
     assert data["counts"]["risk"]["system"] == 27
-    assert data["ruff_baseline"]["E722"] == 180
-    assert data["ruff_baseline"]["S602"] == 93
-    assert data["quality_baseline_system"]["ruff_E722"] == 41
-    assert data["quality_baseline_system"]["ruff_S602"] == 37
+    assert data["ruff_baseline"]["E722"] == 141  # Fase260
+    assert data["ruff_baseline"]["S602"] == 57  # Fase260
+    assert data["quality_baseline_system"]["ruff_E722"] == 2  # Fase260
+    assert data["quality_baseline_system"]["ruff_S602"] == 1  # Fase260
     # Fase254: android fully typed, mypy ratchet only goes down
     assert data["quality_baseline_system"]["mypy_errors"] == 166
     assert data["quality_baseline_system"]["mypy_files_with_errors"] == 15

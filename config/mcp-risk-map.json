@@ -1,7 +1,7 @@
 {
  "schema": "fangbridge.mcp-risk-map/1",
  "note": "governance proporzionata rischio; nessun modulo live/default da mappa; segnali AST/testo dichiarati",
- "catalog_source": "local",
+ "catalog_source": "example",
  "counts": {
   "total": 202,
   "risk": {
@@ -11,21 +11,21 @@
    "helper": 1,
    "network": 47
   },
-  "shell_true_modules": 28,
-  "sudo_modules": 7
+  "shell_true_modules": 26,
+  "sudo_modules": 6
  },
  "ruff_baseline": {
-  "E722": 180,
-  "S602": 93,
-  "note": "ratchet Fase253 Batch B: scende solo"
+  "E722": 141,
+  "S602": 57,
+  "note": "ratchet Fase260 Batch D: scende solo"
  },
  "quality_baseline_system": {
   "modules": 27,
-  "ruff_E722": 41,
-  "ruff_S602": 37,
+  "ruff_E722": 2,
+  "ruff_S602": 1,
   "mypy_errors": 166,
   "mypy_files_with_errors": 15,
-  "note": "Fase254 ratchet moduli system: scende solo"
+  "note": "Fase260 ratchet moduli system: scende solo"
  },
  "modules": {
   "audit_multilevel.py": {
@@ -681,23 +681,16 @@
    "risk": "system",
    "data_class_max": "internal",
    "privileges": [
-    "subprocess",
-    "shell_true",
-    "fs_write",
-    "env_secret_names_only"
+    "subprocess"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
-    "os_system": true,
+    "os_system": false,
     "network": false,
-    "write": true,
-    "env_secret_names": [
-     "DEEPSEEK_API_KEY",
-     "GEMINI_API_KEY",
-     "OPENROUTER_API_KEY"
-    ]
+    "write": false,
+    "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
    "catalog_status": "excluded"
@@ -2789,22 +2782,17 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
-    "sudo",
     "network_egress",
-    "fs_write",
-    "env_secret_names_only"
+    "fs_write"
    ],
    "signals": {
-    "shell_true": true,
-    "sudo": true,
+    "shell_true": false,
+    "sudo": false,
     "subprocess": true,
     "os_system": false,
     "network": true,
     "write": true,
-    "env_secret_names": [
-     "GEMINI_API_KEY"
-    ]
+    "env_secret_names": []
    },
    "gate": "operator esplicito + profilo/restart; mai live/default da mappa",
    "catalog_status": null

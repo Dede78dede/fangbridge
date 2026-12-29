@@ -2708,7 +2708,7 @@
       "name": "Browser Use shadow gated",
       "state": "shadow",
       "kind": "cli",
-      "when": "browser semantico PUBLIC: probe/plan; run bloccato sandbox",
+      "when": "browser semantico PUBLIC in sandbox bwrap: status/probe/plan/smoke; run bloccato senza gate LLM",
       "command": "scripts/fang-browser-use-shadow status",
       "data_classes": [
         "public"
@@ -2723,8 +2723,8 @@
         "shadow",
         "public"
       ],
-      "doc": "docs/245-external-tools-shadow.md",
-      "gate": "run bloccato finche sandbox codice modello non dimostrata; mai cloud/login/cookie/CAPTCHA/proxy pay"
+      "doc": "docs/261-browseruse-sandbox-syncthing.md",
+      "gate": "sandbox bwrap+egress dimostrata Fase261; run bloccato senza allowlist domini + LLM upstream/modello/cap operator; mai cloud/login/cookie/CAPTCHA/proxy pay"
     },
     {
       "id": "crawl4ai-shadow",

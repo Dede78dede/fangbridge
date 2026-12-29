@@ -176,12 +176,12 @@ def test_risk_map_batch_b_counts():
         assert entry["catalog_status"] == "active", name
         assert entry["signals"]["shell_true"] is False, name
         assert entry["signals"]["sudo"] is False, name
-    assert data["counts"]["shell_true_modules"] == 28  # was 30
-    assert data["counts"]["sudo_modules"] == 7  # was 9
+    assert data["counts"]["shell_true_modules"] == 26  # Fase260, was 28
+    assert data["counts"]["sudo_modules"] == 6  # Fase260, was 7
     assert data["counts"]["risk"]["system"] == 27
-    assert data["ruff_baseline"]["E722"] == 180  # was 181
-    assert data["ruff_baseline"]["S602"] == 93  # was 95
-    assert data["quality_baseline_system"]["ruff_S602"] == 37  # was 39
-    assert data["quality_baseline_system"]["ruff_E722"] == 41
+    assert data["ruff_baseline"]["E722"] == 141  # Fase260, was 180
+    assert data["ruff_baseline"]["S602"] == 57  # Fase260, was 93
+    assert data["quality_baseline_system"]["ruff_S602"] == 1  # Fase260
+    assert data["quality_baseline_system"]["ruff_E722"] == 2  # Fase260
     assert data["quality_baseline_system"]["mypy_errors"] == 166  # Fase254
     assert os.environ.get("FB_BATCH_B") is None  # no live/default switch

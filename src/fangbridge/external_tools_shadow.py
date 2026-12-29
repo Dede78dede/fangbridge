@@ -2,8 +2,11 @@
 
 Tre capacita' occasionali, nessuna residente/default/live:
 - Browser Use 1.0.12 (MIT): agente browser semantico. Il modello scrive
-  Python eseguito localmente (REPL/CDP): finche' sandbox di esecuzione
-  non e' dimostrata, ``run`` resta BLOCCATO; ammessi status/probe/plan.
+  Python eseguito localmente (REPL/CDP): Fase261 sandbox bwrap +
+  egress proxy dimostrata con negativi su local-host (doc261), ma ``run``
+  resta BLOCCATO senza gate operator completo (allowlist domini +
+  upstream LLM/modello/cap): il runner non configura alcun LLM.
+  Ammessi status/probe/plan/smoke PUBLIC senza LLM in sandbox.
   Mai cloud browser/CAPTCHA/proxy a pagamento, mai login/cookie operator.
 - Crawl4AI 0.9.7 (Apache-2.0 + attribuzione): libreria one-shot,
   una pagina PUBLIC alla volta, Chrome di sistema, nessuna chiave LLM,
@@ -45,8 +48,9 @@ TOOLS: dict[str, dict[str, Any]] = {
         "venv": P1 / "browser-use-1.0.12" / "venv",
         "data_classes": ["public"], "ram_mb": 700,
         "fallback": "playwright-public",
-        "gate": "run bloccato finche sandbox esecuzione codice modello "
-                "non dimostrata; mai cloud/login/cookie/CAPTCHA",
+        "gate": "sandbox bwrap+egress dimostrata (Fase261); run "
+                "bloccato senza allowlist domini + LLM upstream/"
+                "modello/cap operator; mai cloud/login/cookie/CAPTCHA",
     },
     "crawl4ai-shadow": {
         "version": "0.9.7", "license": "Apache-2.0 + attribuzione",
@@ -130,6 +134,10 @@ def status() -> dict[str, Any]:
             "data_classes": cfg["data_classes"],
             "fallback": cfg["fallback"], "gate": cfg["gate"],
         }
+    # Fase261: sandbox state is part of the shadow status; reading it
+    # executes nothing (no preflight scope probe, no browser).
+    from fangbridge.browseruse_sandbox import sandbox_status
+    out["tools"]["browser-use-shadow"]["sandbox"] = sandbox_status()
     return out
 
 
@@ -156,7 +164,13 @@ def _pss_kb(pid: int) -> int:
 
 
 def pss_tree_mb(root_pid: int) -> float:
-    """PSS (MiB) del processo e discendenti, da /proc."""
+    """PSS (MiB) del processo e discendenti, da /proc.
+
+    Root first: scanning all of /proc before reading the root races
+    short-lived children, whose smaps entry is gone by then and the
+    peak reads as 0.
+    """
+    total = _pss_kb(root_pid)
     ppid: dict[int, int] = {}
     for entry in Path("/proc").iterdir():
         if not entry.name.isdigit():
@@ -166,14 +180,14 @@ def pss_tree_mb(root_pid: int) -> float:
             ppid[int(entry.name)] = int(stat.rsplit(")", 1)[1].split()[1])
         except Exception:
             continue
-    total, frontier, seen = 0, [root_pid], set()
+    frontier, seen = [root_pid], {root_pid}
     while frontier:
         pid = frontier.pop()
-        if pid in seen:
-            continue
-        seen.add(pid)
-        total += _pss_kb(pid)
-        frontier += [p for p, parent in ppid.items() if parent == pid]
+        for child, parent in ppid.items():
+            if parent == pid and child not in seen:
+                seen.add(child)
+                total += _pss_kb(child)
+                frontier.append(child)
     return round(total / 1024, 1)
 
 
@@ -194,8 +208,22 @@ def run_bounded(argv: list[str], *, timeout: int = 120,
                             cwd=cwd, start_new_session=True)
     peak = 0.0
     try:
+        # Pre-sample PSS while the child is alive: communicate()
+        # first races short processes, whose /proc entry is gone by
+        # the time it returns (peak read as 0). Brief window only,
+        # then communicate() drains the pipes as before.
+        for _ in range(20):
+            if proc.poll() is not None:
+                break
+            # Root PSS direct read is instant; the tree scan can
+            # outlive a short child under load.
+            peak = max(peak, _pss_kb(proc.pid) / 1024)
+            if peak > 0:
+                break
+            time.sleep(0.005)
         while True:
-            peak = max(peak, pss_tree_mb(proc.pid))
+            peak = max(peak, _pss_kb(proc.pid) / 1024,
+                       pss_tree_mb(proc.pid))
             try:
                 stdout, stderr = proc.communicate(timeout=0.05)
                 break
@@ -251,21 +279,45 @@ def probe_browser_use() -> dict[str, Any]:
     r = run_bounded([str(cfg["venv"] / "bin" / "python"), "-c", code],
                     timeout=60)
     return {"tool": "browser-use-shadow", "status": "probe",
-            "run": "blocked_sandbox_unproven", **_summary(r),
+            "run": "blocked_gate_incomplete", **_summary(r),
             "stdout": r["stdout"][:DISPLAY_CAP]}
 
 
 def run_browser_use(task: str, data_class: str = "public",
-                    operator_ok: bool = False) -> dict[str, Any]:
+                    operator_ok: bool = False,
+                    allowed_domains: tuple[str, ...] = ()
+                    ) -> dict[str, Any]:
+    """Agent run via the Fase261 sandbox, gate-blocked by default.
+
+    The shadow runner configures no LLM upstream, model or caps, so
+    this always returns blocked (missing gate pieces listed) and
+    executes nothing, even with a domain allowlist and operator_ok.
+    Configuring an upstream is a separate operator decision; the key
+    would stay host-side in the egress proxy, never in the sandbox.
+    """
     guard_data_class("browser-use-shadow", data_class)
-    # Il modello scrive Python eseguito in locale: senza sandbox
-    # dimostrata (home/segreti inaccessibili, egress allowlist) un
-    # prompt injection web diventerebbe esecuzione codice su local-host.
-    return {"tool": "browser-use-shadow", "status": "blocked",
-            "detail": "sandbox esecuzione codice modello non dimostrata; "
-                      "usa playwright-public deterministico",
-            "operator_ok": bool(operator_ok),
-            "task_sha256": hashlib.sha256(task.encode()).hexdigest()[:16]}
+    from fangbridge.browseruse_sandbox import run_browseruse_agent
+    result = run_browseruse_agent(
+        task, allowed_domains=tuple(allowed_domains), llm=None)
+    result["operator_ok"] = bool(operator_ok)
+    result["fallback"] = "playwright-public"
+    return result
+
+
+def smoke_browser_use(url: str,
+                      allowed_domains: tuple[str, ...] = (),
+                      data_class: str = "public",
+                      timeout: int = 180) -> dict[str, Any]:
+    """PUBLIC sandbox smoke without LLM/keys (proxy+Chrome+Browser)."""
+    guard_data_class("browser-use-shadow", data_class)
+    if not allowed_domains:
+        return {"tool": "browser-use-shadow", "status": "blocked",
+                "detail": "gate incompleto: allowed_domains; "
+                          "smoke non eseguito",
+                "data_class": "public"}
+    from fangbridge.browseruse_sandbox import run_browseruse_smoke
+    return run_browseruse_smoke(url, tuple(allowed_domains),
+                                timeout_s=timeout)
 
 
 _CRAWL_CODE = r"""
@@ -442,11 +494,14 @@ def main(tool: str, argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=f"Fase245 {tool} shadow gated")
     ap.add_argument("action", choices=["status", "plan", "probe",
-                                       "fetch", "run"])
+                                       "fetch", "run", "smoke"])
     ap.add_argument("arg", nargs="?", default="")
     ap.add_argument("--data-class", default="public")
     ap.add_argument("--allow-local", action="store_true")
     ap.add_argument("--operator-ok", action="store_true")
+    ap.add_argument("--allow-domain", action="append", default=[],
+                    help="dominio egress allowlist (ripetibile); "
+                         "senza LLM upstream il run resta blocked")
     ap.add_argument("--timeout", type=int, default=120)
     ns = ap.parse_args(argv)
     try:
@@ -458,7 +513,12 @@ def main(tool: str, argv: list[str] | None = None) -> int:
         elif tool == "browser-use-shadow" and ns.action == "probe":
             result = probe_browser_use()
         elif tool == "browser-use-shadow" and ns.action == "run":
-            result = run_browser_use(ns.arg, ns.data_class, ns.operator_ok)
+            result = run_browser_use(ns.arg, ns.data_class, ns.operator_ok,
+                                     tuple(ns.allow_domain))
+        elif tool == "browser-use-shadow" and ns.action == "smoke":
+            result = smoke_browser_use(
+                ns.arg or "https://example.com/",
+                tuple(ns.allow_domain), ns.data_class, ns.timeout)
         elif tool == "crawl4ai-shadow" and ns.action in ("probe", "fetch"):
             result = crawl4ai_fetch(ns.arg or "https://example.com/",
                                     ns.data_class, ns.allow_local,
@@ -473,6 +533,16 @@ def main(tool: str, argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "guard_rejected", "detail": str(exc)},
                          ensure_ascii=False), file=sys.stderr)
         return 2
+    except Exception as exc:  # sandbox guard/blocked: fail closed
+        from fangbridge.browseruse_sandbox import (GuardError as
+                                                   SandboxGuardError,
+                                                   SandboxBlocked)
+        if isinstance(exc, (SandboxGuardError, SandboxBlocked)):
+            print(json.dumps({"status": "blocked",
+                              "detail": str(exc)[:300]},
+                             ensure_ascii=False), file=sys.stderr)
+            return 3
+        raise
     print(json.dumps(result, ensure_ascii=False, indent=1))
     return 3 if isinstance(result, dict) and \
         result.get("status") == "blocked" else 0
