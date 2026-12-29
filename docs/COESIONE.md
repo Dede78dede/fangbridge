@@ -902,3 +902,6 @@ Catalogo111 componenti92 passport29 doc240.
 
 ## Fase252 Batch A dbus/chrome/governance (2026-12-29)
 claw_dbus/dbus_bridge/chrome_manager zero shell argv validati session-bus default system esplicito, chrome /proc+segnali pid propri niente pkill/memory-scrape; governance catalog_status underscore/hyphen null188->85, ruff/mypy fail-closed, baseline S602 globale95/system39 mypy200/16 shell_true30; nessun live/default. Doc252.
+
+## Fase253 Batch B diag/os hardening (2026-12-29)
+fangbridge_os/diag zero shell argv fissi, unit validata restart solo fangbridge-* user, limiti clampati, notify icon/urgency allowlist, UFW/AppArmor senza escalation, diag probe fissi senza input, mcp_diag metadati-only log700/600 niente bare except; diag resta system per stem esatto, baseline shell_true28 sudo7 S602 globale93/system37 E722 globale180 mypy200/16; nessun live/default. Doc253.

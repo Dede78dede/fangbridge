@@ -7,10 +7,13 @@ sudo/shell), network, write_local, read_only, helper. Nessun modulo
 diventa live/default: mappa governance, stato catalogo da mcp-catalog
 risolto (locale o esempio), data-class max conservativa.
 check: mappa aggiornata + ruff E722/S602 non sopra baseline ratchet
-(Fase252 Batch A: E722 181, S602 95; scende solo, mai sale).
-Fase221/252: --quality ratchet moduli system (27): ruff E72241/S60239,
+(Fase253 Batch B: E722 180, S602 93; scende solo, mai sale).
+Fase221/253: --quality ratchet moduli system (27): ruff E72241/S60237,
 mypy200 errori/16 file; baseline scende solo, fix per modulo sistema
 in finestre successive, niente sed cieco shell=True.
+Fase253 Batch B: fangbridge_diag resta system per stem esatto
+(diagnostica di sistema/rete/servizi) anche senza segnali shell/sudo;
+il downgrade di gate non deve essere un effetto collaterale del fix.
 Governance Fase252: catalog_status risolto normalizzando underscore
 modulo -> hyphen catalogo; ruff/mypy fail-closed (tool rotto o exit
 anomalo = check fallito, mai conteggio zero vacuo).
@@ -26,6 +29,10 @@ SYSTEM_NAME = ("apt", "ssh", "dbus", "android", "chrome", "credential",
                "autonomous", "hands", "sudo", "systemd", "process",
                "shell", "terminal", "desktop", "os_", "_os", "security",
                "sentinel", "auth", "token", "secret")
+# Exact stems classified system by role, not by text signals:
+# fangbridge_diag probes system/network/services (internal data),
+# so removing its shell/sudo signals must not downgrade its gate.
+SYSTEM_STEMS = {"fangbridge_diag"}
 NET_IMPORTS = {"socket", "requests", "urllib", "http", "httpx",
                "websocket", "websockets", "aiohttp"}
 WRITE_CALLS = {"write_text", "write_bytes", "unlink", "rmtree",
@@ -73,7 +80,8 @@ def _signals(path: Path) -> dict:
 def classify_module(path: Path) -> dict:
     signals = _signals(path)
     stem = path.stem.lower()
-    system_name = any(k in stem for k in SYSTEM_NAME)
+    system_name = stem in SYSTEM_STEMS or any(
+        k in stem for k in SYSTEM_NAME)
     if system_name or signals["sudo"] or signals["os_system"]:
         risk = "system"
     elif signals["network"]:
@@ -154,12 +162,12 @@ def build_map(root: Path = ROOT) -> dict:
                        if m["signals"]["shell_true"]),
                    "sudo_modules": sum(1 for m in modules.values()
                                        if m["signals"]["sudo"])},
-        "ruff_baseline": {"E722": 181, "S602": 95,
-                          "note": "ratchet Fase252 Batch A: scende solo"},
+        "ruff_baseline": {"E722": 180, "S602": 93,
+                          "note": "ratchet Fase253 Batch B: scende solo"},
         "quality_baseline_system": {
-            "modules": 27, "ruff_E722": 41, "ruff_S602": 39,
+            "modules": 27, "ruff_E722": 41, "ruff_S602": 37,
             "mypy_errors": 200, "mypy_files_with_errors": 16,
-            "note": "Fase252 ratchet moduli system: scende solo"},
+            "note": "Fase253 ratchet moduli system: scende solo"},
         "modules": modules,
     }
 

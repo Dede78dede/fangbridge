@@ -3,6 +3,15 @@
 Curated for the public snapshot. The full operational history stays in
 the private repository; phase/design documents are under `docs/`.
 
+## Unreleased — curated sync candidate, phase 253 (2026-12-29)
+
+- Batch B system hardening (phase 253): os/diag modules argv-only
+  with validated unit names, restart restricted to fangbridge-*
+  user units, clamped limits, unprivileged UFW/AppArmor status and
+  no embedded escalation; MCP diagnostics metadata-only with
+  700/600 log modes; baselines lowered to measured counts,
+  negative injection tests added.
+
 ## Unreleased — curated sync candidate, phase 252 (2026-12-29)
 
 - Batch A system hardening (phase 252): dbus/chrome modules argv-only

@@ -11,21 +11,21 @@
    "helper": 1,
    "network": 47
   },
-  "shell_true_modules": 30,
-  "sudo_modules": 9
+  "shell_true_modules": 28,
+  "sudo_modules": 7
  },
  "ruff_baseline": {
-  "E722": 181,
-  "S602": 95,
-  "note": "ratchet Fase252 Batch A: scende solo"
+  "E722": 180,
+  "S602": 93,
+  "note": "ratchet Fase253 Batch B: scende solo"
  },
  "quality_baseline_system": {
   "modules": 27,
   "ruff_E722": 41,
-  "ruff_S602": 39,
+  "ruff_S602": 37,
   "mypy_errors": 200,
   "mypy_files_with_errors": 16,
-  "note": "Fase252 ratchet moduli system: scende solo"
+  "note": "Fase253 ratchet moduli system: scende solo"
  },
  "modules": {
   "audit_multilevel.py": {
@@ -1066,15 +1066,14 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
-    "sudo"
+    "network_egress"
    ],
    "signals": {
-    "shell_true": true,
-    "sudo": true,
+    "shell_true": false,
+    "sudo": false,
     "subprocess": true,
     "os_system": false,
-    "network": false,
+    "network": true,
     "write": false,
     "env_secret_names": []
    },
@@ -2313,13 +2312,11 @@
    "risk": "system",
    "data_class_max": "internal",
    "privileges": [
-    "subprocess",
-    "shell_true",
-    "sudo"
+    "subprocess"
    ],
    "signals": {
-    "shell_true": true,
-    "sudo": true,
+    "shell_true": false,
+    "sudo": false,
     "subprocess": true,
     "os_system": false,
     "network": false,
