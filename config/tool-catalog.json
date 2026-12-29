@@ -1,6 +1,6 @@
 {
   "schema": "fangbridge.tool-catalog/1",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "note": "Catalogo occasionale: stato da component-state dove presente; valore se usabile entro gate RAM/schema/token/quota/classe. Blocked/excluded mai suggeriti di default.",
   "gates": {
     "default_max_ram_mb": 250,
@@ -2867,6 +2867,55 @@
       ],
       "doc": "docs/250-monty-sandbox-reverse-quarantena.md",
       "gate": "blocked installed=false, HAR SECRET 600 TTL, attivazione per-item operator"
+    },
+    {
+      "id": "prompt-audit",
+      "name": "Prompt audit locale deterministico",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "audit istruzioni skill hook schemi locali duplicazioni stale booster costo token",
+      "command": "scripts/fang-prompt-audit",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "prompt",
+        "audit",
+        "skill",
+        "hook",
+        "zero-token",
+        "shadow"
+      ],
+      "doc": "docs/256-prompt-audit-provider-purity.md",
+      "gate": "read-only nessun auto-apply rete modello, segreti redatti, cancellazioni A/B+gate operator"
+    },
+    {
+      "id": "provider-purity",
+      "name": "Provider purity probe PUBLIC shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "fedelta provider free gateway canary tool usage model echo PUBLIC",
+      "command": "scripts/fang-provider-purity status",
+      "data_classes": [
+        "public"
+      ],
+      "cost": "free",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "provider",
+        "purity",
+        "probe",
+        "canary",
+        "passport",
+        "shadow"
+      ],
+      "doc": "docs/256-prompt-audit-provider-purity.md",
+      "gate": "run solo dichiarato consentito --operator-ok cap, chiave processo fonte600, INTERNAL SECRET mai, breaker"
     }
   ]
 }

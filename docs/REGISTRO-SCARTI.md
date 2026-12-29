@@ -612,3 +612,21 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
 - Reverse-API/mitmproxy skill: QUARANTENA blocked installed=false
   (config/reverse-skill-quarantine.json), HAR=SECRET, gate doc248/250.
 - Private harness anti-replay: SCARTATO salvo API propria autorizzata.
+
+## Fase256 (2026-12-29) — prompt/API audit report253
+
+- claude-prompt-optimizer-mcp: SCARTATO componente, duplica
+  meta-router/allocatore/skill registry, MCP residente, segnali
+  licenza/freemium incoerenti, score euristico non outcome.
+- promptograph: SCARTATO componente e corpus, euristiche banali,
+  corpus prompt leaked/estratti licenze miste/assenti, ~1,3 GB.
+- AgentCompass: OBSERVE componente, pattern regole statiche adottato
+  in fang-prompt-audit locale; eventuale confronto solo snapshot
+  pinnato offline su copia sanitizzata, mai giudice CI senza A/B.
+- llm-api-purity-check: OBSERVE/quarantena componente, pattern probe
+  adottato in fang-provider-purity PUBLIC; uso eventuale solo snapshot
+  pinnato audit statico chiave temporanea operator cap report redatto.
+- Anthropic prompt/harness audit: pattern adottato Fase256, componente
+  Claude-centrico non adottato (non zero-token, criteri Claude recenti
+  non trasferibili automaticamente a DeepSeek/free piccoli).
+- Integrati shadow Fase256 doc256: prompt-audit, provider-purity.

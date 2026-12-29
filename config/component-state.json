@@ -605,9 +605,21 @@
       "state": "blocked",
       "detail": "Fase250 reverse/mitmproxy quarantena dichiarativa installed=false HAR SECRET",
       "doc": "docs/250-monty-sandbox-reverse-quarantena.md"
+    },
+    {
+      "detail": "Fase256 audit locale deterministico read-only zero-token istruzioni skill hook, finding hash segreti redatti nessun auto-apply",
+      "doc": "docs/256-prompt-audit-provider-purity.md",
+      "id": "prompt-audit",
+      "state": "shadow"
+    },
+    {
+      "detail": "Fase256 probe fedelta provider solo PUBLIC dichiarati consentiti cap breaker chiave processo fonte600, config vuota default",
+      "doc": "docs/256-prompt-audit-provider-purity.md",
+      "id": "provider-purity",
+      "state": "shadow"
     }
   ],
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "note": "fonte unica stato live/shadow/opt_in/blocked/excluded; le docs referenziano, non copiano. Shadow/blocked mai dichiarati live.",
   "schema": "fangbridge.component-state/1"
 }

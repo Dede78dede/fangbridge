@@ -436,6 +436,8 @@ pinning esclusa per sempre, sudo/monitor invariati.
 | browser-use-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
 | crawl4ai-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
 | stirling-pdf-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
+| prompt-audit | shadow | Fase256 audit locale read-only zero-token finding hash segreti redatti nessun auto-apply | docs/256-prompt-audit-provider-purity.md |
+| provider-purity | shadow | Fase256 probe PUBLIC dichiarati consentiti cap breaker chiave processo fonte600 config vuota | docs/256-prompt-audit-provider-purity.md |
 
 
 ## Fase77 budget CodeWhale
@@ -908,3 +910,13 @@ fangbridge_os/diag zero shell argv fissi, unit validata restart solo fangbridge-
 
 ## Fase254 Batch C android hardening (2026-12-29)
 fangbridge_android zero shell remota: android_shell rimosso 24->23 tool, argv fissi adb/KDE, device/package/coordinate/filtri/path validati, device multipli fail-closed, testo typing charset dichiarato, Syncthing chiave env/fonte600 processo-only assente fallback CLI dichiarato, adb-sync basename anti-traversal; mypy system 200/16->166/15 shell_true28 sudo7 S60293/37 E722180/41; nessun live/default core-lite invariato. Doc254.
+
+## Fase256 prompt-audit + provider-purity (2026-12-29)
+prompt-audit shadow read-only zero-token locale istruzioni/skill/hook/
+schemi, finding deterministici file:line hash, segreti redatti conteggi,
+keep-list portante, nessun auto-apply/rete/modello; provider-purity
+shadow solo PUBLIC payload costanti, dichiarati/consentiti + --operator-ok
++ cap o zero chiamate, chiave solo processo fonte600 origine HTTPS
+allowlist redirect negati breaker, config vuota di default; componenti
+esterni report253 scartati/observe in REGISTRO-SCARTI; nessun
+live/default core-lite invariato. Catalogo122 componenti103. Doc256.

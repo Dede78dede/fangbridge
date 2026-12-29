@@ -1,0 +1,5 @@
+{
+  "schema": "fangbridge.provider-purity/1",
+  "note": "Fase256 shadow solo PUBLIC: nessun provider dichiarato/consentito di default, nessuna chiamata senza dichiarazione+consenso+--operator-ok+cap. Chiavi mai qui: solo nome env, valore in fonte segreti 600 processo-only.",
+  "providers": {}
+}
