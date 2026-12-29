@@ -245,3 +245,8 @@ Queste etichette e spunte sono trascritte per conservare la cronologia della roa
 | `scripts/ultimate_cycle.py` | Ciclo esteso (18 fasi) | 45–90 min |
 
 Questa tabella non garantisce che gli script o le durate siano correnti.
+
+
+## Riferimento operativo corrente
+
+Questo documento resta una fotografia storica. Per i comandi pubblici di installazione del package e test, consultare il [Quick start del README principale](../README.md#quick-start), che li mantiene in un solo punto. Questa pagina non dichiara un comando unico di avvio runtime o una connessione live a CodeWhale: dipendono dal profilo configurato dall'operatore e non sono verificati qui.
