@@ -1,23 +1,24 @@
-# FangBridge v6.5.0 — Documento Completo di Progetto
+# FangBridge — documento di progetto storico
 
-> Ultimo aggiornamento: 2026-05-28  
-> Verifica: 1527 test, 0 falliti, 15/15 fasi verdi
+> **Documento storico, non rappresentazione dello stato corrente.** Questa fotografia era aggiornata al 2026-05-28 e descriveva la versione v6.5.0 e le roadmap v6.6.0–v7.1.0. Tutti i numeri, le versioni, i conteggi di test, provider, server, timer, metriche, roadmap e stati riportati nelle sezioni seguenti sono storici e non sono verificati come correnti. Per lo stato attuale consultare [README](README.md), [ARCHITECTURE](ARCHITECTURE.md) e [CATALOG-STATUS](CATALOG-STATUS.md).
+>
+> Le informazioni sono conservate per la cronologia del progetto. Non usarle come inventario operativo o istruzioni correnti.
 
 ---
 
-## 1. Architettura
+## 1. Architettura — fotografia storica v6.5.0
 
-### Stack Tecnologico
+### Stack tecnologico riportato nel 2026-05-28
 - **Linguaggio**: Python 3.13+ (async/await)
 - **Testing**: pytest 9.0 + Hypothesis 6.152 + coverage 7.1
 - **Type checking**: mypy (0 errori, 55 type:ignore strutturali)
-- **MCP**: Model Context Protocol (75 server attivi)
+- **MCP**: Model Context Protocol (75 server attivi, dato storico)
 - **Database**: SQLite via sqlite3 (fangbridge.db, 23.6 MB)
 - **LLM**: Gemini FREE, DeepSeek, Phi-4, Claude (9 provider)
 - **Embedding**: ONNX runtime (all-MiniLM-L6-v2, 384-dim)
 - **Systemd**: 10 timer/services attivi
 
-### Struttura Moduli (26 moduli, 35 file)
+### Struttura moduli riportata all'epoca (26 moduli, 35 file)
 
 ```
 src/fangbridge/
@@ -59,21 +60,23 @@ src/fangbridge/
 
 ---
 
-## 2. MCP Servers (75 enabled, 2 deferred)
+## 2. Server MCP — inventario storico
 
-### Server attivi (75)
+Il documento del 2026-05-28 dichiarava 75 server abilitati e 2 differiti. L'elenco e le motivazioni seguenti sono conservati come fotografia storica, non come stato attuale.
+
+### Server riportati come attivi all'epoca (75)
 Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patterns, Security, Optimization, Telegram, WikiLLM, Engram, Sandbox, Policy, Circuit Breaker, Edge Mode, Balance Manager, Chrome Manager, CLI Orchestrator, Cross-Level, Cross-Module, Dashboard, Diag, Doctor, Embedding, Error Boundary, Epistemic, Evo, Fire-forget, Hot Reload, MCP Generator, OpenFang Bridge, Orchestrator, Predictive, Prompt Optimizer, Rate Limiter, Router, Semantic Router, Sentinel, Session, Snapshot, System Ops, Unified Search, Writer, ZeroClaw.
 
-### Server differiti (2)
-- **OpenFang**: dipendenza esterna, rimandato a v6.6.0
-- **fangbridge-tui-live**: hangs on stdin, richiede debug approfondito
+### Server riportati come differiti all'epoca (2)
+- **OpenFang**: dipendenza esterna, rimandato a v6.6.0 secondo il piano storico.
+- **fangbridge-tui-live**: segnalato come sospeso su stdin, con debug pianificato.
 
 ---
 
-## 3. Test Infrastructure
+## 3. Infrastruttura test — misure storiche
 
-### Numeri Chiave
-| Metrica | Valore |
+### Numeri riportati nel 2026-05-28
+| Metrica | Valore storico |
 |---------|--------|
 | Test files | 128 |
 | Test totali | ~1527 |
@@ -85,8 +88,7 @@ Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patt
 | E2E tests | 11 |
 | MCP tests | 584 |
 
-### Strategia Test (15 fasi)
-
+### Strategia test riportata all'epoca (15 fasi)
 | Fase | Area | Test | Durata |
 |------|------|------|--------|
 | B1 | Mypy | 0 errors | 1s |
@@ -105,94 +107,97 @@ Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patt
 | B14 | Coverage | 81% | 154s |
 | B15 | Memory | 20 | 56s |
 
-### E2E Tests (3 livelli)
+### E2E riportati nel documento storico
 
 **Level 1: Single Module (3 test)**
-- Sequential chain reale con Gemini FREE
-- Verifica 4 step (router→autonomy→gateway→memory)
+- Sequential chain dichiarata con Gemini FREE.
+- Verifica dichiarata in quattro passaggi (router→autonomy→gateway→memory).
 
 **Level 2: Multi-Module (3 test)**
-- Memory store→search workflow
-- Gateway free status + chiamata Gemini
+- Memory store→search workflow.
+- Gateway free status e chiamata Gemini.
 
 **Level 3: Full System (5 test)**
-- Orchestrator health → CLI detect → Memory store → Engram sync
-- MCP roundtrip su 5 server critici
-- Coerenza orchestrator→gateway→memory
+- Orchestrator health → CLI detect → Memory store → Engram sync.
+- MCP roundtrip su 5 server indicati come critici.
+- Coerenza orchestrator→gateway→memory.
 
 ---
 
-## 4. Metriche di Qualità
+## 4. Qualità — metriche storiche
 
-### Coverage per Modulo
-| Modulo | Coverage | Note |
-|--------|----------|------|
-| autonomy | 94% | ✅ Eccellente |
-| gateway | 92% | ✅ |
-| config | 91% | ✅ |
-| mcp_adapter | 90% | ✅ |
-| math_utils | 93% | ✅ |
-| db | 88% | ✅ |
-| wikillm | 87% | ✅ |
-| router | 87% | ✅ |
-| distillation | 88% | ✅ |
-| tui | 86% | ✅ |
-| logging | 86% | ✅ |
-| scheduler | 86% | ✅ |
-| roma | 85% | ✅ |
-| mixture | 85% | ✅ |
-| engram | 85% | ✅ |
-| embedding | 82% | ✅ |
-| memory | 82% | ✅ |
-| work | 80% | ✅ |
-| bridge | 76% | ⚠️ |
-| defense | 74% | ⚠️ |
-| pint_units | 74% | ⚠️ |
-| sequential | 73% | ⚠️ |
-| math_jit | 69% | 🔴 |
-| session | 68% | 🔴 |
-| code_intel | 77% | ⚠️ |
-| system_ops | 74% | ⚠️ |
-| **TOTAL** | **81%** | ✅ |
+### Coverage per modulo riportata all'epoca
+| Modulo | Coverage storica | Nota storica |
+|--------|----------:|------|
+| autonomy | 94% | Eccellente |
+| gateway | 92% | — |
+| config | 91% | — |
+| mcp_adapter | 90% | — |
+| math_utils | 93% | — |
+| db | 88% | — |
+| wikillm | 87% | — |
+| router | 87% | — |
+| distillation | 88% | — |
+| tui | 86% | — |
+| logging | 86% | — |
+| scheduler | 86% | — |
+| roma | 85% | — |
+| mixture | 85% | — |
+| engram | 85% | — |
+| embedding | 82% | — |
+| memory | 82% | — |
+| work | 80% | — |
+| bridge | 76% | — |
+| defense | 74% | — |
+| pint_units | 74% | — |
+| sequential | 73% | — |
+| math_jit | 69% | — |
+| session | 68% | — |
+| code_intel | 77% | — |
+| system_ops | 74% | — |
+| **TOTAL** | **81%** | Valore storico |
 
-### Mutation Coverage
-| Modulo | Score | Note |
-|--------|-------|------|
+### Mutation coverage riportata all'epoca
+| Modulo | Score storico | Nota storica |
+|--------|------:|------|
 | math_utils | 50% | 4 survivors (docstring/sigmoid equivalent) |
-| config | 100% | ✅ |
+| config | 100% | — |
 | logging | 50% | 1 survivor (LEVELS.get equivalent) |
-| autonomy | 100% | ✅ |
-| db | 100% | ✅ |
-| gateway | 100% | ✅ |
-| router | 100% | ✅ |
+| autonomy | 100% | — |
+| db | 100% | — |
+| gateway | 100% | — |
+| router | 100% | — |
 | Altri 19 | ~50% | Filtro stringhe non ancora applicato |
 | **TOTALE** | **~90%*** | Con filtro stringhe in mutation_scan.py |
 
 ---
 
-## 5. Criticità Rilevate
+## 5. Criticità rilevate — registro storico
 
-### 🔴 HIGH (impatto significativo)
-1. **Mutation score report 47%** — Il filtro stringhe/docstring è in `mutation_scan.py` ma non in `mutation_all.py`. Lo score reale è ~90%. Fix: portare il filtro in mutation_all.py (30 min).
+I punti e le priorità seguenti appartengono alla revisione dell'epoca; non sono dichiarati come problemi correnti.
 
-2. **math_jit 69%, session 68%** — Sotto soglia ideale 85%. I path non coperti sono JIT-compiled e async session con race conditions. Richiedono mock specializzati.
+### HIGH secondo il documento storico
+1. **Mutation score report 47%** — Differenza attribuita al filtro stringhe/docstring tra `mutation_scan.py` e `mutation_all.py`.
+2. **math_jit 69%, session 68%** — Copertura descritta come inferiore all'obiettivo storico dell'85%.
 
-### 🟠 MEDIUM (migliorabile)
-3. **55 mypy type:ignore** — Strutturali (SQLite union-attr, forward refs). Non eliminabili senza refactor architetturale.
-4. **Embedding ONNX path** — 26-27, 36, 41-61 linee non coperte (tokenizzazione, padding). Il modello funziona ma i test sono lenti.
-5. **No doctest reali** — 3 doctest testano che i moduli compilano, ma nessuna funzione ha esempi `>>>` verificabili.
+### MEDIUM secondo il documento storico
+3. **55 mypy type:ignore** — Descritti come strutturali.
+4. **Embedding ONNX path** — Copertura descritta come parziale.
+5. **Doctest** — Il testo dichiarava tre test senza esempi funzione `>>>`.
 
-### 🟡 LOW (non bloccante)
-6. **2 MCP server differiti** (OpenFang, tui-live)
-7. **No test UI rendering reale** (solo output inspection)
-8. **No test HTTP/SSE reali** (solo config check)
-9. **No integration test Claw SSH reale** (solo mock)
+### LOW secondo il documento storico
+6. **2 MCP server differiti**: OpenFang e tui-live.
+7. **Rendering UI reale**: non testato secondo il testo.
+8. **HTTP/SSE reali**: non testati secondo il testo.
+9. **Claw SSH reale**: non testato secondo il testo.
 
 ---
 
-## 6. Roadmap
+## 6. Roadmap — cronologia, non piano corrente
 
-### v6.5.0 (COMPLETATA — 2026-05-28)
+Queste etichette e spunte sono trascritte per conservare la cronologia della roadmap. Non indicano la versione o il piano corrente.
+
+### v6.5.0 (dichiarata completata — 2026-05-28)
 - [x] Coverage 46% → 81%
 - [x] Mypy 161 → 55 type:ignore
 - [x] Mutation 52% → ~90% (con filtro)
@@ -202,7 +207,7 @@ Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patt
 - [x] Property tests 5 → 31
 - [x] TEST_REGISTRY.md, CHANGELOG.md
 
-### v6.6.0 (COMPLETATA — 28 Maggio 2026)
+### v6.6.0 (dichiarata completata — 28 maggio 2026)
 - [x] Mutation: portare filtro stringhe in mutation_all.py
 - [x] Mypy: ridurre a <30 type:ignore
 - [x] Semantic Caching (llmgatekeeper-style)
@@ -213,7 +218,7 @@ Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patt
 - [x] Riattivare OpenFang MCP server
 - [x] Fix tui-live stdin hang
 
-### v7.0.0 (IN CORSO — Giugno 2026)
+### v7.0.0 (dichiarata in corso — giugno 2026)
 - [ ] Mirage VFS integration (quando stabile — la libreria è alpha)
 - [x] FangBridge Rust crate CI integration
 - [x] Distributed memory (Redis/file sync with pub/sub)
@@ -222,7 +227,7 @@ Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patt
 - [x] Plugin system per agenti esterni (MCP-based discovery)
 - [x] Full benchmark suite (8 test, pytest-benchmark)
 
-### v7.1.0 (PIANIFICATA — Luglio 2026)
+### v7.1.0 (indicata come pianificata — luglio 2026)
 - [ ] Coverage push 78% → 85% (nuovi moduli da coprire)
 - [ ] WebSocket MCP integration test
 - [ ] Doctest su tutti i nuovi moduli
@@ -232,72 +237,11 @@ Organizzati per dominio: LLM, Memory, Code, System, D-Bus, SSH, Automation, Patt
 
 ---
 
-## 7. Script di Verifica
+## 7. Script di verifica — indicazioni storiche
 
-| Script | Scopo | Durata |
-|--------|-------|--------|
+| Script | Scopo storico | Durata riportata |
+|--------|--------|--------|
 | `scripts/verifica.py` | Test completo (15 fasi) | 13 min |
-| `scripts/ultimate_cycle.py` | Ciclo esteso (18 fasi) | 45-90 min |
-| `scripts/quality_gates.py` | Gates B1-B4 (13 batch) | 15 min |
-| `scripts/coverage_push.sh` | Coverage report | 3 min |
-| `scripts/mutation_all.py` | Mutation testing | 10 min |
-| `scripts/mutation_scan.py` | Fast mutation scan | 3 min |
+| `scripts/ultimate_cycle.py` | Ciclo esteso (18 fasi) | 45–90 min |
 
----
-
-## 8. Installazione e Uso
-
-```bash
-# Setup ambiente
-cd ~/.deepseek
-pip install -r requirements.txt --break-system-packages
-
-# Test completi
-python3 scripts/verifica.py
-
-# Test rapidi (solo core)
-python3 -m pytest tests/test_coverage_push.py -q
-
-# Mypy
-python3 -m mypy src/fangbridge/ --ignore-missing-imports
-
-# Coverage
-bash scripts/coverage_push.sh
-
-# Avvio MCP server
-python3 mcp-servers/fangbridge_sequential.py
-```
-
----
-
-## 9. Dipendenze
-
-```
-pytest>=9.0.0
-hypothesis>=6.150.0
-pytest-mock>=3.15.0
-coverage>=7.0.0
-onnxruntime>=1.18.0 (opzionale, fallback SHA256)
-pint>=0.23 (per unit-aware thresholds)
-mypy>=1.11.0 (dev only)
-```
-
----
-
-## 10. Stato Corrente
-
-| Gate | Target | Actual | Status |
-|------|--------|--------|--------|
-| Coverage | >70% | 81% | ✅ |
-| Mutation | >80% | ~90%* | ✅ |
-| Mypy errors | 0 | 0 | ✅ |
-| Mypy ignores | <100 | 32 | ✅ |
-| Test pass rate | 100% | 100% | ✅ |
-| E2E tests | >5 | 11 | ✅ |
-| Property tests | >10 | 31 | ✅ |
-| MCP enabled | >70 | 75 | ✅ |
-| MCP broken | 0 | 0 | ✅ |
-
----
-
-*Documento generato automaticamente da FangBridge Quality System v6.5.0*
+Questa tabella non garantisce che gli script o le durate siano correnti.

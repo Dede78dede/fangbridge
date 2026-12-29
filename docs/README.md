@@ -1,8 +1,30 @@
-# FangBridge v4.10 — Autonomous AI Operating Layer
+# FangBridge — stato pubblico e guida
+
+Questa pagina descrive l'assetto documentale corrente del repository. Non certifica che tutte le voci di catalogo siano abilitate o in esecuzione. La fonte canonica per lo stato è `config/tool-catalog.json` insieme a `config/component-state.json`; i conteggi pubblicati e verificati automaticamente sono in [CATALOG-STATUS](CATALOG-STATUS.md).
+
+## Stato corrente
+
+Il catalogo contiene 129 voci: 21 `live`, 33 `opt_in`, 61 `shadow`, 10 `blocked` e 4 `excluded`. Il registro dei componenti contiene 110 voci e mantiene una propria classificazione. Questi numeri descrivono inventari e dichiarazioni nel repository, non processi attivi sulla macchina dell'utente.
+
+`live` identifica una capacità dichiarata disponibile nel perimetro previsto dal registro. `opt_in` richiede una scelta esplicita. `shadow` indica valutazione o osservazione senza promozione al percorso normale. `blocked` impedisce l'uso fino alla rimozione della condizione di blocco. `excluded` indica una voce esclusa dal perimetro operativo. Questi stati non sono sinonimi e non autorizzano un passaggio automatico tra categorie.
+
+## Come orientarsi
+
+- [ARCHITECTURE](ARCHITECTURE.md) descrive i principi e i confini architetturali documentati.
+- [CATALOG-STATUS](CATALOG-STATUS.md) riporta le fonti canoniche, i conteggi e il significato degli stati.
+- [PROJECT](PROJECT.md) conserva una fotografia storica del progetto, con i numeri e le versioni originali marcati come non correnti.
+
+## Avvio e installazione
+
+Le istruzioni storiche di installazione e avvio presenti nelle sezioni successive del repository non sono una procedura di installazione corrente certificata. Prima di usare comandi operativi, verificare configurazione, prerequisiti e stato nell'installazione di destinazione.
+
+## Fotografia storica: FangBridge v4.10
+
+I contenuti seguenti provengono da una descrizione precedente del progetto. Versioni, conteggi, provider, nomi di componenti, servizi e istruzioni non rappresentano lo stato corrente verificato.
 
 Ubuntu-native AI agent system with 36 MCP servers, 9 LLM providers (all free), cognitive memory, 13 autonomous Hands, D-Bus integration, and real-time dashboard.
 
-## Architecture
+### Architettura storica
 
 ```
 User → Prompt Optimizer → Semantic Router → Smart Router(26 rules)
@@ -11,72 +33,26 @@ User → Prompt Optimizer → Semantic Router → Smart Router(26 rules)
      → Audit → Memory Store → Engram Save
 ```
 
-## Components
+### Componenti e provider storici
 
-| Layer | Servers | Tools |
-|---|---|---|
-| Memory | memory, engram-bridge, contract, session, snapshot | 20+ |
-| Code | code, writer, code-agent | 15+ |
-| Autonomy | consciousness, hands, orchestrator, predictive, openfang-bridge | 25+ |
-| System | os, dbus-bridge, unified, cross, db | 20+ |
-| Diagnostic | doctor, sentinel, diag, evo, optimizer | 15+ |
-| Routing | llm-gateway, semantic-router, prompt-opt | 10+ |
-| Governance | policy, audit | 5+ |
+Le tabelle e i conteggi della pagina precedente sono stati rimossi dalla descrizione corrente; l'elenco seguente è mantenuto solo come contesto storico. I provider e le modalità di accesso qui nominati non costituiscono disponibilità corrente o indicazione di gratuità.
 
-## LLM Providers (9 total, 9 FREE)
+- L'architettura storica elencava server per memoria, codice, autonomia, sistema, diagnostica, routing e governance.
+- L'elenco storico dei provider includeva DeepSeek, Groq, Gemini, Phi-4, OpenRouter, NVIDIA DGX, OllamaFreeAPI e GPT4Free.
 
-1. DeepSeek (v4-pro) — paid
-2. Groq (llama-3.3-70b) — free
-3. Gemini 2.5 Flash — free (500/day)
-4. Phi-4 (Microsoft) — free via OpenRouter
-5. OpenRouter/free — 25 models free
-6. OpenRouter (gemma-4-26b) — free
-7. NVIDIA DGX (nemotron-70b) — free (5000 credits)
-8. OllamaFreeAPI (qwen2.5:7b) — free
-9. GPT4Free (gpt-4o-mini) — free
+### Istruzioni storiche
 
-## Quick Start
+I seguenti comandi sono stati pubblicati in una documentazione precedente e possono non corrispondere al packaging o ai servizi correnti:
 
 ```bash
-# Install dependencies
 pip install --break-system-packages onnxruntime dbus-fast numpy
-
-# Start all services
 systemctl --user start fangbridge-autostart.service
-
-# Live dashboard
 python3 ~/.deepseek/mcp-servers/fangbridge_tui_live.py
-
-# TUI
 deepseek-tui
 ```
 
-## Ubuntu Optimizations
+L'elenco storico di ottimizzazioni Ubuntu, servizi, timer e percorsi `~/.deepseek/` è conservato nei documenti di fase e non va interpretato come configurazione attuale.
 
-- Kernel: swappiness=5, dirty_ratio=5, vfs_cache_pressure=50
-- Boot: 4 services disabled (cups, ModemManager, avahi, whoopsie)
-- TTY1: auto-login + FangBridge startup
-- Timers: sentinel(15min), health(1h), rule-learner(daily), jules(3h)
+### Test e costi storici
 
-## File Structure
-
-```
-~/.deepseek/
-├── mcp-servers/       (36 Python MCP servers)
-├── automations/        (15 scripts)
-├── config.toml         (DeepSeek TUI config)
-├── hooks/              (pre-turn, post-turn)
-├── data/               (SQLite DBs, backups, history)
-├── logs/               (D-Bus events, health checks)
-├── FANGBRIDGE_REGISTRY.json
-├── CAPABILITY-REGISTRY.txt
-└── FUTURE-DEVELOPMENT-REGISTRY.txt
-```
-
-## Test Suite
-
-26/26 passing (100%) — syntax, integration, security, memory, gateway
-
-## Cost
-
-$0/month for 95% of queries (7 free LLM providers + local compute)
+Le indicazioni precedenti di 26/26 test e di costo mensile pari a zero erano dichiarazioni storiche, non risultati verificati da questa pagina. I test anti-drift correnti verificano documentazione e registri, non l'esecuzione dei componenti né i costi dei provider.
