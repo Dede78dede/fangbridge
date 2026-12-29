@@ -23,9 +23,9 @@
   "modules": 27,
   "ruff_E722": 41,
   "ruff_S602": 37,
-  "mypy_errors": 200,
-  "mypy_files_with_errors": 16,
-  "note": "Fase253 ratchet moduli system: scende solo"
+  "mypy_errors": 166,
+  "mypy_files_with_errors": 15,
+  "note": "Fase254 ratchet moduli system: scende solo"
  },
  "modules": {
   "audit_multilevel.py": {

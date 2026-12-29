@@ -147,7 +147,7 @@ def test_governance_catalog_status_and_baselines():
     assert data["counts"]["shell_true_modules"] == 28  # Fase253 Batch B
     assert data["ruff_baseline"]["S602"] == 93  # Fase253 Batch B
     assert data["quality_baseline_system"]["ruff_S602"] == 37  # Fase253 Batch B
-    assert data["quality_baseline_system"]["mypy_errors"] == 200
+    assert data["quality_baseline_system"]["mypy_errors"] == 166  # Fase254
 
 
 def test_governance_mypy_broken_fails_closed(monkeypatch):

@@ -183,5 +183,5 @@ def test_risk_map_batch_b_counts():
     assert data["ruff_baseline"]["S602"] == 93  # was 95
     assert data["quality_baseline_system"]["ruff_S602"] == 37  # was 39
     assert data["quality_baseline_system"]["ruff_E722"] == 41
-    assert data["quality_baseline_system"]["mypy_errors"] == 200
+    assert data["quality_baseline_system"]["mypy_errors"] == 166  # Fase254
     assert os.environ.get("FB_BATCH_B") is None  # no live/default switch

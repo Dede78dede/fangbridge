@@ -905,3 +905,6 @@ claw_dbus/dbus_bridge/chrome_manager zero shell argv validati session-bus defaul
 
 ## Fase253 Batch B diag/os hardening (2026-12-29)
 fangbridge_os/diag zero shell argv fissi, unit validata restart solo fangbridge-* user, limiti clampati, notify icon/urgency allowlist, UFW/AppArmor senza escalation, diag probe fissi senza input, mcp_diag metadati-only log700/600 niente bare except; diag resta system per stem esatto, baseline shell_true28 sudo7 S602 globale93/system37 E722 globale180 mypy200/16; nessun live/default. Doc253.
+
+## Fase254 Batch C android hardening (2026-12-29)
+fangbridge_android zero shell remota: android_shell rimosso 24->23 tool, argv fissi adb/KDE, device/package/coordinate/filtri/path validati, device multipli fail-closed, testo typing charset dichiarato, Syncthing chiave env/fonte600 processo-only assente fallback CLI dichiarato, adb-sync basename anti-traversal; mypy system 200/16->166/15 shell_true28 sudo7 S60293/37 E722180/41; nessun live/default core-lite invariato. Doc254.

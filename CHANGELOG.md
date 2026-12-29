@@ -3,6 +3,18 @@
 Curated for the public snapshot. The full operational history stays in
 the private repository; phase/design documents are under `docs/`.
 
+## Unreleased — curated sync candidate, phase 254 (2026-12-29)
+
+- Batch C system hardening (phase 254): android module has no
+  remote-shell tool; adb/KDE Connect/Bluetooth/Syncthing commands
+  are fixed argv with validated device, package filter,
+  coordinates, destination, command id, MAC and backup path,
+  multiple devices fail closed, typing restricted to a declared
+  safe charset, Syncthing key only from env or the owner-only
+  secrets source with a declared CLI fallback when absent;
+  mypy system baseline lowered 200/16 to 166/15, negative
+  injection and path-traversal tests added.
+
 ## Unreleased — curated sync candidate, phase 253 (2026-12-29)
 
 - Batch B system hardening (phase 253): os/diag modules argv-only

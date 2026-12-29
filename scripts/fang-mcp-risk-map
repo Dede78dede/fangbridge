@@ -8,8 +8,8 @@ diventa live/default: mappa governance, stato catalogo da mcp-catalog
 risolto (locale o esempio), data-class max conservativa.
 check: mappa aggiornata + ruff E722/S602 non sopra baseline ratchet
 (Fase253 Batch B: E722 180, S602 93; scende solo, mai sale).
-Fase221/253: --quality ratchet moduli system (27): ruff E72241/S60237,
-mypy200 errori/16 file; baseline scende solo, fix per modulo sistema
+Fase221/253/254: --quality ratchet moduli system (27): ruff
+E72241/S60237, mypy166 errori/15 file (Batch C android tipizzato); baseline scende solo, fix per modulo sistema
 in finestre successive, niente sed cieco shell=True.
 Fase253 Batch B: fangbridge_diag resta system per stem esatto
 (diagnostica di sistema/rete/servizi) anche senza segnali shell/sudo;
@@ -166,8 +166,8 @@ def build_map(root: Path = ROOT) -> dict:
                           "note": "ratchet Fase253 Batch B: scende solo"},
         "quality_baseline_system": {
             "modules": 27, "ruff_E722": 41, "ruff_S602": 37,
-            "mypy_errors": 200, "mypy_files_with_errors": 16,
-            "note": "Fase253 ratchet moduli system: scende solo"},
+            "mypy_errors": 166, "mypy_files_with_errors": 15,
+            "note": "Fase254 ratchet moduli system: scende solo"},
         "modules": modules,
     }
 
