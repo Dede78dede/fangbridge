@@ -2658,7 +2658,7 @@
       "id": "webui-readonly",
       "state": "shadow",
       "kind": "frontend",
-      "when": "cockpit locale read-only solo PC: health, capacita max3, budget/outcome aggregati, executor admissions",
+      "when": "cockpit locale solo PC W2: manifest deterministico max3 card senza comandi, arm/disarm inerte TTL, health, budget/outcome aggregati",
       "command": "scripts/fang-webui-readonly",
       "data_classes": [
         "internal"
@@ -2675,9 +2675,9 @@
         "pc",
         "loopback"
       ],
-      "doc": "docs/242-webui-readonly-w1.md",
-      "gate": "solo PC loopback token, solo GET, avvio manuale operator; niente chat/exec/remoto",
-      "name": "WebUI W1 read-only solo PC"
+      "doc": "docs/255-webui-manifest-arm-w2.md",
+      "gate": "solo PC loopback token esistente, arm inerte enabled_actions vuote TTL max120 CSRF/Origin/Sec-Fetch, avvio manuale operator; niente chat/exec/remoto/broker",
+      "name": "WebUI W2 manifest/arm inerte solo PC"
     },
     {
       "id": "public-apis-catalog",

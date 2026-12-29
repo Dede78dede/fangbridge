@@ -112,7 +112,8 @@ def test_health_shape_and_headers(server):
     status, headers, body = _req(port, "GET", "/api/health", _auth())
     assert status == 200
     data = json.loads(body)
-    assert data["mode"] == "read-only" and data["armed"] is False
+    assert data["mode"] == "w2-manifest-arm-inert"
+    assert data["armed"] is False and data["enabled_actions"] == []
     assert data["bind"] == "127.0.0.1" and data["version"] == "8.0.0"
     assert "uptime_s" in data and "pss_mb" in data
     assert headers["Content-Security-Policy"].startswith("default-src 'self'")
@@ -128,7 +129,7 @@ def test_bootstrap_cookie_redirect(server):
     assert "HttpOnly" in cookie and "SameSite=Strict" in cookie
     status, _, body = _req(
         port, "GET", "/", {"Cookie": f"fang_webui={TOKEN}"})
-    assert status == 200 and b"read-only" in body
+    assert status == 200 and b"manifest/arm inerte" in body
     # token in query NON vale per /api/*
     assert _req(port, "GET", f"/api/health?token={TOKEN}")[0] == 401
 

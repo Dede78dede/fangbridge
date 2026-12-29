@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fase242 avvio manuale WebUI W1 read-only solo PC (127.0.0.1:8787)."""
+"""Fase255 avvio manuale WebUI W2 manifest/arm inerte solo PC (127.0.0.1:8787)."""
 import sys
 from pathlib import Path
 

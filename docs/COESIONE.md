@@ -431,7 +431,7 @@ pinning esclusa per sempre, sudo/monitor invariati.
 | cohesion-check | live | drift check docs/registry/profili on-demand | docs/101-fase76-coesione-docs-registry-contract.md |
 | openfang | excluded | spento riattivabile, archivio consultabile | docs/OPENFANG-STATO.md |
 | webui | excluded | inattiva per decisione operator, bind localhost | docs/COESIONE.md |
-| webui-readonly | shadow | Fase242 W1 read-only solo PC loopback 8787 manuale opt-in, legacy server.py excluded non importato | docs/242-webui-readonly-w1.md |
+| webui-readonly | shadow | Fase255 W2 manifest/arm inerte solo PC loopback 8787 manuale opt-in, legacy server.py excluded non importato | docs/255-webui-manifest-arm-w2.md |
 | public-apis-catalog | shadow | Fase243 snapshot public-apis 549fabe MIT 2844 voci FTS offline sponsor esclusi gate per-item | docs/243-public-apis-quarantena-offline.md |
 | browser-use-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |
 | crawl4ai-shadow | shadow | Fase245 opt-in shadow gated PSS misurato, nessun residente | docs/245-external-tools-shadow.md |

@@ -555,8 +555,8 @@
     {
       "id": "webui-readonly",
       "state": "shadow",
-      "detail": "Fase242 W1 read-only solo PC loopback 8787 manuale opt-in, legacy server.py excluded non importato",
-      "doc": "docs/242-webui-readonly-w1.md"
+      "detail": "Fase255 W2 manifest/arm inerte solo PC loopback 8787 manuale opt-in shadow, legacy server.py excluded non importato",
+      "doc": "docs/255-webui-manifest-arm-w2.md"
     },
     {
       "id": "public-apis-catalog",

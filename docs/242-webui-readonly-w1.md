@@ -74,8 +74,9 @@ alternativa loopback: `scripts/fang-webui-readonly --port 8788`
 - PSS: misurato dal processo stesso (`/proc/self/smaps_rollup`);
   valore reale registrato a verifica Fase242, tetto osservabile
   150 MiB (Fase227) da confrontare, non assunto.
-- Niente memoria FTS5, manifest, arm/TTL, kill switch: fasi W2/W3
-  separate con gate operator. Niente TLS: loopback HTTP + token, solo PC.
+- Manifest/arm/TTL inerte: fatti in W2 Fase255 (doc255). Niente
+  memoria FTS5/kill switch: eventuale W3 separata con gate operator.
+  Niente TLS: loopback HTTP + token, solo PC.
 
 ## Rollback
 

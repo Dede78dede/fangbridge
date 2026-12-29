@@ -1,8 +1,11 @@
-"""Fase242 WebUI W1 read-only, SOLO PC (gate operator 2026-12-28).
+"""Fase242 W1 read-only + Fase255 W2 manifest/arm inerte, SOLO PC.
 
 Control plane di sola osservazione: stdlib only (niente fastapi/uvicorn,
-core dependencies=[]), bind 127.0.0.1 HARDCODED senza override, solo
-GET/HEAD, token bearer/cookie, zero scritture di stato/dati (unica
+core dependencies=[]), bind 127.0.0.1 HARDCODED senza override,
+GET/HEAD piu' POST /api/arm|disarm INERTE W2 (TTL in memoria,
+enabled_actions sempre [], Origin esatto + Sec-Fetch-Site
+same-origin + CSRF synchronizer + bearer/cookie + rate-limit),
+token bearer/cookie esistente, zero scritture di stato/dati (unica
 scrittura: token file 600 al primo avvio). Il legacy ``server.py``
 resta excluded e NON viene importato: le sue POST (chat/exec/set-key)
 sono esattamente cio' che W1 vieta. Nessun daemon/timer/systemd:
@@ -30,6 +33,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import parse_qs, quote, urlparse
+
+from .manifest_arm import ArmState, build_manifest, validate_ttl
 
 HOST = "127.0.0.1"  # hardcoded: nessun override host possibile
 DEFAULT_PORT = 8787
@@ -134,11 +139,12 @@ def _ro_db(path: Path) -> sqlite3.Connection | None:
 
 
 class ReadonlyApp:
-    """Stato applicativo W1: aggregati read-only, audit in memoria."""
+    """Stato W1/W2: aggregati read-only, arm inerte, audit in memoria."""
 
     def __init__(self, root: Path = ROOT, token: str = "",
                  ledger_path: Path | None = None,
-                 executor_ledger_path: Path | None = None) -> None:
+                 executor_ledger_path: Path | None = None,
+                 clock: Any = None) -> None:
         self.root = Path(root)
         self.token = token
         state = Path.home() / ".local/state/fangbridge"
@@ -148,8 +154,11 @@ class ReadonlyApp:
             or state / "lazy-executor" / "lazy-executor.sqlite3")
         self.started = time.time()
         self.cache = _JsonCache()
+        self.arm_state = ArmState(clock=clock) if clock else ArmState()
         self.audit = {"starts": 1, "requests": 0, "auth_denied": 0,
-                      "method_denied": 0, "host_denied": 0}
+                      "method_denied": 0, "host_denied": 0,
+                      "csrf_denied": 0, "rate_limited": 0,
+                      "arm_ok": 0, "disarm_ok": 0, "arm_conflict": 0}
         self._audit_lock = threading.Lock()
 
     def bump(self, key: str) -> None:
@@ -159,15 +168,19 @@ class ReadonlyApp:
     # -- sorgenti read-only -------------------------------------------
     def health(self, port: int) -> dict[str, Any]:
         pss = _pss_kb()
+        arm = self.arm_state.status()
         return {
             "schema": "fangbridge.webui-readonly-health/1",
             "version": _version(self.root),
-            "mode": "read-only",
-            "armed": False,
-            "disarmed": True,
+            "mode": "w2-manifest-arm-inert",
+            "armed": arm["armed"],
+            "disarmed": not arm["armed"],
+            "enabled_actions": [],
+            "arm_expires_in_s": arm["expires_in_s"],
             "safe_mode": None,
             "safe_mode_note": "nessuno stato safe-mode persistito leggibile; "
-                              "W1 e' disarmato per costruzione (solo GET)",
+                              "arm W2 inerte in memoria, nessuna azione "
+                              "abilitata, nessun broker",
             "bind": HOST,
             "port": port,
             "uptime_s": round(time.time() - self.started, 1),
@@ -324,17 +337,27 @@ def _cockpit_html(app: ReadonlyApp, port: int) -> str:
     budget = app.budget()
     outcomes = app.outcomes()
     executor = app.executor_admissions()
+    csrf = _esc(app.arm_state.csrf_token)
     return f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<title>FangBridge WebUI W1 read-only (solo PC)</title>
+<title>FangBridge WebUI W2 manifest/arm inerte (solo PC)</title>
+<meta name="csrf-token" content="{csrf}">
 <script src="/static/htmx.min.js"></script>
 <style>body{{font-family:system-ui,sans-serif;margin:2rem;max-width:60rem}}
 article{{border:1px solid #888;border-radius:.5rem;padding:.5rem 1rem;
 margin:.5rem 0}}code{{word-break:break-all}}</style></head>
 <body>
-<h1>FangBridge — cockpit W1 read-only (solo PC)</h1>
-<p>Disarmato: solo GET, nessuna chat/esecuzione/scrittura. Chat resta
+<h1>FangBridge — cockpit W2 manifest/arm inerte (solo PC)</h1>
+<p>Arm inerte: TTL in memoria, <code>enabled_actions=[]</code> sempre,
+nessuna chat/esecuzione/scrittura/broker. Manifest deterministico:
+<code>GET /api/manifest</code> (max 3 card senza comandi). Chat resta
 <code>codewhale web</code> 127.0.0.1:7878.</p>
+<section><h2>Arm inerte (TTL default 60s, max 120s)</h2>
+<p>armed: {_esc(health['armed'])} · scade tra {_esc(health['arm_expires_in_s'])}s · enabled_actions: []</p>
+<button hx-post="/api/arm" hx-swap="none"
+ hx-headers='{{"X-CSRF-Token": "{csrf}"}}'>Arm inerte 60s</button>
+<button hx-post="/api/disarm" hx-swap="none"
+ hx-headers='{{"X-CSRF-Token": "{csrf}"}}'>Disarm</button></section>
 <section><h2>Health</h2>
 <p>versione {_esc(health['version'])} · bind {_esc(health['bind'])}:{_esc(port)}
 · uptime {_esc(health['uptime_s'])}s · PSS {_esc(health['pss_mb'])} MiB
@@ -426,14 +449,113 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _deny_method(self) -> None:
         self.app.bump("method_denied")
-        self._json(405, {"error": "read-only W1: solo GET/HEAD"},
-                   extra={"Allow": "GET, HEAD"})
+        path = urlparse(self.path).path
+        allow = "POST" if path in ("/api/arm", "/api/disarm") \
+            else "GET, HEAD"
+        self._json(405, {"error": "metodo non ammesso su questa rotta W2"},
+                   extra={"Allow": allow})
 
-    do_POST = _deny_method
     do_PUT = _deny_method
     do_DELETE = _deny_method
     do_PATCH = _deny_method
     do_OPTIONS = _deny_method
+
+    def _arm_body_ttl(self) -> tuple[Any, bool]:
+        """Body POST arm/disarm: vuoto o {"ttl_s": int}, max 1024 byte."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0 or length > 1024:
+            self._json(400, {"error": "body arm troppo grande/non valido"})
+            return None, False
+        raw = self.rfile.read(length) if length else b""
+        if not raw:
+            return None, True
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0]
+        if ctype.strip().lower() != "application/json":
+            self._json(400, {"error": "Content-Type application/json"})
+            return None, False
+        try:
+            body = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            self._json(400, {"error": "JSON non valido"})
+            return None, False
+        if not isinstance(body, dict) or set(body) - {"ttl_s"}:
+            self._json(400, {"error": "solo campo ttl_s ammesso"})
+            return None, False
+        return body.get("ttl_s"), True
+
+    def do_POST(self) -> None:
+        """W2: solo POST /api/arm|disarm inerte; altrove 405.
+
+        Difese in ordine: Host loopback, rate-limit, Origin ESATTO
+        (http://<host-header>, niente path/slash), Sec-Fetch-Site
+        same-origin obbligatorio, bearer/cookie token esistente
+        (Authorization presente deve essere bearer valido), CSRF
+        synchronizer X-CSRF-Token. Zero scritture, nessun broker.
+        """
+        self.app.bump("requests")
+        path = urlparse(self.path).path
+        if path not in ("/api/arm", "/api/disarm"):
+            self._deny_method()
+            return
+        if not self._host_ok():
+            self.app.bump("host_denied")
+            self._json(403, {"error": "host non loopback"})
+            return
+        ok, retry = self.app.arm_state.rate_ok()
+        if not ok:
+            self.app.bump("rate_limited")
+            self._json(429, {"error": "rate-limit arm/disarm"},
+                       extra={"Retry-After": str(retry)})
+            return
+        host = (self.headers.get("Host") or "").strip().lower()
+        if (self.headers.get("Origin") or "") != f"http://{host}":
+            self.app.bump("host_denied")
+            self._json(403, {"error": "Origin esatto richiesto"})
+            return
+        if (self.headers.get("Sec-Fetch-Site") or "") != "same-origin":
+            self.app.bump("host_denied")
+            self._json(403, {"error": "Sec-Fetch-Site same-origin richiesto"})
+            return
+        auth = self.headers.get("Authorization")
+        authed = (auth.startswith("Bearer ")
+                  and self._token_ok(auth[7:].strip())
+                  if auth is not None else self._authed())
+        if not authed:
+            self.app.bump("auth_denied")
+            self._json(401, {"error": "token richiesto"})
+            return
+        if not self.app.arm_state.csrf_ok(
+                self.headers.get("X-CSRF-Token")):
+            self.app.bump("csrf_denied")
+            self._json(403, {"error": "CSRF token richiesto/non valido"})
+            return
+        ttl, body_ok = self._arm_body_ttl()
+        if not body_ok:
+            return
+        if path == "/api/disarm":
+            if ttl is not None:
+                self._json(400, {"error": "disarm senza ttl_s"})
+                return
+            self.app.bump("disarm_ok")
+            self._json(200, {"schema": "fangbridge.webui-arm/1",
+                             **self.app.arm_state.disarm()})
+            return
+        try:
+            ttl_s = validate_ttl(ttl)
+        except ValueError as exc:
+            self._json(400, {"error": str(exc)})
+            return
+        armed_now, status = self.app.arm_state.arm(ttl_s)
+        if not armed_now:
+            self.app.bump("arm_conflict")
+            self._json(409, {"error": "gia armato (inerte)",
+                             "schema": "fangbridge.webui-arm/1", **status})
+            return
+        self.app.bump("arm_ok")
+        self._json(200, {"schema": "fangbridge.webui-arm/1", **status})
 
     def do_HEAD(self) -> None:
         self._handle(head=True)
@@ -502,6 +624,19 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(200, self.app.outcomes(), head)
         elif path == "/api/executor/admissions":
             self._json(200, self.app.executor_admissions(), head)
+        elif path == "/api/manifest":
+            q = (qs.get("q") or [""])[0][:200]
+            self._send(200, build_manifest(self.app.root, q),
+                       "application/json; charset=utf-8", head=head)
+        elif path == "/api/csrf":
+            self._json(200, {"schema": "fangbridge.webui-csrf/1",
+                             "header": "X-CSRF-Token",
+                             "csrf_token": self.app.arm_state.csrf_token},
+                       head)
+        elif path in ("/api/arm", "/api/disarm"):
+            self.app.bump("method_denied")
+            self._json(405, {"error": "arm/disarm solo POST"},
+                       head, extra={"Allow": "POST"})
         elif path == "/api/audit":
             self._json(200, {"schema": "fangbridge.webui-audit/1",
                              "in_memory_only": True,
@@ -509,7 +644,7 @@ class _Handler(BaseHTTPRequestHandler):
         elif path == "/events":
             self._events(head, once=(qs.get("once") or [""])[0] == "1")
         else:
-            self._json(404, {"error": "rotta assente in W1"}, head)
+            self._json(404, {"error": "rotta assente in W2"}, head)
 
     def _events(self, head: bool, once: bool = False) -> None:
         self.send_response(200)
@@ -545,21 +680,23 @@ class _Server(ThreadingHTTPServer):
 
 
 def make_server(port: int = DEFAULT_PORT, root: Path = ROOT,
+                clock: Any = None,
                 token: str = "",
                 ledger_path: Path | None = None,
                 executor_ledger_path: Path | None = None) -> _Server:
-    """Server W1: bind SEMPRE 127.0.0.1 (porta 0 = effimera, test)."""
+    """Server W2: bind SEMPRE 127.0.0.1 (porta 0 = effimera, test)."""
     server = _Server((HOST, int(port)), _Handler)
     server.app = ReadonlyApp(root=root, token=token,  # type: ignore[attr-defined]
                              ledger_path=ledger_path,
-                             executor_ledger_path=executor_ledger_path)
+                             executor_ledger_path=executor_ledger_path,
+                             clock=clock)
     return server
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="FangBridge WebUI W1 read-only, solo PC "
-                    "(bind 127.0.0.1 hardcoded, solo GET/HEAD)")
+        description="FangBridge WebUI W2 manifest/arm inerte, solo PC "
+                    "(bind 127.0.0.1 hardcoded, arm inerte TTL<=120s)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT,
                         help="porta loopback (default 8787); host fisso")
     args = parser.parse_args(argv)
@@ -567,10 +704,10 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--port deve essere 1024-65535")
     token = ensure_token(default_token_path())
     server = make_server(port=args.port, token=token)
-    print(f"FangBridge WebUI W1 read-only (solo PC, disarmata)\n"
+    print(f"FangBridge WebUI W2 manifest/arm inerte (solo PC)\n"
           f"Apri nel browser di questo PC:\n"
           f"  http://{HOST}:{args.port}/?token={token}\n"
-          f"Ctrl+C per spegnere. Nessun daemon, nessuna scrittura dati.",
+          f"Ctrl+C per spegnere. Nessun daemon, arm inerte, zero scritture.",
           flush=True)
     try:
         server.serve_forever()
