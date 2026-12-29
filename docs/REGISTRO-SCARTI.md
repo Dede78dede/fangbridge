@@ -677,3 +677,19 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
   pommee/gocker TUI socket Docker senza LICENSE: SCARTATI. Socket
   Docker mai a modello/TUI/sandbox (= root host).
 - Integrato shadow Fase258 doc258: deploy-patterns.
+
+## Fase259 (2026-12-29) — gate domani, non implementati
+
+- Cache-maximal: GATE 2026-12-30, non implementato in Fase259.
+  Rivalutare domani con crediti disponibili: misura reale
+  hit-rate/costo su prefissi veri contro il prefix-audit nativo
+  Fase259, dati ammessi e RAM su local-host; eventuale ricreazione nativa
+  solo dopo gate e decisione operator. Nessun codice/download ora.
+- KVHawk / superfact AST: GATE 2026-12-30, non implementati in
+  Fase259. Rivalutare domani con crediti: licenza, RAM, valore oltre
+  codebase-memory e AST stdlib, mai INTERNAL/SECRET verso componenti
+  esterni; eventuale ricreazione nativa solo dopo gate operator.
+  Nessun codice/download/installazione ora.
+- Integrati shadow Fase259 doc259: causal-edges-ledger,
+  failure-fix-fts5, context-settlement, prefix-audit-ladder,
+  dynamic-need-search.

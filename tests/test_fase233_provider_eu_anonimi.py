@@ -109,8 +109,8 @@ def test_maintenance_check_empty_queue_no_network(tmp_path):
 def test_catalog_passport_registry_cohesion():
     catalog = json.loads((ROOT / "config/tool-catalog.json").read_text())
     components = json.loads((ROOT / "config/component-state.json").read_text())
-    assert len(catalog["entries"]) == 123
-    assert len(components["components"]) == 104
+    assert len(catalog["entries"]) == 128
+    assert len(components["components"]) == 109
     assert validate_registry(root=ROOT)["ok"] is True
     assert validate_registry(root=ROOT)["passports"] == 32
     assert egress_decision("kilo-provider", "internal", "kilo-gateway")["allowed"] is False

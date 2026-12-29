@@ -154,10 +154,10 @@ def test_cli_status_apply_rifiutato_e_catalogo(
         (ROOT / "config/tool-catalog.json").read_text(encoding="utf-8"))
     entry = [e for e in catalog["entries"] if e["id"] == "deploy-patterns"]
     assert len(entry) == 1 and entry[0]["state"] == "shadow"
-    assert len(catalog["entries"]) == 123
+    assert len(catalog["entries"]) == 128
     components = json.loads(
         (ROOT / "config/component-state.json").read_text(encoding="utf-8"))
-    assert len(components["components"]) == 104
+    assert len(components["components"]) == 109
     comp = [c for c in components["components"]
             if c["id"] == "deploy-patterns"]
     assert comp and comp[0]["state"] == "shadow"

@@ -623,6 +623,36 @@
       "state": "shadow",
       "detail": "Fase258 pattern Gocker locali plan/diff redatto health rollback gated preview TTL sintetico socket template PSS completo profili sandbox, nessun Gocker/Docker/daemon",
       "doc": "docs/258-gocker-pattern-shadow.md"
+    },
+    {
+      "id": "causal-edges-ledger",
+      "state": "shadow",
+      "detail": "Fase259 ledger causale append-only hash-chain relazioni tipizzate evidenza obbligatoria cicli rifiutati",
+      "doc": "docs/259-native-shadow-patterns.md"
+    },
+    {
+      "id": "failure-fix-fts5",
+      "state": "shadow",
+      "detail": "Fase259 failure-fix solo verificato test passed FTS5 locale stale escluso suggerimento gated",
+      "doc": "docs/259-native-shadow-patterns.md"
+    },
+    {
+      "id": "context-settlement",
+      "state": "shadow",
+      "detail": "Fase259 settlement contesto receipt soli hash stale/budget dichiarati mai contenuto SECRET rifiutato",
+      "doc": "docs/259-native-shadow-patterns.md"
+    },
+    {
+      "id": "prefix-audit-ladder",
+      "state": "shadow",
+      "detail": "Fase259 audit prefisso byte-stabile volatile ordering + verifier ladder L0-L4 promozione mai automatica",
+      "doc": "docs/259-native-shadow-patterns.md"
+    },
+    {
+      "id": "dynamic-need-search",
+      "state": "shadow",
+      "detail": "Fase259 ricerca bisogno sessioni read-only filtri TTL scadenza redazione SECRET escluse",
+      "doc": "docs/259-native-shadow-patterns.md"
     }
   ],
   "date": "2026-12-29",

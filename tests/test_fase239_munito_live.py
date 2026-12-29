@@ -20,7 +20,7 @@ def test_munito_key_present_shadow_public():
 def test_munito_registries_measured():
     cat = json.loads((ROOT / "config/tool-catalog.json").read_text())
     comp = json.loads((ROOT / "config/component-state.json").read_text())
-    assert len(cat["entries"]) == 123 and len(comp["components"]) == 104
+    assert len(cat["entries"]) == 128 and len(comp["components"]) == 109
     assert validate_registry(root=ROOT)["ok"] is True
     assert validate_registry(root=ROOT)["passports"] == 32
     pas = json.loads((ROOT / "config/capability-passports.json").read_text())

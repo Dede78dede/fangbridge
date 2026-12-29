@@ -944,3 +944,20 @@ completi, profili sandbox shared bwrap/hybrid podman-rootless-opt-in/
 full macchina separata. Negativi segreti/socket/auto-deploy/TTL.
 Nessun live/default core-lite invariato. Catalogo123 componenti104.
 Doc258.
+
+## Fase259 miglioramenti nativi shadow (2026-12-29)
+Cinque pattern nativi deterministici locali zero-token shadow
+fang-native-shadow: causal-edges ledger append-only hash-chain
+relazioni/evidenza cicli rifiutati; failure-fix solo verificato
+test passed FTS5 locale stale escluso suggerimento gated; context
+settlement receipt soli hash stale/budget mai contenuto SECRET
+rifiutato prima dell'hash; prefix audit byte-stabile volatile/
+ordering/normalizzazione + verifier ladder L0-L4 contigua fresca
+promozione mai automatica; dynamic need search sessioni read-only
+filtri TTL/scadenza redazione SECRET escluse mai indicizzate.
+Cache-maximal e KVHawk/superfact AST: gate domani 2026-12-30
+rivalutare con crediti/ricreazione nativa, non implementati ora.
+Nessun live/default core-lite invariato. Catalogo128 componenti109.
+Doc259.
+
+Componenti Fase259: causal-edges-ledger failure-fix-fts5 context-settlement prefix-audit-ladder dynamic-need-search.

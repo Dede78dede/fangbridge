@@ -2945,6 +2945,128 @@
       ],
       "doc": "docs/258-gocker-pattern-shadow.md",
       "gate": "shadow deterministico locale; apply/installazione/promozione solo gate operator, mai auto-deploy/socket Docker/segreti manifest"
+    },
+    {
+      "id": "causal-edges-ledger",
+      "name": "Causal edges ledger append-only shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "relazioni causali tra eventi fix regressioni evidenza hash chain append only",
+      "command": "scripts/fang-native-shadow causal-append|causal-verify|causal-query",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "causal",
+        "ledger",
+        "hash-chain",
+        "evidenza",
+        "shadow"
+      ],
+      "doc": "docs/259-native-shadow-patterns.md",
+      "gate": "shadow locale append-only; cicli/duplicati/chain rotta rifiutati, SECRET mai, nessuna promozione automatica"
+    },
+    {
+      "id": "failure-fix-fts5",
+      "name": "Failure-fix verificato FTS5 shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "ritrovare fix gia verificati da test per un errore failure signature root cause",
+      "command": "scripts/fang-native-shadow failure-add|failure-search",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "failure",
+        "fix",
+        "fts5",
+        "verificato",
+        "shadow"
+      ],
+      "doc": "docs/259-native-shadow-patterns.md",
+      "gate": "solo verified test passed+hash/commit; stale escluso default; suggerimento mai auto-apply, gate operator"
+    },
+    {
+      "id": "context-settlement",
+      "name": "Context settlement hash receipt shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "receipt hash contesto istruzioni skill schemi drift stale budget senza contenuto",
+      "command": "scripts/fang-native-shadow settlement|settlement-verify",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "context",
+        "settlement",
+        "receipt",
+        "hash",
+        "shadow"
+      ],
+      "doc": "docs/259-native-shadow-patterns.md",
+      "gate": "receipt soli hash/metadati mai contenuto; SECRET rifiutato prima dell hash; nessuna troncatura automatica"
+    },
+    {
+      "id": "prefix-audit-ladder",
+      "name": "Prefix audit byte-stabile verifier ladder shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "prefisso prompt cache byte stabile volatile ordering verifier ladder L0 L4 evidenza",
+      "command": "scripts/fang-native-shadow prefix-audit|prefix-compare|ladder",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "prefix",
+        "cache",
+        "byte-stable",
+        "verifier",
+        "ladder",
+        "shadow"
+      ],
+      "doc": "docs/259-native-shadow-patterns.md",
+      "gate": "audit read-only senza contenuto; ladder consiglia mai promuove, L4 gate operator, SECRET mai"
+    },
+    {
+      "id": "dynamic-need-search",
+      "name": "Dynamic need search sessioni read-only shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "cercare sessioni passate per bisogno filtri scadenza redazione read only",
+      "command": "scripts/fang-native-shadow need-search",
+      "data_classes": [
+        "public",
+        "internal"
+      ],
+      "cost": "local",
+      "ram_mb": 32,
+      "schema_tokens": 0,
+      "tags": [
+        "sessioni",
+        "need",
+        "search",
+        "read-only",
+        "ttl",
+        "shadow"
+      ],
+      "doc": "docs/259-native-shadow-patterns.md",
+      "gate": "sorgente read-only hash prima/dopo; scadute escluse default; SECRET escluse mai indicizzate; nessun auto-open/resume"
     }
   ]
 }
