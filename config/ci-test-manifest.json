@@ -5,7 +5,7 @@
   "total": 387,
   "in_ci_any": 166,
   "in_ci_gate": 126,
-  "in_ci_coverage": 156,
+  "in_ci_coverage": 157,
   "outside_ci": 221,
   "categories": {
    "behavior": 211,

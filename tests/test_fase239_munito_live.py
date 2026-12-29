@@ -27,7 +27,7 @@ def test_munito_registries_measured():
     mun = [p for p in pas["passports"] if p["id"] == "munito-provider"][0]
     assert mun["state"] == "shadow"
     assert mun["epistemic"]["status"] == "measured"
-    assert "key_absent_registration_andrea" not in mun["negative"]
+    assert "key_absent_registration_operator" not in mun["negative"]
     assert egress_decision("munito-provider", "internal", "munito-eu-api")["allowed"] is False
     assert egress_decision("munito-provider", "secret", "munito-eu-api")["allowed"] is False
     doc = (ROOT / "docs/239-munito-eval-live-shadow.md").read_text()

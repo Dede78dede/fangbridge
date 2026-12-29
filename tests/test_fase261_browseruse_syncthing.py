@@ -2,7 +2,7 @@
 
 Hermetic: egress proxy on a tmp unix socket with mock resolver/
 connector/LLM transport; no external network, no LLM, no key.
-Real bwrap negatives were demonstrated on dede (doc261), not in CI.
+Real bwrap negatives were demonstrated on local-host (doc261), not in CI.
 """
 import json
 import socket
@@ -67,7 +67,7 @@ def test_sandbox_env_dummy_only_and_argv_shape(tmp_path):
     # inside the sandbox must never be home/repo/secrets.
     dests = [argv[i + 2] for i, a in enumerate(argv)
              if a in ("--ro-bind", "--bind")]
-    assert dests and all(not d.startswith("/home/utente")
+    assert dests and all(not d.startswith("/home/operator")
                          and ".deepseek" not in d
                          and "secret" not in d for d in dests)
     assert "/opt/browseruse-venv" in dests and "/job" in dests
@@ -216,10 +216,10 @@ def test_agent_blocked_without_allowlist_or_llm(monkeypatch):
 
 def test_runner_wiring_blocked_and_status():
     out = ext.run_browser_use("task pubblico", "public",
-                              andrea_ok=True)
+                              operator_ok=True)
     assert out["status"] == "blocked"
     assert "allowed_domains" in out["detail"]
-    out = ext.run_browser_use("task", "public", andrea_ok=True,
+    out = ext.run_browser_use("task", "public", operator_ok=True,
                               allowed_domains=("example.com",))
     assert out["status"] == "blocked"
     assert "llm_upstream" in out["detail"]
@@ -279,7 +279,7 @@ def test_syncthing_rest_opener_no_proxy_no_redirect(monkeypatch):
 
         def read(self, _n):
             return json.dumps(
-                [{"id": "folder1", "path": "/home/utente/Private",
+                [{"id": "folder1", "path": "/home/operator/Private",
                   "devices": [{}, {}], "paused": False}]).encode()
 
     class FakeOpener:
@@ -304,7 +304,7 @@ def test_syncthing_rest_opener_no_proxy_no_redirect(monkeypatch):
                for h in seen["handlers"])
     assert out["folders"] == [{"id": "folder1", "devices": 2,
                                "paused": False}]
-    assert "/home/utente/Private" not in json.dumps(out)  # no paths
+    assert "/home/operator/Private" not in json.dumps(out)  # no paths
     assert "canary-key-value" not in json.dumps(out)
     # Fixed path allowlist: anything else never reaches the opener.
     seen.clear()

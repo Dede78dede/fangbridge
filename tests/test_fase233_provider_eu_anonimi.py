@@ -41,14 +41,14 @@ def test_free_pool_config_shadow_only():
 def test_regolo_trial_timer_no_reset_no_auto_paid(tmp_path):
     state = tmp_path / "state.json"
     assert trial_status(now=NOW, state_path=state)["status"] == "not_started"
-    assert start_trial(andrea_ok=False, key_present=True,
+    assert start_trial(operator_ok=False, key_present=True,
                        now=NOW, state_path=state)["status"] == "blocked"
-    assert start_trial(andrea_ok=True, key_present=False,
+    assert start_trial(operator_ok=True, key_present=False,
                        now=NOW, state_path=state)["status"] == "blocked"
-    started = start_trial(andrea_ok=True, key_present=True,
+    started = start_trial(operator_ok=True, key_present=True,
                           now=NOW, state_path=state)
     assert started["status"] == "active" and started["days_remaining"] == 30
-    again = start_trial(andrea_ok=True, key_present=True,
+    again = start_trial(operator_ok=True, key_present=True,
                         now=NOW + timedelta(days=2), state_path=state)
     assert again["already_started"] is True and again["reset"] is False
     assert again["started_at"] == started["started_at"]

@@ -33,7 +33,7 @@ def test_plan_diff_redatto_hash_no_apply() -> None:
     plan = dp.deploy_plan(_manifest(version="1.1.0"), _manifest())
     assert plan["changed_fields"] == ["version"]
     assert plan["apply_allowed"] is False and plan["auto_deploy"] is False
-    assert plan["requires_andrea_gate"] is True and plan["plan_hash"]
+    assert plan["requires_operator_gate"] is True and plan["plan_hash"]
     assert plan["rollback"]["auto_apply"] is False
     assert dp.deploy_plan(_manifest(), _manifest())["noop"] is True
     # deterministico: stesso input, stesso hash
@@ -78,7 +78,7 @@ def test_health_rollback_gated() -> None:
                           health_ok=False)
     assert rb["needed"] is True and rb["to_version"] == "1.1.0"
     assert rb["auto_apply"] is False and rb["destructive"] is False
-    assert rb["requires_andrea_gate"] is True
+    assert rb["requires_operator_gate"] is True
 
 
 def test_preview_ttl_sintetico_loopback() -> None:
