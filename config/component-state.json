@@ -653,6 +653,12 @@
       "state": "shadow",
       "detail": "Fase259 ricerca bisogno sessioni read-only filtri TTL scadenza redazione SECRET escluse",
       "doc": "docs/259-native-shadow-patterns.md"
+    }    ,
+    {
+      "id": "api-matrix",
+      "state": "shadow",
+      "detail": "Fase262 registro matrix completo API provider GPU tool MCP public APIs quarantena schema validato gerarchie alias riconciliazione solo nomi chiave",
+      "doc": "docs/262-registro-matrix-api.md"
     }
   ],
   "date": "2026-12-29",

@@ -31,26 +31,26 @@ def _record(monkeypatch, obj, name, result=None):
 def test_network_recover_inert_and_invalid_execute_nothing(monkeypatch):
     runs = _record(monkeypatch, sentinel, "_run_fixed")
     monkeypatch.setattr(sentinel, "_ping_online", lambda: False)
-    for args in ({}, {"operator_ok": False,
+    for args in ({}, {"andrea_ok": False,
                       "plan": ["restart_networkmanager"]},
                  {"plan": ["renew_dhcp"], "interface": "wlan0"}):
         out = sentinel.network_recover(args)
         assert out["status"] == "gated_inert"
         assert out["executed"] is False
-    for args in ({"operator_ok": "true",
+    for args in ({"andrea_ok": "true",
                   "plan": ["restart_networkmanager"]},
-                 {"operator_ok": True, "plan": ["restart_networkmanager",
+                 {"andrea_ok": True, "plan": ["restart_networkmanager",
                                                "rm_rf"]},
-                 {"operator_ok": True, "plan": []},
-                 {"operator_ok": True,
+                 {"andrea_ok": True, "plan": []},
+                 {"andrea_ok": True,
                   "plan": ["restart_networkmanager",
                            "restart_networkmanager"]},
-                 {"operator_ok": True,
+                 {"andrea_ok": True,
                   "plan": ["restart_networkmanager"],
                   "shell": "id"},
-                 {"operator_ok": True, "plan": ["renew_dhcp"],
+                 {"andrea_ok": True, "plan": ["renew_dhcp"],
                   "interface": "wlan0;id"},
-                 {"operator_ok": True, "plan": ["renew_dhcp"],
+                 {"andrea_ok": True, "plan": ["renew_dhcp"],
                   "interface": "--help"}):
         out = sentinel.network_recover(args)
         assert "error" in out and out["executed"] is False, args
@@ -68,14 +68,14 @@ def test_autoheal_inert_invalid_and_not_triggered(monkeypatch):
     out = sentinel.sentinel_autoheal({})
     assert out["status"] == "gated_inert" and out["executed"] is False
     assert out["retired"] == ["docker_prune", "ollama_restart"]
-    for args in ({"operator_ok": True, "plan": ["docker_prune"]},
-                 {"operator_ok": 1, "plan": ["delete_old_logs"]},
-                 {"operator_ok": True, "plan": "delete_old_logs"}):
+    for args in ({"andrea_ok": True, "plan": ["docker_prune"]},
+                 {"andrea_ok": 1, "plan": ["delete_old_logs"]},
+                 {"andrea_ok": True, "plan": "delete_old_logs"}):
         out = sentinel.sentinel_autoheal(args)
         assert "error" in out and out["executed"] is False, args
     # Gated but not triggered by the scan: skipped, never executed.
     out = sentinel.sentinel_autoheal(
-        {"operator_ok": True, "plan": ["delete_old_logs",
+        {"andrea_ok": True, "plan": ["delete_old_logs",
                                      "kill_stale_mcp"]})
     assert out["executed"] is True
     assert all(a.get("skipped") == "not_triggered"
@@ -115,18 +115,18 @@ def test_rollback_inert_invalid_traversal_and_unknown(monkeypatch,
                                                       tmp_path):
     monkeypatch.setattr(sentinel, "BASE_DIR", tmp_path)
     _backup_tree(tmp_path)
-    for args in ({}, {"operator_ok": False, "plan": ["config.toml"]}):
+    for args in ({}, {"andrea_ok": False, "plan": ["config.toml"]}):
         out = sentinel.rollback_settings(args)
         assert out["status"] == "gated_inert"
         assert out["executed"] is False
     assert not (tmp_path / "config.toml").exists()
-    for args in ({"operator_ok": True, "plan": ["../config.toml"]},
-                 {"operator_ok": True, "plan": ["secrets.env"]},
-                 {"operator_ok": True, "plan": ["config.toml"],
+    for args in ({"andrea_ok": True, "plan": ["../config.toml"]},
+                 {"andrea_ok": True, "plan": ["secrets.env"]},
+                 {"andrea_ok": True, "plan": ["config.toml"],
                   "backup_dir": "../../settings_20260101-000000"},
-                 {"operator_ok": True, "plan": ["config.toml"],
+                 {"andrea_ok": True, "plan": ["config.toml"],
                   "backup_dir": "/etc/settings_20260101-000000"},
-                 {"operator_ok": True, "plan": ["mcp.json"]}):
+                 {"andrea_ok": True, "plan": ["mcp.json"]}):
         out = sentinel.rollback_settings(args)
         assert "error" in out and out["executed"] is False, args
     assert not (tmp_path / "config.toml").exists()
@@ -138,7 +138,7 @@ def test_rollback_symlink_and_unknown_entries_refused(monkeypatch,
     backup_dir = _backup_tree(tmp_path, entries=("config.toml",
                                                  "evil.py"))
     out = sentinel.rollback_settings(
-        {"operator_ok": True, "plan": ["config.toml"]})
+        {"andrea_ok": True, "plan": ["config.toml"]})
     assert "error" in out and out["executed"] is False
     (backup_dir / "evil.py").unlink()
     (backup_dir / "config.toml").unlink()
@@ -146,7 +146,7 @@ def test_rollback_symlink_and_unknown_entries_refused(monkeypatch,
     outside.write_text("outside\n")
     (backup_dir / "config.toml").symlink_to(outside)
     out = sentinel.rollback_settings(
-        {"operator_ok": True, "plan": ["config.toml"]})
+        {"andrea_ok": True, "plan": ["config.toml"]})
     assert "error" in out and out["executed"] is False
     assert not (tmp_path / "config.toml").exists()
 
@@ -156,7 +156,7 @@ def test_rollback_gated_tmp_only_with_pre_backup(monkeypatch, tmp_path):
     _backup_tree(tmp_path)
     (tmp_path / "config.toml").write_text("current\n")
     out = sentinel.rollback_settings(
-        {"operator_ok": True, "plan": ["config.toml"]})
+        {"andrea_ok": True, "plan": ["config.toml"]})
     assert out["executed"] is True and out["files"] == ["config.toml"]
     assert (tmp_path / "config.toml").read_text() == \
         "from-backup config.toml\n"
@@ -311,6 +311,6 @@ def test_risk_map_batch_d_governance_and_ratchet():
     catalog = json.loads((ROOT / "config/tool-catalog.json").read_text())
     components = json.loads(
         (ROOT / "config/component-state.json").read_text())
-    assert len(catalog["entries"]) == 128
-    assert len(components["components"]) == 109
+    assert len(catalog["entries"]) == 129
+    assert len(components["components"]) == 110
     assert os.environ.get("FANGBRIDGE_LIVE") != "1"  # hermetic marker

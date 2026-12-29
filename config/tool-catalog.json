@@ -3067,6 +3067,22 @@
       ],
       "doc": "docs/259-native-shadow-patterns.md",
       "gate": "sorgente read-only hash prima/dopo; scadute escluse default; SECRET escluse mai indicizzate; nessun auto-open/resume"
+    }    ,
+    {
+      "id": "api-matrix",
+      "name": "Registro matrix API completo shadow",
+      "state": "shadow",
+      "kind": "cli",
+      "when": "registro matrix API provider GPU tool MCP scarti observe key mancanti quota privacy gate rollback",
+      "command": "scripts/fang-api-matrix check|generate|status",
+      "data_classes": ["public", "internal"],
+      "cost": "local",
+      "ram_mb": 64,
+      "schema_tokens": 0,
+      "tags": ["api", "provider", "gpu", "matrix", "registro", "quota", "privacy", "gate"],
+      "doc": "docs/262-registro-matrix-api.md",
+      "gate": "offline solo nomi chiave mai valori; registrazioni operator; shadow non promuove provider"
     }
+
   ]
 }

@@ -18,6 +18,8 @@ def test_registro_e_doc230():
 def test_nessun_wiring_provider():
     for base in ("config", "src"):
         for path in (ROOT / base).rglob("*"):
+            if path.name == "api-matrix.json":
+                continue  # registro scarti Fase262, non wiring
             if path.is_file() and path.suffix in {".toml", ".json", ".py"}:
                 text = path.read_text(encoding="utf-8", errors="ignore").lower()
                 assert "airllm" not in text, path

@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Genera/valida registro matrix API. Offline, solo nomi chiave."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from fangbridge.api_matrix import build, render_md, validate  # noqa: E402
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["generate", "check", "status"])
+    args = parser.parse_args()
+    matrix = build(ROOT)
+    findings = validate(matrix)
+    if args.command == "generate":
+        (ROOT / "config/api-matrix.json").write_text(
+            json.dumps(matrix, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n")
+        (ROOT / "docs/262-registro-matrix-api.md").write_text(render_md(matrix))
+    if args.command == "check":
+        saved = json.loads((ROOT / "config/api-matrix.json").read_text())
+        findings += validate(saved)
+        # Presenza chiavi dipende da secrets locale: non confrontare valori
+        # di presence in CI, ma conteggi/id/stati devono riconciliare.
+        if [e["id"] for e in saved["entries"]] != [e["id"] for e in matrix["entries"]]:
+            findings.append("config/api-matrix.json entry canoniche stale")
+        if len(saved["public_apis"]) != len(matrix["public_apis"]):
+            findings.append("config/api-matrix.json public_apis stale")
+        if (ROOT / "docs/262-registro-matrix-api.md").read_text() != render_md(saved):
+            findings.append("docs/262-registro-matrix-api.md stale")
+    inv = matrix["inventory_reconciliation"]
+    print(json.dumps({
+        "ok": not findings, "findings": findings,
+        "canonical_entries": inv["canonical_entries"],
+        "public_apis": inv["public_apis"]["entries_unique"],
+        "total": inv["total_entries_including_public_apis"],
+        "secret_env_names": inv["secret_env_names"],
+        "repo_env_names": inv["repo_env_names"],
+    }, ensure_ascii=False, indent=1))
+    return 0 if not findings else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

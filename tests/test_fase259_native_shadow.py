@@ -350,8 +350,8 @@ def test_catalogo_componenti_config_doc_coerenti() -> None:
         (ROOT / "config/tool-catalog.json").read_text(encoding="utf-8"))
     components = json.loads(
         (ROOT / "config/component-state.json").read_text(encoding="utf-8"))
-    assert len(catalog["entries"]) == 128
-    assert len(components["components"]) == 109
+    assert len(catalog["entries"]) == 129
+    assert len(components["components"]) == 110
     for entry_id in ("causal-edges-ledger", "failure-fix-fts5",
                      "context-settlement", "prefix-audit-ladder",
                      "dynamic-need-search"):

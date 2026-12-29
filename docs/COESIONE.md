@@ -989,3 +989,15 @@ DNS negati proxy403 orfani no; agente LLM live non eseguito gate operator.
 Syncthing REST opener no-proxy/no-redirect path fissi, raw CLI e path
 cartelle rimossi dalle risposte. Catalogo128 componenti109 nessun
 live/default core-lite invariato. Doc261.
+
+## Fase262 registro matrix API (2026-12-29)
+api-matrix shadow locale offline: inventario completo provider/API/GPU/
+tool/MCP/componenti/passport/adapter/env-names/secrets-names e public APIs
+quarantena una per una nel JSON; schema validato, regole, gerarchie per
+stato/tipo/rischio/classe dati/owner, alias dichiarati, riconciliazione
+conteggi/duplicati, campi registrazione carta eleggibilita chiave-nome
+quota reset modelli/tool dati training/log egress cap scadenza stato gate
+rollback scarti outcome passport catalogo link verifica owner prossima
+azione. Kaggle fase Key GPU observe/blocked, Freebuff discarded. Solo nomi
+chiave mai valori, nessuna registrazione/chiamata/promozione. Catalogo129
+componenti110. Doc262.

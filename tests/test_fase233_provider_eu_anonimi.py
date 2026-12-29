@@ -41,14 +41,14 @@ def test_free_pool_config_shadow_only():
 def test_regolo_trial_timer_no_reset_no_auto_paid(tmp_path):
     state = tmp_path / "state.json"
     assert trial_status(now=NOW, state_path=state)["status"] == "not_started"
-    assert start_trial(operator_ok=False, key_present=True,
+    assert start_trial(andrea_ok=False, key_present=True,
                        now=NOW, state_path=state)["status"] == "blocked"
-    assert start_trial(operator_ok=True, key_present=False,
+    assert start_trial(andrea_ok=True, key_present=False,
                        now=NOW, state_path=state)["status"] == "blocked"
-    started = start_trial(operator_ok=True, key_present=True,
+    started = start_trial(andrea_ok=True, key_present=True,
                           now=NOW, state_path=state)
     assert started["status"] == "active" and started["days_remaining"] == 30
-    again = start_trial(operator_ok=True, key_present=True,
+    again = start_trial(andrea_ok=True, key_present=True,
                         now=NOW + timedelta(days=2), state_path=state)
     assert again["already_started"] is True and again["reset"] is False
     assert again["started_at"] == started["started_at"]
@@ -109,8 +109,8 @@ def test_maintenance_check_empty_queue_no_network(tmp_path):
 def test_catalog_passport_registry_cohesion():
     catalog = json.loads((ROOT / "config/tool-catalog.json").read_text())
     components = json.loads((ROOT / "config/component-state.json").read_text())
-    assert len(catalog["entries"]) == 128
-    assert len(components["components"]) == 109
+    assert len(catalog["entries"]) == 129
+    assert len(components["components"]) == 110
     assert validate_registry(root=ROOT)["ok"] is True
     assert validate_registry(root=ROOT)["passports"] == 32
     assert egress_decision("kilo-provider", "internal", "kilo-gateway")["allowed"] is False
