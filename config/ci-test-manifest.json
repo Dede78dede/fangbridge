@@ -3,9 +3,9 @@
  "note": "generato da scripts/fang-ci-manifest; categorie euristiche dichiarate, revisione manuale a finestre; lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
  "counts": {
   "total": 386,
-  "in_ci_any": 166,
+  "in_ci_any": 165,
   "in_ci_gate": 125,
-  "in_ci_coverage": 156,
+  "in_ci_coverage": 155,
   "outside_ci": 221,
   "categories": {
    "behavior": 211,
