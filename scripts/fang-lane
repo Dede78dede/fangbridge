@@ -13,7 +13,7 @@ p.add_argument("--data-class", choices=["public", "internal", "secret"])
 p.add_argument("--record", action="store_true", help="ledger hash/metadati 600")
 p.add_argument("--file", help="JSON coppie per gate / fatti per evidence")
 p.add_argument("--cell", help="cella promotion_cells per gate, es. public_evidence_skeleton")
-a = p.parse_args(); cfg = load_config(ROOT)
+a = p.parse_intermixed_args(); cfg = load_config(ROOT)
 if a.cmd == "status":
     out = {"schema": "fangbridge.lane-status/1", "mode": cfg.get("mode"),
            "zero_pay": cfg.get("zero_pay"),
