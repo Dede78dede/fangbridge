@@ -630,3 +630,29 @@ Dettagli: docs/MANUTENZIONE-RETENTION.md, docs/DECISIONS.md.
   Claude-centrico non adottato (non zero-token, criteri Claude recenti
   non trasferibili automaticamente a DeepSeek/free piccoli).
 - Integrati shadow Fase256 doc256: prompt-audit, provider-purity.
+
+## Fase257 (2026-12-29) — Kaggle/Freebuff
+
+- Freebuff: SCARTATA componente/provider. Ads personalizzate da
+  prompt/project data e testo pre-invio, review automatica file
+  config/docs, alcuni modelli training con share/license/sell di
+  prompt/code/trace (in alcune regioni/VPN unici modelli), ToS
+  vieta wrapper/script/headless/agenti autonomi senza permesso
+  scritto e richiede umano presente, agente con permessi account
+  dispositivo env/file fuori progetto, Codebase Evaluation repo
+  connessi; duplica CodeWhale. Riattivazione: permesso scritto API
+  + contratto no-training/no-ads + gate operator. Doc257.
+- Kaggle: OBSERVE candidato shadow gated, nessuna registrazione/
+  token/installazione. Valore condizionale GPU T4 x2 29 GB RAM
+  quota ~30 h/settimana e dataset/modelli; nessun workload GPU
+  dimostrato. Solo PUBLIC read-only via MCP ufficiale dietro
+  broker allowlist, oppure kagglehub/CLI one-shot isolato con cap
+  e license check; GPU kernel solo codice/dati PUBLIC, privato,
+  internet off, ledger quota. Mai INTERNAL/SECRET, token KGAT
+  account completo solo fonte segreti 600 iniezione processo.
+- kaggle-mcp-server (PyPI terzi): SCARTATO componente, conteggi
+  tool incoerenti 21-96, residente locale RAM ignota, write/
+  submit/delete con token completo, duplica MCP ufficiale.
+- timsch11/kaggle-mcp: OBSERVE pattern, componente non adottato,
+  maintainer singolo non auditato, write/run/submit/publish,
+  HTTP token-in-path da tenere spento; MCP ufficiale preferito.

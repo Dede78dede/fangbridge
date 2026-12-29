@@ -920,3 +920,14 @@ shadow solo PUBLIC payload costanti, dichiarati/consentiti + --operator-ok
 allowlist redirect negati breaker, config vuota di default; componenti
 esterni report253 scartati/observe in REGISTRO-SCARTI; nessun
 live/default core-lite invariato. Catalogo122 componenti103. Doc256.
+
+## Fase257 Kaggle analisi + Freebuff scartata (2026-12-29)
+Analisi documentale senza registrazione/token/installazione:
+Kaggle OBSERVE candidato shadow gated (MCP ufficiale read-only
+PUBLIC dietro broker allowlist unico candidato; kagglehub/CLI
+one-shot isolato cap+license check; GPU T4 x2 solo PUBLIC
+privato internet-off ledger quota; mai INTERNAL/SECRET, token
+KGAT completo solo fonte600); kaggle-mcp-server terzi scartato,
+timsch11 observe pattern; Freebuff SCARTATA ads/training/
+vendita dati/ToS no wrapper-headless/duplicazione CodeWhale.
+Nessun live/default core-lite invariato. Doc257.
