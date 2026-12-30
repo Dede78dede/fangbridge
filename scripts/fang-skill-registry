@@ -12,7 +12,7 @@ p = argparse.ArgumentParser()
 p.add_argument("cmd", choices=["scan", "search", "audit", "schema"])
 p.add_argument("query", nargs="?", default="")
 p.add_argument("--root", action="append", default=[])
-a = p.parse_args()
+a = p.parse_intermixed_args()
 roots = [Path(r).expanduser() for r in a.root] or [
     Path.home() / ".deepseek" / "skills",
     Path.home() / ".codewhale" / "skills",

@@ -32,7 +32,7 @@ if __name__ == "__main__":
     ap.add_argument("--allow-local", action="store_true",
                     help="solo loopback sintetico http")
     ap.add_argument("--timeout", type=int, default=60)
-    ns = ap.parse_args()
+    ns = ap.parse_intermixed_args()
     url = None
     args = list(ns.args)
     if ns.action in ("open", "goto"):

@@ -29,7 +29,7 @@ if __name__ == "__main__":
     ap.add_argument("--order", type=int, default=6)
     ap.add_argument("--statement-file", default="")
     ap.add_argument("--content-file", default="")
-    args = ap.parse_args()
+    args = ap.parse_intermixed_args()
     if args.cmd == "plan":
         print(json.dumps(plan(), indent=2, sort_keys=True))
         raise SystemExit(0)

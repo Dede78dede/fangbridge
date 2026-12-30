@@ -32,7 +32,7 @@ def main() -> int:
     parser.add_argument("--category")
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--root")
-    args = parser.parse_args()
+    args = parser.parse_intermixed_args()
     root = Path(args.root) if args.root else None
     if args.command == "status":
         manifest = load_manifest(root)

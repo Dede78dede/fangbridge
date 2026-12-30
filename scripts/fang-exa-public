@@ -29,7 +29,7 @@ if __name__ == "__main__":
     ap.add_argument("--objective", default="")
     ap.add_argument("--data-class", default="public")
     ap.add_argument("--schema", action="store_true")
-    ns = ap.parse_args()
+    ns = ap.parse_intermixed_args()
     try:
         if ns.schema:
             result = {k: v for k, v in schema().items()
