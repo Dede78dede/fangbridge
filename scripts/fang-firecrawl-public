@@ -32,7 +32,7 @@ if __name__ == "__main__":
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--schema", action="store_true")
     ap.add_argument("--cache-stats", action="store_true")
-    ns = ap.parse_args()
+    ns = ap.parse_intermixed_args()
     client = FirecrawlPublic()
     try:
         if ns.schema:

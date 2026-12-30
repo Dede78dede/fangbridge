@@ -39,7 +39,7 @@ p.add_argument("--disable", action="store_true")
 p.add_argument("--json", action="store_true")
 p.add_argument("--no-cache", action="store_true",
                help="ricostruisci Atlas slim senza cache disco Fase216")
-a = p.parse_args()
+a = p.parse_intermixed_args()
 
 # Fase216: search/list/index/status da cache slim fingerprint mtime;
 # show/plan/activate/use/deactivate Atlas completo fresco.

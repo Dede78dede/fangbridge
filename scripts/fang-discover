@@ -16,7 +16,7 @@ p.add_argument("--allow-heavy", action="store_true")
 p.add_argument("--max-ram", type=int, default=250)
 p.add_argument("--max-schema", type=int, default=3500)
 p.add_argument("--json", action="store_true")
-a = p.parse_args()
+a = p.parse_intermixed_args()
 kw = dict(limit=a.limit, include_blocked=a.include_blocked,
           allow_heavy=a.allow_heavy, max_ram_mb=a.max_ram,
           max_schema_tokens=a.max_schema)
