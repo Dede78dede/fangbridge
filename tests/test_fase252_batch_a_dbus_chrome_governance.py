@@ -144,7 +144,7 @@ def test_governance_catalog_status_and_baselines():
     nulls = sum(1 for e in data["modules"].values()
                 if e["catalog_status"] is None)
     assert nulls <= 85  # was 188 before underscore/hyphen fix
-    assert data["counts"]["shell_true_modules"] == 26  # Fase260 Batch D
+    assert data["counts"]["shell_true_modules"] == 24  # S3 removed two shell=True modules
     assert data["ruff_baseline"]["S602"] == 57  # Fase260 Batch D
     assert data["quality_baseline_system"]["ruff_S602"] == 1  # Fase260 Batch D
     assert data["quality_baseline_system"]["mypy_errors"] == 166  # Fase254

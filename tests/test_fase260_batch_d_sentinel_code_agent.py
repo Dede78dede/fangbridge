@@ -299,7 +299,7 @@ def test_risk_map_batch_d_governance_and_ratchet():
         assert entry["signals"]["shell_true"] is False
         assert entry["signals"]["sudo"] is False
     assert data["counts"]["risk"]["system"] == 27
-    assert data["counts"]["shell_true_modules"] == 26  # was 28
+    assert data["counts"]["shell_true_modules"] == 24  # S3 removed two shell=True modules
     assert data["counts"]["sudo_modules"] == 6  # was 7
     assert data["ruff_baseline"]["E722"] == 141  # was 180
     assert data["ruff_baseline"]["S602"] == 57  # was 93

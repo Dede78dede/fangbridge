@@ -176,7 +176,7 @@ def test_risk_map_batch_b_counts():
         assert entry["catalog_status"] == "active", name
         assert entry["signals"]["shell_true"] is False, name
         assert entry["signals"]["sudo"] is False, name
-    assert data["counts"]["shell_true_modules"] == 26  # Fase260, was 28
+    assert data["counts"]["shell_true_modules"] == 24  # S3 removed two shell=True modules
     assert data["counts"]["sudo_modules"] == 6  # Fase260, was 7
     assert data["counts"]["risk"]["system"] == 27
     assert data["ruff_baseline"]["E722"] == 141  # Fase260, was 180
