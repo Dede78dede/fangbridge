@@ -62,6 +62,10 @@ quality superiority over the bare agent is **not** claimed.
 
 Requires Python 3.12+ (CI runs 3.12/3.13/3.14). The core package is
 standard-library only; optional integrations are extras.
+Run these commands from the repository root. The editable install provides
+the core `fangbridge` package; MCP servers and hooks remain repository-local,
+so the test command exposes them with `PYTHONPATH`. The wheel contains the
+core `fangbridge` Python package, not those repository-local components.
 
 ```bash
 python -m pip install -e .            # core package
@@ -70,7 +74,13 @@ PYTHONPATH=src:mcp-servers:hooks python -m pytest tests/ -q -p no:cacheprovider
 ```
 
 Some tests exercise optional components and skip when their dependency or
-service is absent. Provider keys, when needed, come only from your local
+service is absent. The full suite is not a clean-checkout smoke: on the
+current S6 base, `tests/test_mcp_export.py` and
+`tests/test_mcp_management.py` fail during collection because they assume
+machine-specific checkout/configuration. A diagnostic run excluding only
+those modules also had failures; this sprint leaves them unchanged and keeps
+the command unfiltered. CI uses curated gate/coverage selections rather than
+this entire suite. Provider keys, when needed, come only from your local
 environment or secret store — never commit them. `.env.example` lists the
 variable names the code looks for, with placeholders.
 

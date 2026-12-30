@@ -123,6 +123,33 @@ def test_readme_shadow_component_claims_match_canonical_registry() -> None:
         assert canonical[component_id] == "shadow"
 
 
+def test_readme_quickstart_matches_commands_and_clean_checkout_evidence() -> None:
+    readme = README.read_text(encoding="utf-8")
+    section = re.search(
+        r"^## Quick start\s*$\n(?P<body>.*?)(?=^## |\Z)",
+        readme,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert section is not None
+    body = section.group("body")
+    command_block = re.search(r"```bash\s*\n(?P<commands>.*?)\n```", body, re.DOTALL)
+    assert command_block is not None
+    commands = command_block.group("commands")
+    for command in (
+        "python -m pip install -e .",
+        "python -m pip install -r requirements-dev.lock",
+        "PYTHONPATH=src:mcp-servers:hooks python -m pytest tests/ -q -p no:cacheprovider",
+    ):
+        assert command in commands
+    assert "--ignore" not in commands
+    normalized = " ".join(body.split()).lower()
+    assert "from the repository root" in normalized
+    assert "not a clean-checkout smoke" in normalized
+    assert "tests/test_mcp_export.py" in body
+    assert "tests/test_mcp_management.py" in body
+    assert "the wheel contains the core `fangbridge` python package" in normalized
+
+
 def test_documented_markdown_links_resolve_to_files() -> None:
     for doc in (
         README,
