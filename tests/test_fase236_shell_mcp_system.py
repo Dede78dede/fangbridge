@@ -1,8 +1,10 @@
 """Fase236: shell MCP system credentials/autonomous/shell hardening."""
 import importlib.util
+import io
 import os
 import stat
 import sys
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +25,17 @@ def test_no_shell_true_or_bare_except_in_hardened_modules():
         assert "shell=True" not in text
         assert "\n            except:" not in text
         assert "os.system" not in text
+
+
+def test_s3_shell_safety_regressions():
+    spec = importlib.util.spec_from_file_location(
+        "test_shell_safety_s3", ROOT / "tests" / "test_shell_safety_s3.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(module.TestShellSafetyS3)
+    result = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+    assert result.wasSuccessful(), result.failures + result.errors
 
 
 def test_credentials_roundtrip_fb1_and_600(tmp_path, monkeypatch):

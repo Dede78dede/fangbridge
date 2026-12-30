@@ -35,8 +35,11 @@ def save_history(h):
 # ═══ DISK TREND ═══
 def check_disk():
     """Check disk usage and predict exhaustion."""
-    r = subprocess.run("df / | tail -1 | awk '{print $5}'", shell=True, capture_output=True, text=True)
-    pct = int(r.stdout.strip().replace("%",""))
+    r = subprocess.run(["df", "/"], shell=False, capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    fields = lines[-1].split() if lines else []
+    pct_text = fields[4] if len(fields) > 4 else ""
+    pct = int(pct_text.replace("%", ""))
 
     history = load_history()
     history["disk"].append({"ts": time.time(), "pct": pct})
@@ -69,8 +72,14 @@ def check_disk():
 # ═══ RAM TREND ═══
 def check_ram():
     """Check RAM and predict OOM."""
-    r = subprocess.run("free | grep Mem | awk '{printf \"%.0f\", $3/$2*100}'", shell=True, capture_output=True, text=True)
-    pct = int(r.stdout.strip())
+    r = subprocess.run(["free"], shell=False, capture_output=True, text=True)
+    mem_line = next((line for line in r.stdout.splitlines() if "Mem" in line), "")
+    fields = mem_line.split()
+    if len(fields) < 3 or float(fields[1]) == 0:
+        pct_text = ""
+    else:
+        pct_text = f"{float(fields[2]) / float(fields[1]) * 100:.0f}"
+    pct = int(pct_text)
 
     history = load_history()
     history["ram"].append({"ts": time.time(), "pct": pct})
@@ -164,8 +173,12 @@ def _ram_ok():
     """Guard: block if < 300 MB free."""
     try:
         import subprocess
-        r = subprocess.run("free -m|grep Mem|awk '{print $7}'", shell=True, capture_output=True, text=True, timeout=3)
-        return int(r.stdout.strip()) > 300
+        r = subprocess.run(
+            ["free", "-m"], shell=False, capture_output=True, text=True, timeout=3
+        )
+        mem_line = next((line for line in r.stdout.splitlines() if "Mem" in line), "")
+        fields = mem_line.split()
+        return int(fields[6] if len(fields) > 6 else "") > 300
     except:
         return True  # If check fails, allow (fail open)
 
