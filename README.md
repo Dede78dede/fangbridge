@@ -32,24 +32,27 @@ replaced with placeholders.
 
 ## Architecture in brief
 
-- **Capability Atlas + broker** — the agent queries an index of every
-  capability (tools, MCP servers, skills, providers, limits, including
-  shadow/opt-in ones) without loading everything into context, and
-  activates capabilities per task through one broker
-  (`scripts/fang-capability`). Shadow/opt-in stays off until needed.
-- **Meta-router** — routes requests across providers/models by cost, data
-  class and free-tier availability. Sensitive data is never routed to
-  public/free providers; secret-bearing work stays local or on explicitly
-  approved paid routes.
-- **Lazy executor + RAM manager** — heavy components start only when
-  admitted (state, data class, trust, RAM reservation, concurrency) and
-  are unloaded after use, so the resident footprint stays small.
+- **Capability Atlas + broker** — the repository contains a capability
+  index and an explicit broker workflow for discovery and on-demand use
+  (`scripts/fang-capability`).
+- **Meta-router** — the repository contains routing code/design for
+  providers and models by cost, data class and free-tier availability.
+- **Lazy executor + RAM manager** — the repository contains a candidate
+  one-shot execution path with state, data-class, trust, RAM and concurrency
+  admission controls.
 - **Safety and budget hooks** — token/cost budgets, data-class gates,
   outcome recording. Interactive sessions are persistent; hard caps apply
   only to headless wrapper runs the operator controls.
 - **Local memory** — SQLite FTS5 full-text retrieval by default (offline,
   internal-safe); external embeddings only as an explicit public-data
   option.
+
+The feature summaries above describe repository code/design, not an active
+or universally available runtime. The component registry marks
+`capability-atlas`, `meta-router`, `lazy-executor`, and `ram-manager` as
+`shadow`. See [catalog status](docs/CATALOG-STATUS.md) for current registry
+counts and state definitions, and [architecture](docs/ARCHITECTURE.md) for
+component-level limits.
 
 Measured on the author's setup: output/report token saving and resident
 RAM control are demonstrated; a universal input-token saving or general
