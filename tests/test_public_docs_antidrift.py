@@ -9,11 +9,18 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+README = ROOT / "README.md"
 DOCS = ROOT / "docs"
 CATALOG = ROOT / "config" / "tool-catalog.json"
 COMPONENTS = ROOT / "config" / "component-state.json"
 STATUS_DOC = DOCS / "CATALOG-STATUS.md"
 ALLOWED_STATES = {"live", "opt_in", "shadow", "blocked", "excluded"}
+README_SHADOW_COMPONENT_IDS = {
+    "capability-atlas",
+    "meta-router",
+    "lazy-executor",
+    "ram-manager",
+}
 ARCHITECTURE_COMPONENT_IDS = {
     "core-lite",
     "core-7",
@@ -96,8 +103,34 @@ def test_documented_registry_totals_and_state_counts_match_json() -> None:
         assert _documented_count(markdown, state, "components") == component_counts[state]
 
 
+def test_readme_shadow_component_claims_match_canonical_registry() -> None:
+    readme = README.read_text(encoding="utf-8")
+    status = re.search(
+        r"The component registry marks\s+(?P<ids>.*?)\s+as\s+`(?P<state>[^`]+)`\.",
+        readme,
+        re.DOTALL,
+    )
+    assert status is not None
+    documented_ids = set(re.findall(r"`([^`]+)`", status.group("ids")))
+    assert documented_ids == README_SHADOW_COMPONENT_IDS
+    assert status.group("state") == "shadow"
+    normalized_readme = " ".join(readme.split())
+    assert "not an active or universally available runtime" in normalized_readme
+
+    payload = json.loads(COMPONENTS.read_text(encoding="utf-8"))
+    canonical = {item["id"]: item["state"] for item in payload["components"]}
+    for component_id in documented_ids:
+        assert canonical[component_id] == "shadow"
+
+
 def test_documented_markdown_links_resolve_to_files() -> None:
-    for doc in (DOCS / "README.md", DOCS / "PROJECT.md", DOCS / "ARCHITECTURE.md", STATUS_DOC):
+    for doc in (
+        README,
+        DOCS / "README.md",
+        DOCS / "PROJECT.md",
+        DOCS / "ARCHITECTURE.md",
+        STATUS_DOC,
+    ):
         text = doc.read_text(encoding="utf-8")
         for target in re.findall(r"\[[^\]]*\]\(([^)#]+)(?:#[^)]*)?\)", text):
             if "://" in target or target.startswith(("mailto:", "#")):
