@@ -106,8 +106,14 @@ def search_memory(text, intents):
 
 
 def _intent_memory_query(msg, intents):
-    kw = " ".join(INTENT_MEMORY_KW.get(i, "") for i in intents)
-    return msg + " " + kw
+    keywords = (
+        keyword
+        for intent in intents
+        for keyword in INTENT_CATEGORIES.get(
+            _catalog_canonicalize(intent), {}
+        ).get("kw", [])
+    )
+    return msg + " " + " ".join(keywords)
 
 
 # ═══ HEALTH (file locale) ═══
