@@ -39,8 +39,12 @@ PROFILES = {
 
 def free_ram_mb():
     try:
-        r = subprocess.run("free -m|grep Mem|awk '{print $7}'", shell=True, capture_output=True, text=True, timeout=3)
-        return int(r.stdout.strip())
+        r = subprocess.run(
+            ["free", "-m"], shell=False, capture_output=True, text=True, timeout=3
+        )
+        mem_line = next((line for line in r.stdout.splitlines() if "Mem" in line), "")
+        fields = mem_line.split()
+        return int(fields[6] if len(fields) > 6 else "")
     except:
         return 99999
 

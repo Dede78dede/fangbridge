@@ -11,7 +11,7 @@
    "helper": 1,
    "network": 47
   },
-  "shell_true_modules": 26,
+  "shell_true_modules": 24,
   "sudo_modules": 6
  },
  "ruff_baseline": {
@@ -1157,11 +1157,10 @@
    "risk": "write_local",
    "data_class_max": "internal",
    "privileges": [
-    "subprocess",
-    "shell_true"
+    "subprocess"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,
@@ -2469,12 +2468,11 @@
    "data_class_max": "internal",
    "privileges": [
     "subprocess",
-    "shell_true",
     "fs_write",
     "env_secret_names_only"
    ],
    "signals": {
-    "shell_true": true,
+    "shell_true": false,
     "sudo": false,
     "subprocess": true,
     "os_system": false,

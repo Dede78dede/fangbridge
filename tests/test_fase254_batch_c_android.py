@@ -274,7 +274,7 @@ def test_risk_map_batch_c_counts():
     assert entry["signals"]["shell_true"] is False
     assert entry["signals"]["sudo"] is False
     assert entry["signals"]["env_secret_names"] == ["SYNCTHING_API_KEY"]
-    assert data["counts"]["shell_true_modules"] == 26  # Fase260
+    assert data["counts"]["shell_true_modules"] == 24  # S3 removed two shell=True modules
     assert data["counts"]["sudo_modules"] == 6  # Fase260
     assert data["counts"]["risk"]["system"] == 27
     assert data["ruff_baseline"]["E722"] == 141  # Fase260
