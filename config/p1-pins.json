@@ -139,9 +139,9 @@
     "sha256": "39099dc4efd76a857b68ebfd79905fdbeaae049682e4da834b35eb63eecea9f9",
     "size_bytes": 119813,
     "venv_path": "~/.local/share/fangbridge/p1/freelm-0.7.6/venv",
-    "status": "opt_in",
+    "status": "blocked",
     "wrapper": "scripts/fang-freelm",
-    "gate": "FREELM_KEYLESS=0 PUBLIC shadow benchmark vs free-pool; doctor consuma quota"
+    "gate": "BLOCKED: PUBLIC A/B benchmark vs free-pool non documentato; non attivare o chiamare provider"
   },
   "jscpd": {
     "artifact": "jscpd@5.4.4",

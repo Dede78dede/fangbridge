@@ -1,0 +1,30 @@
+{
+  "_fixture_notice": "SYNTHETIC TEST DATA ONLY; not a production catalog, historical inventory, or deployment configuration.",
+  "servers": {
+    "fixture-code-quality": {
+      "_profile": "coding",
+      "_status": "active",
+      "_note": "synthetic fixture code quality complexity lint pep8 smells"
+    },
+    "fixture-paper-search": {
+      "_profile": "web",
+      "_status": "active",
+      "_note": "synthetic fixture academic paper research search"
+    },
+    "fixture-shell-command": {
+      "_profile": "privilegiato",
+      "_status": "active",
+      "_note": "synthetic fixture shell execute system command"
+    },
+    "fixture-excluded": {
+      "_profile": "escluso",
+      "_status": "excluded",
+      "_exclude_reason": "synthetic fixture exclusion case"
+    },
+    "fixture-deprecated": {
+      "_profile": "coding",
+      "_status": "deprecated",
+      "_note": "synthetic fixture deprecated case"
+    }
+  }
+}

@@ -1,6 +1,98 @@
 """Integration tests: Engram ↔ TUI ↔ Systemd ↔ Hands ↔ Tools ↔ Agents."""
 import sys, os, asyncio, pytest, time, json
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+
+@pytest.fixture(autouse=True)
+def offline_engram_calls(monkeypatch, tmp_path):
+    """Keep persistence and Engram/Wiki calls inside deterministic temp fixtures."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / "xdg-config"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(home / "xdg-data"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(home / "xdg-cache"))
+
+    from fangbridge.core import db as db_module
+    from fangbridge.core import engram as engram_module
+    from fangbridge.core import memory as memory_module
+    from fangbridge.core import wikillm as wikillm_module
+    from fangbridge.agents.system_ops import SystemOps
+    from fangbridge.utils import config as config_module
+    from fangbridge.utils import logging as logging_module
+
+    monkeypatch.setattr(config_module, "DOTENV_PATH", str(home / ".deepseek" / ".env"))
+    monkeypatch.setattr(config_module, "_config_cache", None)
+    monkeypatch.setattr(logging_module, "LOG_DIR", str(home / ".deepseek" / "logs"))
+
+    # Replace the pool before any cleanup so existing singleton connections
+    # remain open and are restored by monkeypatch at fixture teardown.
+    monkeypatch.setattr(db_module, "_pool", {})
+    monkeypatch.setattr(db_module, "DB_PATH", str(tmp_path / "fangbridge.db"))
+    memory_store = memory_module.MemoryStore(str(tmp_path / "memory.db"))
+    monkeypatch.setattr(memory_module, "_memory_store", memory_store)
+
+    async def synthetic_health(_self):
+        return {"ts": 0.0, "checks": {"ram_free_mb": 1024, "status": "ok"}}
+
+    monkeypatch.setattr(SystemOps, "health_check", synthetic_health)
+    monkeypatch.setattr(
+        wikillm_module,
+        "get_wikillm",
+        lambda: SimpleNamespace(search=lambda *_args, **_kwargs: []),
+    )
+
+    engram_bin = "/offline-test/engram"
+    monkeypatch.setattr(engram_module, "ENGRAM_BIN", engram_bin)
+    monkeypatch.setattr(engram_module, "_engram_instance", None)
+    monkeypatch.setattr(
+        engram_module.Engram,
+        "__init__",
+        lambda self: setattr(self, "available", True),
+    )
+
+    def fake_run(args, **kwargs):
+        command = [os.fspath(part) for part in args]
+        if command and command[0] == engram_bin:
+            action = command[1]
+            if action == "save":
+                stdout = "offline-engram-id\n"
+            elif action == "search":
+                stdout = json.dumps([{
+                    "title": "offline memory",
+                    "topic_key": "offline",
+                    "content": "offline stub content",
+                }])
+            elif action == "timeline":
+                stdout = "offline timeline entry\n"
+            else:
+                raise AssertionError(f"unexpected Engram action: {action}")
+            return SimpleNamespace(stdout=stdout, returncode=0)
+
+        if len(command) > 1 and command[1].endswith("fangbridge_engram_bridge.py"):
+            request = json.loads(kwargs.get("input", "").strip())
+            tool_name = request["params"]["name"]
+            payload = {"synced": 3} if tool_name == "engram_to_memory" else {"synced": True}
+            response = {
+                "jsonrpc": "2.0",
+                "id": request["id"],
+                "result": {"content": [{"type": "text", "text": json.dumps(payload)}]},
+            }
+            return SimpleNamespace(stdout=json.dumps(response) + "\n", returncode=0)
+
+        raise AssertionError("unexpected subprocess invocation in offline Engram test")
+
+    monkeypatch.setattr(engram_module, "subprocess", SimpleNamespace(run=fake_run))
+    try:
+        yield
+    finally:
+        try:
+            memory_store.close()
+        finally:
+            db_module.close_all()
 
 # ============================================================
 # ENGRAM ↔ MEMORY INTEGRATION
@@ -16,25 +108,25 @@ class TestEngramMemoryIntegration:
         """Engram can save and retrieve data."""
         from fangbridge.core.engram import Engram
         e = Engram()
-        if not e.available:
-            pytest.skip("Engram not installed")
-        e.save("Integration Test", "test content 12345", category="test")
+        assert e.available is True
+        assert e.save("Integration Test", "test content 12345", category="test") == "offline-engram-id"
         results = e.search("12345", limit=3)
-        assert isinstance(results, list)
+        assert len(results) == 1
+        assert results[0]["content"] == "offline stub content"
     
     def test_memory_to_engram_sync(self):
         """Memory stats can sync to Engram."""
         from fangbridge.core.engram import Engram
         e = Engram()
         result = e.sync_from_memory()
-        assert isinstance(result, dict)
+        assert result == {"synced": True}
     
     def test_engram_to_memory_sync(self):
         """Engram observations sync to FangBridge Memory."""
         from fangbridge.core.engram import Engram
         e = Engram()
         result = e.sync_to_memory()
-        assert isinstance(result, dict)
+        assert result == {"synced": 3}
 
 # ============================================================
 # DEEPSEEK TUI ↔ MODULES INTEGRATION
@@ -174,9 +266,9 @@ class TestCrossSystemIntegration:
         # Check Engram
         e = Engram()
         if e.available:
-            e.save("Cross-system test", "integration test passed", category="test")
+            assert e.save("Cross-system test", "integration test passed", category="test") == "offline-engram-id"
             results = e.search("integration test")
-            assert isinstance(results, list)
+            assert len(results) == 1
     
     def test_bridge_engram_wikillm_roma(self):
         """Integration Bridge connects Engram + WikiLLM + ROMA."""
@@ -222,6 +314,10 @@ class TestCrossSystemIntegration:
         assert MixtureChain is not None
         assert DistillationChain is not None
     
+    @pytest.mark.skip(
+        reason="requires host-local Claw installations/deployment; owner: Andrea; "
+        "remedy: run only in an explicitly approved deployment test environment"
+    )
     def test_claw_ecosystem_tools(self):
         """All 5 Claw projects + 14 tools are accessible."""
         import subprocess, json

@@ -22,8 +22,9 @@ def generate(name, description, tools):
         tool_lines.append(
             f'            {{"name":"{tname}","description":"{tdesc}","inputSchema":{schema}}}'
         )
+        handler_kind = "if" if not handler_lines else "elif"
         handler_lines.append(
-            f'        elif t == "{tname}": return {{"jsonrpc":"2.0","id":rid,"result":{{"content":[{{"type":"text","text":json.dumps({{"ok":True}})}}]}}}}'
+            f'        {handler_kind} t == "{tname}": return {{"jsonrpc":"2.0","id":rid,"result":{{"content":[{{"type":"text","text":json.dumps({{"ok":True}})}}]}}}}'
         )
 
     tools_str = ",\n".join(tool_lines)
@@ -36,7 +37,7 @@ import json, sys
 def handle(req: dict) -> dict:
     m = req.get("method",""); rid = req.get("id",0)
     if not rate_check(req.get("client_ip","127.0.0.1")):
-        return {"jsonrpc":"2.0","id":rid,"error":{"code":429,"message":"Too Many Requests"}}
+        return {{"jsonrpc":"2.0","id":rid,"error":{{"code":429,"message":"Too Many Requests"}}}}
     if m == "tools/list":
         return {{"jsonrpc":"2.0","id":rid,"result":{{"tools":[
 {tools_str}
@@ -62,7 +63,7 @@ import json, sys, time
 def handle(req: dict) -> dict:
     m = req.get("method",""); rid = req.get("id",0)
     if not rate_check(req.get("client_ip","127.0.0.1")):
-        return {"jsonrpc":"2.0","id":rid,"error":{"code":429,"message":"Too Many Requests"}}
+        return {{"jsonrpc":"2.0","id":rid,"error":{{"code":429,"message":"Too Many Requests"}}}}
     if m == "tools/list":
         return {{"jsonrpc":"2.0","id":rid,"result":{{"tools":[
             {{"name":"{name}_ping","description":"Health check","inputSchema":{{"type":"object"}}}},

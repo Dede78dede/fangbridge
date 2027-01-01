@@ -128,7 +128,10 @@ def cosine_sim(v1: list[float], v2: list[float]) -> float:
     n2 = math.sqrt(sum(b * b for b in v2))
     if n1 == 0 or n2 == 0:
         return 0.0
-    return dot / (n1 * n2)
+    similarity = dot / (n1 * n2)
+    if not math.isfinite(similarity):
+        return similarity
+    return max(-1.0, min(1.0, similarity))
 
 def semantic_search(query: str, texts: list[str], top_k: int = 10) -> list[dict[str, Any]]:
     """Semantic search: find texts most similar to query."""

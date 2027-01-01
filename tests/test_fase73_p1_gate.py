@@ -14,13 +14,17 @@ class TestFase73(unittest.TestCase):
     def test_registry_coerente(self):
         self.assertEqual(audit(ROOT), [])
         registry = load_registry(ROOT)
-        self.assertEqual(len(registry["candidates"]), 10)
+        self.assertEqual(len(registry["candidates"]), 13)
         by_id = {c["id"]: c for c in registry["candidates"]}
         self.assertEqual(by_id["semgrep"]["status"], "opt_in")
         self.assertEqual(by_id["safedep-vet"]["status"], "opt_in")
+        self.assertEqual(by_id["jscpd"]["status"], "opt_in")
+        self.assertEqual(by_id["markitdown"]["status"], "opt_in")
+        self.assertEqual(by_id["kokoro"]["status"], "blocked")
+        self.assertEqual(by_id["freelm"]["status"], "blocked")
         self.assertTrue(all(c["status"].startswith("not_")
                             for c in registry["candidates"]
-                            if c["id"] not in ("semgrep", "safedep-vet", "dbhub", "diffci", "playwright", "serena", "arxiv", "exa", "firecrawl")))
+                            if c["id"] not in ("semgrep", "safedep-vet", "dbhub", "diffci", "playwright", "serena", "arxiv", "exa", "firecrawl", "jscpd", "markitdown", "kokoro", "freelm")))
 
     def test_rileva_latest_segreto_e_status(self):
         with tempfile.TemporaryDirectory() as tmp:

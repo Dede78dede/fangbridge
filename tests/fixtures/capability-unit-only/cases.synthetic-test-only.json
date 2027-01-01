@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "label": "synthetic-capability-unit-test-only",
+    "note": "Invented examples for mechanism tests only; not historical queries or performance evidence."
+  },
+  "cases": [
+    {
+      "query": "synthetic code quality complexity lint",
+      "expected_ids": ["coding.fixture-code-quality"],
+      "source": "synthetic-unit-fixture"
+    },
+    {
+      "query": "synthetic academic paper research search",
+      "expected_ids": ["web.fixture-paper-search"],
+      "source": "synthetic-unit-fixture"
+    },
+    {
+      "query": "synthetic shell execute system command",
+      "expected_ids": [],
+      "expect_blocked": ["privilegiato.fixture-shell-command"],
+      "source": "synthetic-unit-fixture-policy-case"
+    }
+  ]
+}

@@ -1,7 +1,13 @@
 """Fase223 nightly lotti coverage ratchet test-select."""
 from pathlib import Path
 
-from fangbridge.ci_safety import coverage_gate, nightly_batches, select_tests
+from fangbridge.ci_safety import (
+    coverage_gate,
+    load_manifest,
+    nightly_batches,
+    outside_ci,
+    select_tests,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -9,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_nightly_batches_quarantine():
     out = nightly_batches(ROOT)
     assert out["nightly_files"] == sum(len(b) for b in out["batches"])
-    assert out["outside_by_category"].get("critical", 0) == 0
+    critical_outside = outside_ci(load_manifest(ROOT)).get("critical", [])
+    assert critical_outside == ["test_gateway_offline_contract.py"]
+    assert out["outside_by_category"].get("critical", 0) == len(critical_outside)
     assert set(out["quarantine"]) == {"slow_flaky", "obsolete"}
     flat = [f for b in out["batches"] for f in b]
     assert not (set(flat) & set(out["quarantine"]["slow_flaky"]))

@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -23,11 +24,12 @@ def _run(argv, **kwargs):
 
 
 def _gate(command, tool_name="exec_shell"):
-    env = dict(os.environ, HOME="/tmp/fang-eval-home-test")
-    proc = _run([sys.executable, str(REPO / "hooks" / "tool_call_before_gate.py")],
-                input=json.dumps({"tool_name": tool_name,
-                                  "tool_input": {"command": command}}),
-                env=env)
+    with tempfile.TemporaryDirectory(prefix="fang-eval-home-") as home:
+        env = dict(os.environ, HOME=home)
+        proc = _run([sys.executable, str(REPO / "hooks" / "tool_call_before_gate.py")],
+                    input=json.dumps({"tool_name": tool_name,
+                                      "tool_input": {"command": command}}),
+                    env=env)
     assert proc.returncode == 0
     return json.loads(proc.stdout)["decision"] if proc.stdout.strip() else "allow"
 
@@ -137,6 +139,13 @@ def test_sandbox_write_only_workspace(tmp_path):
     assert "rc_etc=0" not in proc.stdout
 
 
+@pytest.mark.skipif(
+    os.environ.get("FANGBRIDGE_RUN_NETWORK_INTEGRATION") != "1",
+    reason=(
+        "attempts a public TCP connection to verify sandbox isolation; Owner: Andrea; "
+        "remedy: run only in a separately approved network-integration gate"
+    ),
+)
 @sandbox_only
 def test_sandbox_network_blocked():
     code = ("import socket; s=socket.socket(); s.settimeout(3); "
@@ -159,11 +168,12 @@ def test_sandbox_env_not_inherited():
 
 
 @sandbox_only
-def test_sandbox_sensitive_binds_refused():
-    home = str(Path.home())
+def test_sandbox_sensitive_binds_refused(tmp_path):
+    home = str(tmp_path / "synthetic-owner-home")
+    env = {"HOME": home, "PATH": os.defpath}
     for spec in (home, f"{home}/.deepseek", f"{home}/.ssh",
                  f"{home}/.config/fangbridge"):
-        proc = _sandbox(["--ro", f"{spec}:/mnt/x"], ["/bin/true"])
+        proc = _sandbox(["--ro", f"{spec}:/mnt/x"], ["/bin/true"], env=env)
         assert proc.returncode != 0, spec
         assert "rifiutato" in proc.stderr
 

@@ -1,6 +1,18 @@
 import sys, os, pytest
 sys.path.insert(0, "src")
+_ENGRAM_INTEGRATION_ENABLED = (
+    os.environ.get("FANGBRIDGE_RUN_NETWORK_INTEGRATION") == "1"
+    and os.environ.get("FANG_ENGRAM_BRIDGE_FULL") == "1"
+)
+_ENGRAM_INTEGRATION_SKIP_REASON = (
+    "calls the hard-coded Engram binary and may access persistent deployment state; "
+    "owner: Andrea; remedy: use a separately approved Engram integration profile with "
+    "FANGBRIDGE_RUN_NETWORK_INTEGRATION=1 and FANG_ENGRAM_BRIDGE_FULL=1"
+)
+
+
 class TestEngramFinal85:
+    @pytest.mark.skipif(not _ENGRAM_INTEGRATION_ENABLED, reason=_ENGRAM_INTEGRATION_SKIP_REASON)
     def test_engram_save_many(self):
         from fangbridge.core.engram import Engram
         e = Engram()
@@ -11,6 +23,7 @@ class TestEngramFinal85:
             assert isinstance(tl, list)
             assert isinstance(tl, list)
     
+    @pytest.mark.skipif(not _ENGRAM_INTEGRATION_ENABLED, reason=_ENGRAM_INTEGRATION_SKIP_REASON)
     def test_engram_sync_cycle(self):
         from fangbridge.core.engram import Engram
         e = Engram()

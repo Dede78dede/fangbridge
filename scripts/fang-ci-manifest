@@ -46,18 +46,25 @@ CRITICAL = ("executor", "router", "policy", "catalog", "atlas",
             "discover", "cohesion", "leak", "permission", "auth", "hook")
 
 
-def ci_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
+def ci_lists(root: Path = ROOT) -> tuple[list[str], list[str], list[str]]:
     gate, coverage = [], []
+    selectors = []
     for line in (root / ".github/workflows/ci.yml").read_text(
             encoding="utf-8").splitlines():
-        files = re.findall(r"tests/(test_[A-Za-z0-9_]+\.py)", line)
+        targets = re.findall(
+            r"tests/(test_[A-Za-z0-9_]+\.py(?:::[A-Za-z0-9_]+)*)", line)
+        files = [target for target in targets if "::" not in target]
         if not files:
+            if "pytest" in line:
+                selectors.extend(target for target in targets
+                                 if "::" in target)
             continue
         if "coverage run" in line:
             coverage = files
         elif "pytest" in line:
-            gate = files
-    return gate, coverage
+            gate = list(dict.fromkeys([*gate, *files]))
+            selectors.extend(target for target in targets if "::" in target)
+    return gate, coverage, list(dict.fromkeys(selectors))
 
 
 def classify(name: str) -> str:
@@ -74,8 +81,14 @@ def classify(name: str) -> str:
 
 
 def build_manifest(root: Path = ROOT) -> dict:
-    gate, coverage = ci_lists(root)
+    gate, coverage, selectors = ci_lists(root)
     all_tests = sorted(p.name for p in (root / "tests").glob("test_*.py"))
+    selectors_by_file = {}
+    for selector in selectors:
+        filename, method = selector.split("::", 1)
+        selectors_by_file.setdefault(filename, []).append(
+            f"tests/{filename}::{method}")
+    selector_files = set(selectors_by_file)
     entries = {}
     for name in all_tests:
         entries[name] = {
@@ -85,6 +98,8 @@ def build_manifest(root: Path = ROOT) -> dict:
             "batch": (1 if name in BATCH1 else 2 if name in BATCH2 else
                       3 if name in BATCH3 else 4 if name in BATCH4 else None),
         }
+        if name in selector_files:
+            entries[name]["ci_gate_selectors"] = selectors_by_file[name]
     from collections import Counter
     return {
         "schema": "fangbridge.ci-test-manifest/1",
@@ -93,11 +108,15 @@ def build_manifest(root: Path = ROOT) -> dict:
                 "lotti1-4 hermetici verdi su local-host 2026-12-28 (lotto4 Fase240)",
         "counts": {
             "total": len(all_tests),
-            "in_ci_any": len(set(gate) | set(coverage)),
+            "in_ci_any": len(set(gate) | set(coverage) |
+                              {selector.split("::", 1)[0]
+                               for selector in selectors}),
             "in_ci_gate": len(set(gate)),
+            "in_ci_gate_selectors": len(selectors),
             "in_ci_coverage": len(set(coverage)),
             "outside_ci": len([t for t in all_tests
-                               if t not in gate and t not in coverage]),
+                               if t not in gate and t not in coverage and
+                               t not in selector_files]),
             "categories": dict(Counter(e["category"]
                                        for e in entries.values())),
         },

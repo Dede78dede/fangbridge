@@ -1,6 +1,12 @@
 """Hands + Agents + Tools integration tests."""
-import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+import asyncio
+import os
+import sys
+from pathlib import Path
+
+import pytest
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 class TestHandAgentPipeline:
     def test_hand_triggers_agent(self):
@@ -121,7 +127,7 @@ class TestMCPIntegration:
     def test_mcp_server_registry(self):
         """All enabled MCP servers are in mcp.json."""
         import json
-        mcp_path = os.path.expanduser("~/.deepseek/mcp.json")
+        mcp_path = ROOT / "config" / "examples" / "mcp.json"
         with open(mcp_path) as f:
             mcp = json.load(f)
         enabled = sum(1 for s in mcp["servers"].values() if not s.get("disabled", False))

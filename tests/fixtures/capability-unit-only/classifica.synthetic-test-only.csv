@@ -1,0 +1,6 @@
+server,categoria
+fixture-code-quality,A
+fixture-paper-search,C
+fixture-shell-command,D
+fixture-excluded,F
+fixture-deprecated,A

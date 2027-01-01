@@ -1,12 +1,15 @@
-"""Fase73/78/79/80/81 — Gate registry P1: audit offline, non installa.
+"""Fase73/78/79/80/81/95 — Gate registry P1: audit offline, non installa.
 
 Fase78: semgrep/safedep-vet opt_in (doc103). Fase79: dbhub opt_in
 snapshot, diffci blocked (doc104). Fase80: playwright opt_in
 public isolato, serena blocked gate RAM (doc105); gli altri
 candidati restano not_installed/not_registered.
 Fase81: arxiv subset interno + exa/firecrawl hosted keyless
-public opt_in (doc106, nessuna registrazione/chiave); kokoro
-resta not_installed.
+public opt_in (doc106, nessuna registrazione/chiave).
+Fase95: jscpd e markitdown sono CLI opt-in isolate con versioni/hash
+registrati e harness sintetici; kokoro resta blocked finche' i gate
+runtime/voce non sono soddisfatti. FreeLM resta blocked in attesa del
+confronto pubblico.
 
 Verifica coerenza registry/config esempi/harness: verdetti ammessi,
 gate+kill per candidato, task harness esistenti, pattern pericolosi
@@ -26,6 +29,7 @@ VERDICTS = {
     "prova_profilo_separato_on_demand", "osserva_poi_shadow_su_copia",
     "prova_cli", "prova_cli_query_public", "shadow_keyless_public",
     "osserva", "prova_subset_potata", "osserva_on_demand_offline",
+    "blocked_pending_public_evidence", "opt_in_occasionale",
 }
 FORBIDDEN = [
     (r"@latest\b", "pin @latest vietato"),
@@ -44,6 +48,9 @@ SECRET_LIKE = re.compile(
 OPT_IN_ALLOWED = {"semgrep", "safedep-vet", "dbhub", "diffci",
                   "playwright", "serena", "arxiv", "exa",
                   "firecrawl"}  # diffci/serena blocked
+FASE95_OPT_IN_ALLOWED = {"jscpd", "markitdown"}
+# FreeLM remains blocked until its public comparison evidence is available.
+BLOCKED_ONLY = {"freelm", "kokoro"}
 # Hosted/internal Fase81: nessun artefatto locale da hashare,
 # pin = endpoint+allowlist+versione osservata (p1-pins/doc106).
 HOSTED_INTERNAL = {"arxiv", "exa", "firecrawl"}
@@ -93,11 +100,45 @@ def audit(root: Path) -> list[str]:
                         findings.append(f"p1-tasks.jsonl:{i} gate mancante")
                 except (ValueError, KeyError):
                     findings.append(f"p1-tasks.jsonl:{i} riga non valida")
+    try:
+        pins = json.loads((root / "config/p1-pins.json").read_text(
+            encoding="utf-8"))
+    except (OSError, ValueError):
+        pins = {}
+        findings.append("p1-pins.json illeggibile")
     for cand in candidates:
         cid = cand.get("id", "?")
         if cand.get("verdict") not in VERDICTS:
             findings.append(f"{cid}: verdetto non ammesso {cand.get('verdict')}")
-        if cid in OPT_IN_ALLOWED:
+        if cid in BLOCKED_ONLY:
+            if cand.get("status") != "blocked":
+                if cid == "freelm":
+                    findings.append("freelm: deve restare blocked finche' "
+                                    "il gate pubblico non passa")
+                else:
+                    findings.append(f"{cid}: deve restare blocked finche' "
+                                    "il gate runtime/voce non passa")
+        elif cid in FASE95_OPT_IN_ALLOWED:
+            if cand.get("status") not in ("opt_in", "blocked"):
+                findings.append(f"{cid}: status Fase95 deve essere "
+                                f"opt_in/blocked, trovato {cand.get('status')}")
+            if cand.get("status") == "opt_in":
+                pin = pins.get(cid, {})
+                digest_field = ("integrity_sha512" if cid == "jscpd"
+                                else "sha256")
+                digest = str(pin.get(digest_field, ""))
+                if cid == "jscpd":
+                    digest_ok = bool(re.fullmatch(
+                        r"sha512-[A-Za-z0-9+/]{86}={0,2}", digest))
+                else:
+                    digest_ok = bool(re.fullmatch(r"[0-9a-f]{64}", digest))
+                if (pin.get("status") != "opt_in"
+                        or pin.get("version") != cand.get("pin_version")
+                        or pin.get("license") != cand.get("license")
+                        or not digest_ok):
+                    findings.append(f"{cid}: pin opt_in non coerente "
+                                    "(versione/licenza/hash)")
+        elif cid in OPT_IN_ALLOWED:
             if cand.get("status") not in ("opt_in", "blocked"):
                 findings.append(f"{cid}: status Fase78-80 deve essere "
                                 f"opt_in/blocked, trovato "

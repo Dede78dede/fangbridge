@@ -1,47 +1,43 @@
-"""FASE H: API + SSE endpoint tests."""
-import sys, os, json, subprocess, pytest
-sys.path.insert(0, "src")
-DEEPSEEK = os.path.expanduser("~/.deepseek")
+"""Offline API/configuration checks for the sanitized public checkout."""
+import json
+import sys
+from pathlib import Path
 
-class TestMCPEndpoints:
-    def test_mcp_sse_endpoint_configured(self):
-        """H1: SSE endpoints exist in mcp.json."""
-        with open(f"{DEEPSEEK}/mcp.json") as f:
-            config = json.load(f)
-        # Fase 17/30: core is stdio-only via wrapper; SSE daemons retired.
-        sse_servers = [k for k, v in config["servers"].items()
-                       if (v.get("url") or "").endswith("/sse")]
-        assert sse_servers == [], f"Unexpected SSE endpoints in core: {sse_servers}"
-        assert len(config["servers"]) == 3  # core-lite default operator 2026-12-24
-    
-    def test_tui_bridge_sse_url(self):
-        """H1: TUI bridge has correct SSE URL."""
-        with open(f"{DEEPSEEK}/mcp.json") as f:
-            config = json.load(f)
-        # Fase 17: tui-bridge stopped/disabled, must not be in core.
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = ROOT / "config" / "examples"
+sys.path.insert(0, str(ROOT / "mcp-servers"))
+
+from fangbridge_rate_limiter import handle  # noqa: E402
+
+
+class TestPublicMCPEndpoints:
+    def test_public_core_fixture_is_stdio_only_and_matches_core_lite(self):
+        config = json.loads((EXAMPLES / "mcp.json").read_text(encoding="utf-8"))
+        profile = json.loads((EXAMPLES / "mcp-profiles/core-lite.json").read_text(encoding="utf-8"))
+        assert set(config["servers"]) == set(profile["servers"])
         assert "fangbridge-tui-bridge" not in config["servers"]
-    
-    def test_llm_gateway_responds(self):
-        """H4: Gateway MCP roundtrip works."""
-        server = f"{DEEPSEEK}/mcp-servers/llm_gateway.py"
-        req = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"llm_gateway_status","arguments":{}}}\n'
-        r = subprocess.run(['python3', server], input=req,
-                          capture_output=True, text=True, timeout=30)
-        assert '"result"' in r.stdout
+        for server in config["servers"].values():
+            assert "url" not in server
+
+    def test_provider_gateway_is_not_in_public_core_lite(self):
+        config = json.loads((EXAMPLES / "mcp.json").read_text(encoding="utf-8"))
+        assert "llm-gateway" not in config["servers"]
+
 
 class TestRateLimit:
-    def test_rate_limiter_server_exists(self):
-        """H3: Rate limiter MCP server responds."""
-        server = f"{DEEPSEEK}/mcp-servers/fangbridge_rate_limiter.py"
-        if os.path.exists(server):
-            req = '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}\n'
-            r = subprocess.run(['python3', server], input=req,
-                              capture_output=True, text=True, timeout=10)
-            assert '"result"' in r.stdout
-        else:
-            # Rate limiter might be integrated into other servers
-            server = f"{DEEPSEEK}/mcp-servers/llm_gateway.py"
-            req = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"llm_gateway_rate_stats","arguments":{}}}\n'
-            r = subprocess.run(['python3', server], input=req,
-                              capture_output=True, text=True, timeout=10)
-            assert '"result"' in r.stdout
+    def test_rate_limiter_handler_lists_tools(self):
+        response = handle({"jsonrpc": "2.0", "id": 7, "method": "tools/list", "params": {}})
+        assert response["id"] == 7
+        assert {tool["name"] for tool in response["result"]["tools"]} == {"rate_check", "rate_stats"}
+
+    def test_rate_limiter_handler_returns_valid_tool_result(self):
+        response = handle({
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {"name": "rate_check", "arguments": {"ip": "203.0.113.77"}},
+        })
+        assert response["id"] == 8
+        payload = json.loads(response["result"]["content"][0]["text"])
+        assert payload["allowed"] is True
+        assert payload["remaining"] == 99

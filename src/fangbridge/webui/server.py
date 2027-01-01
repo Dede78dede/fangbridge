@@ -11,6 +11,8 @@ import os
 import sys
 import time
 
+from html import escape
+
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -597,11 +599,29 @@ async def api_math_sigmoid(x: str = ""):
 
 
 # ── Unified Search API (v7.4.0) ────────────
+def _render_unified_search_results(q: str, results: list[dict]) -> HTMLResponse:
+    if not q:
+        return HTMLResponse('<div style="color:var(--mu)">Type to search across all sources...</div>')
+
+    if not results:
+        safe_query = escape(str(q))
+        return HTMLResponse(f'<div style="color:var(--mu)">No results for "{safe_query}"</div>')
+
+    html = ''
+    for r in results[:10]:
+        src = r["source"]
+        icon = {"memory":"🧠","engram":"📝","wiki":"📚"}.get(src, "📄")
+        safe_source = escape(str(src))
+        safe_content = escape(str(r.get("content", "")))
+        html += f'<div style="padding:8px;border-bottom:1px solid var(--bd)"><span>{icon}</span> <b>[{safe_source}]</b> {safe_content}</div>'
+    return HTMLResponse(html)
+
+
 @app.get("/api/unified/search")
 async def api_unified_search(q: str = ""):
     """Search across memory + engram + wiki in one query."""
     if not q:
-        return HTMLResponse('<div style="color:var(--mu)">Type to search across all sources...</div>')
+        return _render_unified_search_results(q, [])
 
     results = []
 
@@ -636,15 +656,7 @@ async def api_unified_search(q: str = ""):
     except Exception:
         pass
 
-    if not results:
-        return HTMLResponse(f'<div style="color:var(--mu)">No results for "{q}"</div>')
-
-    html = ''
-    for r in results[:10]:
-        src = r["source"]
-        icon = {"memory":"🧠","engram":"📝","wiki":"📚"}.get(src, "📄")
-        html += f'<div style="padding:8px;border-bottom:1px solid var(--bd)"><span>{icon}</span> <b>[{src}]</b> {r["content"]}</div>'
-    return HTMLResponse(html)
+    return _render_unified_search_results(q, results)
 
 
 # ── Streaming Chat (v7.4.0) ──────────────────

@@ -5,6 +5,16 @@ sys.path.insert(0, "src")
 # Skip if pytest-benchmark not installed
 benchmark = pytest.importorskip("pytest_benchmark")
 
+_ENGRAM_INTEGRATION_ENABLED = (
+    os.environ.get("FANGBRIDGE_RUN_NETWORK_INTEGRATION") == "1"
+    and os.environ.get("FANG_ENGRAM_BRIDGE_FULL") == "1"
+)
+_ENGRAM_INTEGRATION_SKIP_REASON = (
+    "benchmarks the hard-coded Engram binary and may access persistent deployment state; "
+    "owner: Andrea; remedy: use a separately approved Engram integration profile with "
+    "FANGBRIDGE_RUN_NETWORK_INTEGRATION=1 and FANG_ENGRAM_BRIDGE_FULL=1"
+)
+
 class TestBenchmarkEmbedding:
     def test_embed_single(self, benchmark):
         """Benchmark: single text embedding."""
@@ -62,6 +72,7 @@ class TestBenchmarkMath:
         result = benchmark(sigmoid, 1.0)
         assert 0.0 < result < 1.0
 
+@pytest.mark.skipif(not _ENGRAM_INTEGRATION_ENABLED, reason=_ENGRAM_INTEGRATION_SKIP_REASON)
 class TestBenchmarkEngram:
     def test_engram_timeline(self, benchmark):
         """Benchmark: engram timeline query."""

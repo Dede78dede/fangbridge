@@ -1,6 +1,9 @@
 """TUI and CLI tests."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 class TestTUI:
     @pytest.mark.parametrize("method,expected_key", [
@@ -68,6 +71,13 @@ class TestSchedulerHands:
     
     @pytest.mark.parametrize("hand_name", HANDS)
     def test_hand_can_run(self, hand_name):
+        if hand_name == "token_guardian" and os.environ.get(
+            "FANGBRIDGE_RUN_PROVIDER_INTEGRATION"
+        ) != "1":
+            pytest.skip(
+                "token_guardian may call a provider; Owner: Andrea; remedy: run only through the "
+                "separately approved provider-integration profile with its configured credential"
+            )
         from fangbridge.hands.scheduler import get_scheduler
         s = get_scheduler()
         result = asyncio.run(s.run_hand(hand_name))

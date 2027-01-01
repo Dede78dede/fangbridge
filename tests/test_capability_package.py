@@ -12,7 +12,16 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
+FIXTURE_DIR = REPO / "tests" / "fixtures" / "capability-unit-only"
+HISTORICAL_CATALOG = REPO / "mcp-catalog.json"
+HISTORICAL_CLASSIFICA = REPO / "docs" / "classifica-99-server.csv"
+HISTORICAL_DATA_SKIP_REASON = (
+    "dataset storico non versionato nel clean checkout (catalogo root e CSV classifica); "
+    "owner: pubblicare la versione pubblica approvata, senza ricostruire o copiare dati privati"
+)
 sys.path.insert(0, str(REPO / "src"))
 
 from fangbridge.capability.contract import (  # noqa: E402
@@ -52,12 +61,30 @@ from fangbridge.capability.scope import (  # noqa: E402
 
 @lru_cache(maxsize=1)
 def _registry() -> CardRegistry:
-    catalog = json.loads((REPO / "mcp-catalog.json").read_text(encoding="utf-8"))
+    catalog = json.loads(
+        (FIXTURE_DIR / "catalog.synthetic-test-only.json").read_text(encoding="utf-8")
+    )
     classifica = load_classifica_csv(
-        (REPO / "docs" / "classifica-99-server.csv").read_text(encoding="utf-8"))
+        (FIXTURE_DIR / "classifica.synthetic-test-only.csv").read_text(encoding="utf-8")
+    )
     provider = json.loads(
-        (REPO / "config" / "free-pool.capabilities.json").read_text(encoding="utf-8"))
+        (FIXTURE_DIR / "provider.synthetic-test-only.json").read_text(encoding="utf-8")
+    )
     return build_registry(catalog, classifica, provider)
+
+
+@lru_cache(maxsize=1)
+def _historical_registry() -> CardRegistry:
+    catalog = json.loads(HISTORICAL_CATALOG.read_text(encoding="utf-8"))
+    classifica = load_classifica_csv(HISTORICAL_CLASSIFICA.read_text(encoding="utf-8"))
+    provider = json.loads(
+        (REPO / "config" / "free-pool.capabilities.json").read_text(encoding="utf-8")
+    )
+    return build_registry(catalog, classifica, provider)
+
+
+def _historical_sources_present() -> bool:
+    return HISTORICAL_CATALOG.is_file() and HISTORICAL_CLASSIFICA.is_file()
 
 
 def _card(**kw: object) -> CapabilityCard:
@@ -110,8 +137,23 @@ def test_validate_rejects_privileged_global() -> None:
 
 
 # ── registry card ───────────────────────────────────────────────────────────
-def test_registry_counts_real() -> None:
+def test_registry_counts_synthetic_fixture() -> None:
     r = _registry()
+    expected = {
+        "coding.fixture-code-quality",
+        "web.fixture-paper-search",
+        "privilegiato.fixture-shell-command",
+    }
+    assert expected <= set(r.cards)
+    assert {s.id for s in r.scarti} == {"fixture-excluded", "fixture-deprecated"}
+    assert r.aliases["fixture-code-quality"] == "coding.fixture-code-quality"
+    for c in r.cards.values():
+        validate_card(c)
+
+
+@pytest.mark.skipif(not _historical_sources_present(), reason=HISTORICAL_DATA_SKIP_REASON)
+def test_registry_counts_historical() -> None:
+    r = _historical_registry()
     priv = sum(1 for c in r.cards.values() if c.policy.privileged)
     assert len(r.cards) == 94  # +free-router Fase60
     assert len(r.scarti) == 34
@@ -130,19 +172,19 @@ def test_registry_privileged_never_auto() -> None:
 # ── discovery 3 stadi ───────────────────────────────────────────────────────
 def test_discovery_three_stages() -> None:
     index = CapabilityIndex(_registry())
-    res = index.discover("code quality complexity pep8 smells")
+    res = index.discover("synthetic code quality complexity lint")
     assert set(res.latency_ms) == {"recall_ms", "rerank_ms", "assemble_ms", "total_ms"}
     assert res.chosen
     assert res.schema_tokens <= res.budget_tokens
     assert res.explanation
-    assert "coding.fangbridge-code-quality" in res.chosen_ids
+    assert "coding.fixture-code-quality" in res.chosen_ids
 
 
 def test_discovery_never_privileged_chosen() -> None:
     index = CapabilityIndex(_registry())
-    res = index.discover("shell execute system command process")
+    res = index.discover("synthetic shell execute system command")
     assert all(not c.policy.privileged for c in res.chosen)
-    assert "privilegiato.fangbridge-shell" not in res.chosen_ids
+    assert "privilegiato.fixture-shell-command" not in res.chosen_ids
 
 
 # ── policy due punti ────────────────────────────────────────────────────────
@@ -208,8 +250,8 @@ def test_scope_privileged_only_opt_in() -> None:
 
 
 # ── eval + gate ─────────────────────────────────────────────────────────────
-def test_eval_gate_passes() -> None:
-    cases = _load_cases(REPO / "config" / "capability-eval-cases.json")
+def test_eval_gate_passes_synthetic_fixture() -> None:
+    cases = _load_cases(FIXTURE_DIR / "cases.synthetic-test-only.json")
     m = run_eval(_registry(), cases)
     assert m.recall_at_10 >= 0.90
     assert m.schema_tokens_p95 <= 5000
