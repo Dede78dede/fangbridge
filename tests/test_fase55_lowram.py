@@ -11,10 +11,14 @@ import pathlib
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from importlib.machinery import SourceFileLoader
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "fang-lowram-benchmark"
+FIXTURE_CATALOG = (
+    ROOT / "tests" / "fixtures" / "capability-unit-only" / "catalog.synthetic-test-only.json"
+)
 
 
 def _load():
@@ -43,22 +47,43 @@ def test_availability_flags():
 
 
 def test_cli_emits_valid_json_offline():
-    proc = subprocess.run(
-        [sys.executable, str(SCRIPT)], capture_output=True, text=True, cwd=str(ROOT)
-    )
-    assert proc.returncode == 0, proc.stderr
-    data = json.loads(proc.stdout)
-    assert data["phase"] == "fase55"
-    expected_absent = [tool for tool in ("rg", "fd") if shutil.which(tool) is None]
-    assert data["tools_absent"] == expected_absent
-    results = {entry["tool"]: entry for entry in data["results"]}
-    assert set(results) == {"grep", "find", "jq", "python-json", "rg", "fd"}
-    for tool in ("grep", "find", "jq", "python-json"):
-        assert results[tool]["exit_code"] == 0
-        assert results[tool]["wall_s"] >= 0.0
-        assert results[tool]["max_rss_kb"] > 0
-    for tool in expected_absent:
-        assert results[tool]["status"] == "absent"
+    # Il benchmark misura il contratto CLI su un checkout temporaneo e sintetico,
+    # non le dimensioni o prestazioni del catalogo storico del repository.
+    with TemporaryDirectory(prefix="fangbridge-fase55-") as temp:
+        sandbox_repo = pathlib.Path(temp) / "synthetic-checkout"
+        scripts = sandbox_repo / "scripts"
+        source = sandbox_repo / "src"
+        scripts.mkdir(parents=True)
+        source.mkdir()
+        (source / "fixture.txt").write_text("synthetic fixture only\n", encoding="utf-8")
+        script_copy = scripts / "fang-lowram-benchmark"
+        shutil.copy2(SCRIPT, script_copy)
+        shutil.copyfile(FIXTURE_CATALOG, sandbox_repo / "mcp-catalog.json")
+
+        proc = subprocess.run(
+            [sys.executable, str(script_copy)],
+            capture_output=True,
+            text=True,
+            cwd=str(sandbox_repo),
+        )
+        assert proc.returncode == 0, proc.stderr
+        data = json.loads(proc.stdout)
+        assert data["phase"] == "fase55"
+        expected_absent = [tool for tool in ("rg", "fd") if shutil.which(tool) is None]
+        assert data["tools_absent"] == expected_absent
+        results = {entry["tool"]: entry for entry in data["results"]}
+        assert set(results) == {"grep", "find", "jq", "python-json", "rg", "fd"}
+        for tool in ("grep", "find", "python-json"):
+            assert results[tool]["exit_code"] == 0
+            assert results[tool]["wall_s"] >= 0.0
+            assert results[tool]["max_rss_kb"] > 0
+        for tool in ("jq", "rg", "fd"):
+            if shutil.which(tool) is None:
+                assert results[tool]["status"] == "absent"
+            else:
+                assert results[tool]["exit_code"] == 0
+                assert results[tool]["wall_s"] >= 0.0
+                assert results[tool]["max_rss_kb"] > 0
 
 
 if __name__ == "__main__":

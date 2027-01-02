@@ -2,7 +2,8 @@
 import sys, os, json, pytest
 from unittest.mock import patch, MagicMock
 
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
 
 class TestGatewayRouting:
     def test_best_free_returns_free_provider(self):
@@ -93,17 +94,25 @@ class TestEnsembleRouting:
 
 
 class TestAsyncCallPath:
-    def test_async_call_mock(self):
+    def test_async_call_mock(self, monkeypatch, tmp_path):
         """Async call() routes through _sync_call via thread pool."""
         from fangbridge.core.gateway import LLMGateway
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("TEST_API_KEY", "offline-test-key")
         gw = LLMGateway()
         # Set a known free provider
         gw.PROVIDERS = [{"name": "test", "free": True, "quota": 999, "url": "http://test"}]
-        # Async call should return error (no real API key)
+
+        def offline_sync_call(provider, prompt, api_key):
+            assert provider == "test"
+            assert prompt == "hello"
+            assert api_key == "offline-test-key"
+            return {"error": "offline test response", "provider": provider}
+
+        monkeypatch.setattr(gw, "_sync_call", offline_sync_call)
         import asyncio
         result = asyncio.run(gw.call("hello", provider="test"))
-        assert result is not None
-        assert "error" in result or "text" in result
+        assert result == {"error": "offline test response", "provider": "test"}
     
     def test_best_free_skips_cooldown(self):
         """_best_free skips providers on cooldown."""

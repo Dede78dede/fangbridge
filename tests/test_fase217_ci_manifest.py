@@ -32,6 +32,22 @@ def test_manifest_check_ok_and_batch1_in_gate():
         assert manifest["tests"][name]["batch"] == 2
 
 
+def test_removed_xss_selectors_and_gateway_contract_are_not_in_ci_gate():
+    mod = _load_script()
+    gate, coverage, selectors = mod.ci_lists(ROOT)
+    assert selectors == []
+    assert "test_e2e_pipeline.py" not in gate
+    assert "test_e2e_pipeline.py" not in coverage
+    manifest = mod.build_manifest(ROOT)
+    e2e_entry = manifest["tests"]["test_e2e_pipeline.py"]
+    gateway_entry = manifest["tests"]["test_gateway_offline_contract.py"]
+    assert e2e_entry["in_ci_gate"] is False
+    assert "ci_gate_selectors" not in e2e_entry
+    assert "test_gateway_offline_contract.py" not in gate
+    assert "test_gateway_offline_contract.py" not in coverage
+    assert gateway_entry["in_ci_gate"] is False
+
+
 def test_cli_check():
     r = subprocess.run([sys.executable, str(ROOT / "scripts/fang-ci-manifest"),
                         "check"], capture_output=True, text=True,

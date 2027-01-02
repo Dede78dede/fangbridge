@@ -1,7 +1,10 @@
-"""Smoke tests for more legacy MCP servers."""
-import subprocess, json, os, pytest
+"""Keep the historical batch-2 MCP inventory covered by the public offline suite."""
+from __future__ import annotations
 
-BASE = os.path.expanduser("~/.deepseek/mcp-servers")
+import ast
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 SERVERS_B2 = [
     "fangbridge_code_agent", "fangbridge_code_quality", "fangbridge_security_scan",
     "fangbridge_hands", "fangbridge_hotreload", "fangbridge_edge_mode",
@@ -10,19 +13,23 @@ SERVERS_B2 = [
     "fangbridge_optimizer", "fangbridge_contract", "fangbridge_policy",
 ]
 
-class TestLegacyServersB2:
-    @pytest.mark.parametrize("server", SERVERS_B2)
-    def test_server_exists_and_responds(self, server):
-        """Server file exists and responds to tools/list or gives meaningful error."""
-        path = f"{BASE}/{server}.py"
-        if not os.path.exists(path):
-            pytest.skip(f"{server}.py not found")
-        req = json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}})
-        try:
-            r = subprocess.run(["python3", path], input=req+"\n",
-                              capture_output=True, text=True, timeout=8)
-            # Some servers print to stdout before JSON
-            stdout_has_json = '"result"' in r.stdout or '"error"' in r.stdout
-            assert stdout_has_json or r.returncode == 0,                 f"{server}: no valid JSON response"
-        except subprocess.TimeoutExpired:
-            pass  # Some servers are daemons, OK to timeout
+def _public_offline_server_names() -> set[str]:
+    coverage_path = ROOT / "tests" / "test_mcp_full_coverage.py"
+    tree = ast.parse(coverage_path.read_text(encoding="utf-8"), filename=str(coverage_path))
+    names: set[str] = set()
+    expected = {"MCP_STDIO_SERVERS", "PERSISTENT_LISTENERS"}
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        targets = {target.id for target in node.targets if isinstance(target, ast.Name)}
+        if targets & expected:
+            names.update(ast.literal_eval(node.value))
+    assert names, "public offline MCP coverage inventory is missing"
+    return names
+
+
+def test_historical_batch2_inventory_is_in_public_offline_coverage() -> None:
+    covered = _public_offline_server_names()
+    assert len(SERVERS_B2) == len(set(SERVERS_B2)), "batch-2 inventory contains duplicates"
+    assert set(SERVERS_B2) <= covered, sorted(set(SERVERS_B2) - covered)
+    assert all((ROOT / "mcp-servers" / f"{server}.py").is_file() for server in SERVERS_B2)

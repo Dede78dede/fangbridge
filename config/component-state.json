@@ -242,7 +242,7 @@
     },
     {
       "id": "freelm-pool",
-      "state": "opt_in",
+      "state": "blocked",
       "detail": "Fase95 freelm0.7.6 isolato pin/hash shadow benchmark pending",
       "doc": "docs/133-fase95-retrieval-voice-code.md"
     },

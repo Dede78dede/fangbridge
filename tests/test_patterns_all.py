@@ -1,6 +1,9 @@
 """Tests for all collaboration patterns."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
+
+_PROVIDER_ENABLED = os.environ.get("FANGBRIDGE_RUN_PROVIDER_INTEGRATION") == "1"
+_PROVIDER_SKIP_REASON = "requires FANGBRIDGE_RUN_PROVIDER_INTEGRATION=1; owner: Andrea; remedy: run only in the approved provider-integration profile"
 
 class TestSequentialPattern:
     def test_chain_runs_all_steps(self):
@@ -49,6 +52,7 @@ class TestSequentialPattern:
         chain = code_review_chain()
         assert len(chain.steps) == 4
     
+    @pytest.mark.skipif(not _PROVIDER_ENABLED, reason=_PROVIDER_SKIP_REASON)
     def test_chain_with_real_query(self):
         from fangbridge.patterns.sequential import standard_chain
         chain = standard_chain()

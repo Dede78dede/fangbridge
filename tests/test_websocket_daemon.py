@@ -1,30 +1,36 @@
-"""V7.0.0: WebSocket Daemon tests."""
-import sys, os, subprocess, pytest, time
-DEEPSEEK = os.path.expanduser("~/.deepseek")
+"""Static checks for the legacy WebSocket daemon; startup is deployment-only."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+WEBSOCKET_SERVER = ROOT / "mcp-servers" / "fangbridge_websocket.py"
+MCP_CONFIG = ROOT / "config" / "examples" / "mcp.json"
+WEBSOCKET_STARTUP_SKIP_REASON = (
+    "startup WebSocket è un controllo deployment-only e binderebbe il listener reale su 4204; "
+    "la Quickstart pubblica non avvia servizi. Owner: Andrea; remedy: verificare lo startup "
+    "solo in un gate deployment dedicato e approvato"
+)
+
 
 class TestWebSocketDaemon:
+    @pytest.mark.skip(reason=WEBSOCKET_STARTUP_SKIP_REASON)
     def test_websocket_starts_clean(self):
-        """WebSocket daemon starts without errors."""
-        r = subprocess.run(
-            ['timeout', '3', 'python3', f'{DEEPSEEK}/mcp-servers/fangbridge_websocket.py'],
-            capture_output=True, text=True, timeout=5
-        )
-        # Should print startup message, not crash
-        assert 'WebSocket server' in r.stderr or 'WebSocket server' in r.stdout
-    
+        """Startup integration deliberately does not launch a persistent listener."""
+        pass
+
     def test_websocket_port_configured(self):
-        """WebSocket uses port 4204."""
-        import json
-        with open(f'{DEEPSEEK}/mcp.json') as f:
-            m = json.load(f)
-        # Fase 17/30: websocket daemon stopped/disabled, absent from core.
-        assert 'fangbridge-websocket' not in m['servers']
-    
+        """The public example keeps the legacy WebSocket daemon disabled."""
+        with MCP_CONFIG.open(encoding="utf-8") as config_file:
+            config = json.load(config_file)
+        assert "fangbridge-websocket" not in config["servers"]
+
     def test_websocket_no_hardcoded_keys(self):
-        """WebSocket has no hardcoded API keys."""
-        with open(f'{DEEPSEEK}/mcp-servers/fangbridge_websocket.py') as f:
-            content = f.read()
-        # Check no hardcoded keys (pattern: KEY = "AIza...")
-        import re
+        """The WebSocket source contains no hardcoded Google API keys."""
+        content = WEBSOCKET_SERVER.read_text(encoding="utf-8")
         keys = re.findall(r'[A-Z_]+\s*=\s*"AIza[A-Za-z0-9_-]{35}"', content)
-        assert len(keys) == 0, f"Hardcoded keys found: {keys}"
+        assert not keys, "Hardcoded keys found in WebSocket source"

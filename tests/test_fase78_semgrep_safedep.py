@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import stat
 import sys
 import tempfile
@@ -105,8 +106,20 @@ class TestFase78Guards(unittest.TestCase):
         by_id = {c["id"]: c for c in registry["candidates"]}
         self.assertEqual(by_id["semgrep"]["status"], "opt_in")
         self.assertEqual(by_id["safedep-vet"]["status"], "opt_in")
+        for tool, version in (("jscpd", "5.4.4"),
+                              ("markitdown", "0.1.10")):
+            self.assertEqual(by_id[tool]["status"], "opt_in")
+            self.assertEqual(by_id[tool]["pin_version"], version)
+            self.assertEqual(by_id[tool]["pin_version"], pins[tool]["version"])
+            self.assertEqual(by_id[tool]["license"], pins[tool]["license"])
+            self.assertEqual(pins[tool]["status"], "opt_in")
+        self.assertRegex(pins["jscpd"]["integrity_sha512"],
+                         r"^sha512-[A-Za-z0-9+/]{86}={0,2}$")
+        self.assertRegex(pins["markitdown"]["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(by_id["kokoro"]["status"], "blocked")
+        self.assertEqual(by_id["freelm"]["status"], "blocked")
         others = [c for c in registry["candidates"]
-                  if c["id"] not in ("semgrep", "safedep-vet", "dbhub", "diffci", "playwright", "serena", "arxiv", "exa", "firecrawl")]
+                  if c["id"] not in ("semgrep", "safedep-vet", "dbhub", "diffci", "playwright", "serena", "arxiv", "exa", "firecrawl", "jscpd", "markitdown", "kokoro", "freelm")]
         self.assertTrue(all(c["status"].startswith("not_")
                             for c in others))
         state = json.loads(

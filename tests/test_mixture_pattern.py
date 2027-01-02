@@ -97,5 +97,10 @@ class TestMixtureVsRouter:
         import asyncio
         from fangbridge.patterns.mixture import MixtureChain
         chain = MixtureChain(top_k=3)
+        async def offline_expert(expert, query, confidence):
+            return ExpertOpinion(expert, expert, 0.0, {"text": "offline"})
+        chain._execute_expert = offline_expert
         result = asyncio.run(chain.run('test'))
-        assert isinstance(result, dict)
+        aggregate = result["result"]
+        assert aggregate["total_confidence"] == 0
+        assert aggregate["text"].count("(weight: 0.33)") == 3

@@ -11,6 +11,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from fangbridge.api_matrix import build, render_md, validate  # noqa: E402
 
 
+_DYNAMIC_ENTRY_KINDS = {"secret_name", "env_reference"}
+
+
+def canonical_entry_ids(entries: list[dict]) -> list[str]:
+    """Return sorted stable IDs, excluding secret inventory derived from local HOME."""
+    return sorted(entry["id"] for entry in entries
+                  if entry.get("kind") not in _DYNAMIC_ENTRY_KINDS)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["generate", "check", "status"])
@@ -24,9 +33,9 @@ def main() -> int:
     if args.command == "check":
         saved = json.loads((ROOT / "config/api-matrix.json").read_text())
         findings += validate(saved)
-        # Presenza chiavi dipende da secrets locale: non confrontare valori
-        # di presence in CI, ma conteggi/id/stati devono riconciliare.
-        if [e["id"] for e in saved["entries"]] != [e["id"] for e in matrix["entries"]]:
+        # secret_name/env_reference dipendono dalla HOME del runner; i record
+        # sono validati separatamente, ma solo gli ID canonici sono confrontabili.
+        if canonical_entry_ids(saved["entries"]) != canonical_entry_ids(matrix["entries"]):
             findings.append("config/api-matrix.json entry canoniche stale")
         if len(saved["public_apis"]) != len(matrix["public_apis"]):
             findings.append("config/api-matrix.json public_apis stale")

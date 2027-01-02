@@ -1,13 +1,105 @@
 """Coverage push batch — patterns, gateway, work, db."""
-import sys, os, asyncio, pytest
+import os
+import sys
+from pathlib import Path
+
+import pytest
 pytestmark = pytest.mark.slow  # Fase 29/30: >60s per-file, nightly
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import json
+from types import SimpleNamespace
+
+
+@pytest.fixture(autouse=True)
+def offline_external_calls(monkeypatch):
+    """Keep gateway, Engram, and HTTP paths deterministic and offline."""
+    from fangbridge.core.gateway import LLMGateway
+    from fangbridge.core import engram as engram_module
+    import socket
+    import urllib.request
+
+    async def gateway_call(self, prompt, provider="auto"):
+        return {"text": f"offline: {prompt}", "provider": "offline-test"}
+
+    monkeypatch.setattr(LLMGateway, "call", gateway_call)
+    def reject_urlopen(*args, **kwargs):
+        raise AssertionError("network access is disabled in this test module")
+    monkeypatch.setattr(urllib.request, "urlopen", reject_urlopen)
+    monkeypatch.setattr(urllib.request, "urlretrieve", reject_urlopen)
+    monkeypatch.setattr(socket, "create_connection", reject_urlopen)
+    monkeypatch.setattr(socket, "getaddrinfo", reject_urlopen)
+    monkeypatch.setattr(socket.socket, "connect", reject_urlopen)
+    monkeypatch.setattr(socket.socket, "connect_ex", reject_urlopen)
+    monkeypatch.setattr(socket.socket, "bind", reject_urlopen)
+    monkeypatch.setattr(socket.socket, "listen", reject_urlopen)
+
+    engram_bin = "/offline-test/engram"
+    monkeypatch.setattr(engram_module, "ENGRAM_BIN", engram_bin)
+    monkeypatch.setattr(engram_module, "_engram_instance", None)
+    real_exists = os.path.exists
+
+    def path_exists(path):
+        return True if os.fspath(path) == engram_bin else real_exists(path)
+
+    monkeypatch.setattr(engram_module.os.path, "exists", path_exists)
+
+    def fake_run(args, **kwargs):
+        command = [os.fspath(part) for part in args]
+        if command and command[0] == engram_bin:
+            action = command[1]
+            if action == "save":
+                stdout = "offline-engram-id\n"
+            elif action == "search":
+                stdout = json.dumps([{"title": "offline memory", "topic_key": "offline", "content": "offline stub content"}])
+            elif action == "timeline":
+                stdout = "offline timeline entry\n"
+            else:
+                raise AssertionError(f"unexpected Engram action: {action}")
+            return SimpleNamespace(stdout=stdout, returncode=0)
+
+        if len(command) > 1 and command[1].endswith("fangbridge_engram_bridge.py"):
+            request = json.loads(kwargs.get("input", "").strip())
+            tool_name = request["params"]["name"]
+            payload = {"synced": 3} if tool_name == "engram_to_memory" else {"synced": True}
+            response = {
+                "jsonrpc": "2.0",
+                "id": request["id"],
+                "result": {"content": [{"type": "text", "text": json.dumps(payload)}]},
+            }
+            return SimpleNamespace(stdout=json.dumps(response) + "\n", returncode=0)
+
+        raise AssertionError("unexpected subprocess invocation in offline coverage test")
+
+    monkeypatch.setattr(engram_module, "subprocess", SimpleNamespace(run=fake_run))
+
+
+def _mcp_success(response, expected_id):
+    assert isinstance(response, dict)
+    assert response.get("jsonrpc") == "2.0"
+    assert response.get("id") == expected_id
+    assert ("result" in response) != ("error" in response)
+    assert "result" in response
+    return response["result"]
+
+
 
 class TestGatewayCoverage:
+    def test_gateway_init_and_offline_call(self):
+        import asyncio
+        from fangbridge.core.gateway import LLMGateway
+        gw = LLMGateway()
+        assert len(gw.PROVIDERS) >= 3
+        assert asyncio.run(gw.call("gateway coverage")) == {
+            "text": "offline: gateway coverage", "provider": "offline-test"
+        }
+
     def test_gateway_init(self):
         from fangbridge.core.gateway import LLMGateway
         gw = LLMGateway()
         assert len(gw.PROVIDERS) >= 3
+
 
 class TestWorkCoverage:
     def test_work_item_create(self):
@@ -41,11 +133,15 @@ class TestDistillationCoverage:
         assert d is not None
 
 class TestDBCoverage:
-    def test_db_connection(self):
-        from fangbridge.core.db import get_connection, init_all_tables
-        init_all_tables()
-        c = get_connection()
+    def test_db_connection(self, monkeypatch, tmp_path):
+        from fangbridge.core import db
+        isolated_pool = {}
+        monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "fangbridge-test.db"))
+        monkeypatch.setattr(db, "_pool", isolated_pool)
+        db.init_all_tables()
+        c = db.get_connection()
         assert c is not None
+        c.close()
 
 class TestGatewayDeep:
     def test_gateway_providers_list(self):
@@ -172,20 +268,28 @@ class TestAutonomyDeep:
         assert isinstance(result, dict)
 
 class TestMemoryDeep:
-    def test_memory_stats(self):
-        from fangbridge.core.memory import get_memory
+    def test_memory_stats(self, tmp_path):
+        from fangbridge.core.memory import MemoryStore
         import asyncio
-        m = get_memory()
-        s = asyncio.run(m.stats())
-        assert isinstance(s, dict)
-        assert "total" in s
+        m = MemoryStore(str(tmp_path / "stats.sqlite"))
+        try:
+            s = asyncio.run(m.stats())
+            assert isinstance(s, dict)
+            assert "total" in s
+        finally:
+            m.close()
     
-    def test_memory_hybrid(self):
-        from fangbridge.core.memory import get_memory
+    def test_memory_hybrid(self, tmp_path, monkeypatch):
+        from fangbridge.core import memory as memory_module
+        from fangbridge.core.memory import MemoryStore
         import asyncio
-        m = get_memory()
-        results = asyncio.run(m.hybrid_search("test", top_k=3))
-        assert isinstance(results, list)
+        monkeypatch.setattr(memory_module, "semantic_embed", lambda text: [0.0] * 384)
+        m = MemoryStore(str(tmp_path / "hybrid.sqlite"))
+        try:
+            results = asyncio.run(m.hybrid_search("test", top_k=3))
+            assert isinstance(results, list)
+        finally:
+            m.close()
 
 # === ENGRAM COVERAGE ===
 class TestEngramCoverage:
@@ -270,22 +374,20 @@ class TestTUICoverage:
 
 
 class TestWikiLLMCoverage:
-    def test_wiki_init(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        assert w is not None
+    def test_wiki_init(self, isolated_wiki):
+        assert isolated_wiki.wiki_dir.endswith("/wiki")
+        assert (Path(isolated_wiki.wiki_dir) / ".git").is_dir()
     
-    def test_wiki_search(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        results = w.search("test")
-        assert isinstance(results, list)
+    def test_wiki_search(self, isolated_wiki):
+        isolated_wiki.create("Offline entry", "marker-for-offline-search")
+        results = isolated_wiki.search("marker-for-offline-search")
+        assert len(results) == 1
+        assert results[0]["file"] == "offline-entry.md"
     
-    def test_wiki_list(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        entries = w.list_all()
-        assert isinstance(entries, list)
+    def test_wiki_list(self, isolated_wiki):
+        isolated_wiki.create("Offline entry", "local content")
+        entries = isolated_wiki.list_all()
+        assert entries == [{"title": "Offline entry", "file": "offline-entry.md"}]
 
 
 # === DEEP COVERAGE ===
@@ -376,6 +478,15 @@ class TestBridgePrecision:
         assert isinstance(result, dict)
 
 
+@pytest.fixture
+def isolated_wiki(tmp_path, monkeypatch):
+    from fangbridge.core import wikillm
+    wiki_dir = tmp_path / "wiki"
+    wiki_dir.mkdir()
+    monkeypatch.setattr(wikillm, "WIKI_DIR", str(wiki_dir))
+    return wikillm.WikiLLM()
+
+
 class TestSequentialPrecision:
     def test_standard_chain_run(self):
         """Cover L119-147: standard_chain execution."""
@@ -459,10 +570,36 @@ class TestMCPAdapter:
         assert a is not None
 
 class TestSession:
-    def test_session_import(self):
-        from fangbridge.core.session import SessionStore, get_session
-        s = get_session()
-        assert s is not None
+    def test_session_store_uses_explicit_temp_db(self, tmp_path):
+        import asyncio
+        from fangbridge.core.session import SessionStore
+        db_path = tmp_path / "sessions.sqlite"
+        store = SessionStore(str(db_path))
+        try:
+            session_id = asyncio.run(store.save("coverage session", {"key": "value"}))
+            sessions = asyncio.run(store.list_sessions())
+            assert session_id.startswith("ses_")
+            assert sessions[0]["id"] == session_id
+            assert sessions[0]["summary"] == "coverage session"
+            assert db_path.is_file()
+        finally:
+            store.conn.close()
+
+    def test_get_session_uses_isolated_temp_home(self, tmp_path, monkeypatch):
+        import asyncio
+        from fangbridge.core import session as session_module
+        from fangbridge.core.session import get_session
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setattr(session_module, "_session", None)
+        store = get_session()
+        try:
+            assert get_session() is store
+            assert Path(store.db_path) == tmp_path / ".deepseek" / "data" / "sessions.db"
+            session_id = asyncio.run(store.save("isolated session", {"key": "value"}))
+            assert asyncio.run(store.list_sessions())[0]["id"] == session_id
+        finally:
+            store.conn.close()
+
 
 class TestCodeIntel:
     def test_code_intel_import(self):
@@ -480,6 +617,7 @@ class TestDefense:
 # === PUSH TO 70% ===
 
 class TestCodeIntelDeep:
+
     def test_code_intel_analyze(self):
         from fangbridge.agents.code_intel import CodeIntel
         ci = CodeIntel()
@@ -488,7 +626,9 @@ class TestCodeIntelDeep:
             result = ci.analyze("def foo(): pass")
             assert result is not None
 
+
 class TestSchedulerDeep:
+
     def test_scheduler_add_task(self):
         from fangbridge.hands.scheduler import Scheduler
         s = Scheduler()
@@ -496,28 +636,37 @@ class TestSchedulerDeep:
             s.add_task("test_task", lambda: "done", interval=999)
         assert s is not None
 
+
 class TestMCPAdapterDeep:
     def test_adapter_register(self):
+        import asyncio
         from fangbridge.protocols.mcp_adapter import MCPAdapter
-        a = MCPAdapter("test", {})
-        if hasattr(a, 'register_tool'):
-            a.register_tool("test_tool", lambda x: x)
-        assert a is not None
+        a = MCPAdapter("test", {"test_tool": lambda **kwargs: kwargs})
+        result = _mcp_success(asyncio.run(a.handle({"jsonrpc": "2.0", "id": 4, "method": "tools/list"})), 4)
+        assert [tool["name"] for tool in result["tools"]] == ["test_tool"]
+
+    def test_adapter_handle(self):
+        from fangbridge.protocols.mcp_adapter import MCPAdapter
+        a = MCPAdapter('test', {})
+        if hasattr(a, 'handle'):
+            result = a.handle('{"method":"ping"}')
+            assert result is not None
+
+    def test_adapter_run_stdio(self):
+        from fangbridge.protocols.mcp_adapter import MCPAdapter
+        a = MCPAdapter('test', {})
+        assert hasattr(a, 'run_stdio')
+
 
 class TestWikiLLMDeep:
-    def test_wiki_create(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        if hasattr(w, 'create'):
-            result = w.create("test_entry", "test content")
-            assert result is not None
+    def test_wiki_create(self, isolated_wiki):
+        result = isolated_wiki.create("Test entry", "test content")
+        assert Path(result).is_file()
+        assert isolated_wiki.read("test-entry")["body"] == "test content"
     
-    def test_wiki_read(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        if hasattr(w, 'read'):
-            result = w.read("test")
-            assert result is not None or result == []
+    def test_wiki_read(self, isolated_wiki):
+        isolated_wiki.create("Read fixture", "body for read")
+        assert isolated_wiki.read("read-fixture")["body"] == "body for read"
 
 class TestROMADeep:
     def test_roma_run_decompose(self):
@@ -538,12 +687,15 @@ class TestMixtureDeep:
 
 
 class TestSessionDeep:
-    def test_session_save(self):
+    def test_session_save(self, tmp_path):
         from fangbridge.core.session import SessionStore
-        s = SessionStore()
-        if hasattr(s, 'save'):
-            s.save("test_key", {"data": 1})
-        assert s is not None
+        import asyncio
+        s = SessionStore(str(tmp_path / "session-deep.sqlite"))
+        try:
+            session_id = asyncio.run(s.save("test_key", {"data": 1}))
+            assert session_id.startswith("ses_")
+        finally:
+            s.conn.close()
 
 class TestWorkFinal:
     def test_work_status_keys(self):
@@ -615,18 +767,25 @@ class TestWorkFinal2:
 
 # === COVERAGE PUSH: MCP ADAPTER + WORK + ENGRAM + SEQUENTIAL ===
 
-class TestMCPAdapterDeep:
+# === COVERAGE PUSH: MCP ADAPTER + WORK + ENGRAM + SEQUENTIAL ===
+
+class TestMCPAdapterExecution:
     def test_adapter_handle(self):
+        import asyncio
         from fangbridge.protocols.mcp_adapter import MCPAdapter
         a = MCPAdapter('test', {})
-        if hasattr(a, 'handle'):
-            result = a.handle('{"method":"ping"}')
-            assert result is not None
+        assert _mcp_success(asyncio.run(a.handle({"jsonrpc": "2.0", "id": 5, "method": "ping"})), 5) == {}
     
     def test_adapter_run_stdio(self):
+        import io
         from fangbridge.protocols.mcp_adapter import MCPAdapter
-        a = MCPAdapter('test', {})
-        assert hasattr(a, 'run_stdio')
+        a = MCPAdapter('test', {"echo": lambda **kwargs: kwargs})
+        stdin = io.StringIO('{"jsonrpc":"2.0","id":6,"method":"tools/list"}\n')
+        stdout = io.StringIO()
+        a.run_stdio(stdin=stdin, stdout=stdout)
+        responses = [json.loads(line) for line in stdout.getvalue().splitlines() if line.strip()]
+        assert len(responses) == 1
+        assert [tool["name"] for tool in _mcp_success(responses[0], 6)["tools"]] == ["echo"]
 
 class TestWorkDeep2:
     def test_work_submit_multiple_items(self):
@@ -770,18 +929,17 @@ class TestMCPAdapterPrecision:
         from fangbridge.protocols.mcp_adapter import MCPAdapter
         import asyncio
         a = MCPAdapter('test', {})
-        if hasattr(a, 'handle'):
-            resp = asyncio.run(a.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}))
-            assert resp is not None
+        resp = asyncio.run(a.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}))
+        assert _mcp_success(resp, 1) == {}
     
     def test_adapter_handle_tools_list(self):
         """Cover handle with tools/list."""
         from fangbridge.protocols.mcp_adapter import MCPAdapter
         import asyncio
         a = MCPAdapter('test', {'test_tool': lambda x: x})
-        if hasattr(a, 'handle'):
-            resp = asyncio.run(a.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}))
-            assert 'result' in resp or resp is not None
+        resp = asyncio.run(a.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}))
+        result = _mcp_success(resp, 1)
+        assert [tool["name"] for tool in result["tools"]] == ["test_tool"]
 
 class TestSequentialPrecision3:
     def test_sequential_empty_chain(self):
@@ -797,42 +955,42 @@ class TestSequentialPrecision3:
 class TestMCPAdapterStdio:
     def test_run_stdio_with_stringio(self):
         """Cover run_stdio using StringIO mock."""
-        import asyncio, io
+        import io
         from fangbridge.protocols.mcp_adapter import MCPAdapter
-        a = MCPAdapter('test', {'test_tool': lambda args: 'ok'})
+        a = MCPAdapter('test', {'test_tool': lambda **kwargs: kwargs})
         
         # Use StringIO to simulate stdin/stdout
         fake_stdin = io.StringIO('{"jsonrpc":"2.0","id":1,"method":"tools/list"}' + chr(10))
         fake_stdout = io.StringIO()
         
-        if hasattr(a, 'run_stdio'):
-            a.run_stdio(stdin=fake_stdin, stdout=fake_stdout)
-            output = fake_stdout.getvalue()
-            assert 'result' in output or 'error' in output
+        a.run_stdio(stdin=fake_stdin, stdout=fake_stdout)
+        responses = [json.loads(line) for line in fake_stdout.getvalue().splitlines() if line.strip()]
+        assert len(responses) == 1
+        result = _mcp_success(responses[0], 1)
+        assert [tool["name"] for tool in result["tools"]] == ["test_tool"]
 
 # === PHASE 2: MODULES <50% → 70% ===
 
 class TestWikiLLMPrecision:
-    def test_wiki_stats(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        s = w.stats()
-        assert isinstance(s, dict)
+    def test_wiki_stats(self, isolated_wiki):
+        stats = isolated_wiki.stats()
+        assert stats["entries"] == 1
+        assert stats["wiki_dir"] == isolated_wiki.wiki_dir
     
-    def test_wiki_create_and_read(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        if hasattr(w, 'create'):
-            result = w.create('test_entry', 'test content')
-            assert result is not None
+    def test_wiki_create_and_read(self, isolated_wiki):
+        path = isolated_wiki.create("Precision entry", "test content")
+        assert Path(path).is_file()
+        assert isolated_wiki.read("precision-entry")["body"] == "test content"
 
 class TestCodeIntelPrecision:
+
     def test_code_intel_search(self):
         from fangbridge.agents.code_intel import CodeIntel
         ci = CodeIntel()
         if hasattr(ci, 'search'):
             result = ci.search('def test')
             assert isinstance(result, (list, str, type(None)))
+
 
 class TestSchedulerPrecision:
     def test_scheduler_list_all_hands(self):
@@ -842,6 +1000,7 @@ class TestSchedulerPrecision:
         hands = asyncio.run(s.list_hands())
         assert len(hands) >= 5
     
+
     def test_scheduler_trigger_hands(self):
         import asyncio
         from fangbridge.hands.scheduler import Scheduler
@@ -849,6 +1008,7 @@ class TestSchedulerPrecision:
         if hasattr(s, 'trigger_hands'):
             result = asyncio.run(s.trigger_hands())
             assert isinstance(result, (list, dict))
+
 
 class TestEmbeddingPrecision2:
     def test_embed_unicode(self):
@@ -876,21 +1036,16 @@ class TestPintPrecision2:
 # === PUSH ALL MODULES TO 70% ===
 
 class TestWikiLLMDeep2:
-    def test_wiki_update(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        if hasattr(w, 'update'):
-            result = w.update('test', 'updated content')
-            assert result is not None or True
+    def test_wiki_update(self, isolated_wiki):
+        isolated_wiki.create("Update entry", "before")
+        assert isolated_wiki.update("update-entry", "after") is True
+        assert isolated_wiki.read("update-entry")["body"] == "after"
     
-    def test_wiki_read(self):
-        from fangbridge.core.wikillm import WikiLLM
-        w = WikiLLM()
-        if hasattr(w, 'read'):
-            result = w.read('test')
-            assert isinstance(result, (str, list, dict, type(None)))
+    def test_wiki_read(self, isolated_wiki):
+        assert isolated_wiki.read("missing-entry") is None
 
 class TestCodeIntelDeep2:
+
     def test_code_intel_analyze_empty(self):
         from fangbridge.agents.code_intel import CodeIntel
         ci = CodeIntel()
@@ -898,14 +1053,8 @@ class TestCodeIntelDeep2:
             result = ci.analyze('')
             assert result is not None or True
 
+
 class TestSchedulerDeep2:
-    def test_scheduler_run_all_hands(self):
-        import asyncio
-        from fangbridge.hands.scheduler import Scheduler
-        s = Scheduler()
-        if hasattr(s, 'run_all'):
-            result = asyncio.run(s.run_all())
-            assert isinstance(result, (list, dict))
     
     def test_scheduler_get_hand_names(self):
         import asyncio
@@ -914,6 +1063,15 @@ class TestSchedulerDeep2:
         hands = asyncio.run(s.list_hands())
         names = [h.get('name', '') for h in hands]
         assert 'sentinel' in names or 'health' in names
+
+    def test_scheduler_run_all_hands(self):
+        import asyncio
+        from fangbridge.hands.scheduler import Scheduler
+        s = Scheduler()
+        if hasattr(s, 'run_all'):
+            result = asyncio.run(s.run_all())
+            assert isinstance(result, (list, dict))
+
 
 class TestEmbeddingDeep3:
     def test_embed_reproducible(self):
@@ -957,29 +1115,49 @@ class TestMathJitDeep2:
 
 # === FINAL PUSH: ALL MODULES TO 70% ===
 
+@pytest.fixture
+def offline_embedding_fallback(monkeypatch, tmp_path):
+    from fangbridge.utils import embedding
+
+    model_path = tmp_path / "missing-model.onnx"
+    monkeypatch.setattr(embedding, "MODEL_PATH", str(model_path))
+    monkeypatch.setattr(embedding, "_onnx_session", None)
+    monkeypatch.setattr(embedding, "_onnx_loaded", False)
+    return embedding, model_path
+
+
 class TestEmbeddingFinal2:
-    def test_onnx_embed_unicode(self):
-        from fangbridge.utils.embedding import _onnx_embed, _ensure_onnx
-        _ensure_onnx()
-        from fangbridge.utils.embedding import _onnx_session
-        if _onnx_session is not None:
-            v = _onnx_embed('café résumé naïve')
-            assert len(v) == 384
-    
-    def test_onnx_embed_numbers(self):
-        from fangbridge.utils.embedding import _onnx_embed, _ensure_onnx
-        _ensure_onnx()
-        from fangbridge.utils.embedding import _onnx_session
-        if _onnx_session is not None:
-            v = _onnx_embed('123 456 789')
-            assert len(v) == 384
-    
+
+
     def test_batch_embed_consistency(self):
         from fangbridge.utils.embedding import batch_embed, embed
         texts = ['hello', 'world', 'test']
         batch = batch_embed(texts)
         single = [embed(t) for t in texts]
         assert len(batch) == len(single)
+
+    def test_missing_onnx_uses_hash_fallback_for_unicode(self, offline_embedding_fallback):
+        embedding, model_path = offline_embedding_fallback
+        text = "café résumé naïve"
+        embedding._ensure_onnx()
+        assert not model_path.exists()
+        assert embedding._onnx_loaded is True
+        assert embedding._onnx_session is None
+        vector = embedding.embed(text)
+        assert vector == embedding._hash_embed(text)
+        assert len(vector) == embedding.EMBEDDING_DIM
+
+    def test_missing_onnx_uses_hash_fallback_for_numbers(self, offline_embedding_fallback):
+        embedding, model_path = offline_embedding_fallback
+        text = "123 456 789"
+        embedding._ensure_onnx()
+        assert not model_path.exists()
+        assert embedding._onnx_loaded is True
+        assert embedding._onnx_session is None
+        vector = embedding.embed(text)
+        assert vector == embedding._hash_embed(text)
+        assert len(vector) == embedding.EMBEDDING_DIM
+
 
 class TestROMADeep4:
     def test_roma_result_keys(self):
@@ -1014,13 +1192,14 @@ class TestMCPAdapterDeep3:
     def test_adapter_handle_tools_call(self):
         from fangbridge.protocols.mcp_adapter import MCPAdapter
         import asyncio
-        a = MCPAdapter('test', {'echo': lambda args: args})
-        if hasattr(a, 'handle'):
-            resp = asyncio.run(a.handle({
-                'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
-                'params': {'name': 'echo', 'arguments': {'msg': 'hello'}}
-            }))
-            assert resp is not None
+        a = MCPAdapter('test', {'echo': lambda **kwargs: kwargs})
+        resp = asyncio.run(a.handle({
+            'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
+            'params': {'name': 'echo', 'arguments': {'msg': 'hello'}}
+        }))
+        result = _mcp_success(resp, 1)
+        assert json.loads(result["content"][0]["text"]) == {"msg": "hello"}
+        assert result.get("isError") is not True
 
 
 
@@ -1059,9 +1238,9 @@ class TestCodeIntelPush:
         import asyncio
         from fangbridge.agents.code_intel import CodeIntel
         ci = CodeIntel()
-        if hasattr(ci, 'generate'):
-            result = asyncio.run(ci.generate('sort list'))
-            assert isinstance(result, dict)
+        assert asyncio.run(ci.generate('sort list')) == {
+            "text": "offline: sort list", "provider": "offline-test"
+        }
 
 
 
@@ -1195,10 +1374,9 @@ class TestEngramMock:
         """Cover save exception handling."""
         from unittest.mock import patch, MagicMock
         from fangbridge.core.engram import Engram
-        import subprocess
         
         # Mock subprocess.run to raise an exception
-        with patch('subprocess.run', side_effect=Exception('Mock error')):
+        with patch('fangbridge.core.engram.subprocess.run', side_effect=Exception('Mock error')):
             with patch('os.path.exists', return_value=True):
                 e = Engram()
                 assert e.available == True
@@ -1210,7 +1388,7 @@ class TestEngramMock:
         from unittest.mock import patch, MagicMock
         from fangbridge.core.engram import Engram
         
-        with patch('subprocess.run', side_effect=Exception('Mock error')):
+        with patch('fangbridge.core.engram.subprocess.run', side_effect=Exception('Mock error')):
             with patch('os.path.exists', return_value=True):
                 e = Engram()
                 results = e.search('test')
@@ -1221,9 +1399,8 @@ class TestEngramMock:
         from unittest.mock import patch, MagicMock
         from fangbridge.core.engram import Engram
         
-        with patch('subprocess.run', side_effect=Exception('Mock error')):
+        with patch('fangbridge.core.engram.subprocess.run', side_effect=Exception('Mock error')):
             with patch('os.path.exists', return_value=True):
                 e = Engram()
                 results = e.timeline(5)
                 assert results == []
-

@@ -1127,7 +1127,7 @@
     },
     {
       "id": "freelm-pool",
-      "state": "opt_in",
+      "state": "blocked",
       "kind": "cli",
       "when": "freelm pool shadow",
       "command": "scripts/fang-freelm --help",
@@ -1144,7 +1144,7 @@
         "shadow"
       ],
       "doc": "docs/133-fase95-retrieval-voice-code.md",
-      "gate": "PUBLIC A/B gate keyless off",
+      "gate": "BLOCKED: benchmark PUBLIC A/B vs free-pool non eseguito; serve autorizzazione separata per richieste provider/rete",
       "name": "freelm pool shadow"
     },
     {

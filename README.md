@@ -62,17 +62,32 @@ quality superiority over the bare agent is **not** claimed.
 
 Requires Python 3.12+ (CI runs 3.12/3.13/3.14). The core package is
 standard-library only; optional integrations are extras.
+Run these commands from the repository root. The editable install provides
+the core `fangbridge` package; MCP servers and hooks remain repository-local,
+so the test command exposes them with `PYTHONPATH`. The wheel contains the
+core `fangbridge` Python package, not those repository-local components.
 
 ```bash
 python -m pip install -e .            # core package
 python -m pip install -r requirements-dev.lock   # dev/test tools (pinned)
-PYTHONPATH=src:mcp-servers:hooks python -m pytest tests/ -q -p no:cacheprovider
+tmp_home="$(mktemp -d)"
+trap 'rm -rf "$tmp_home"' EXIT
+unset FANGBRIDGE_RUN_NETWORK_INTEGRATION FANGBRIDGE_RUN_PROVIDER_INTEGRATION FANG_ENGRAM_BRIDGE_FULL
+HOME="$tmp_home" PYTHONPATH=src:mcp-servers:hooks python -m pytest tests/ -q -rxX -p no:cacheprovider
 ```
 
-Some tests exercise optional components and skip when their dependency or
-service is absent. Provider keys, when needed, come only from your local
-environment or secret store — never commit them. `.env.example` lists the
-variable names the code looks for, with placeholders.
+This runs the complete public test tree with a temporary `HOME`, network/provider
+opt-ins cleared, and skip/xfail reasons displayed.
+Tests requiring local deployment resources skip with an explicit reason when
+those resources are absent. Network and provider gateway checks are separated
+under `tests/network_integration/` and `tests/provider_integration/`; they are
+excluded unless their respective `FANGBRIDGE_RUN_NETWORK_INTEGRATION=1` or
+`FANGBRIDGE_RUN_PROVIDER_INTEGRATION=1` opt-in is set. See
+[`docs/QUICKSTART-TEST-CLASSIFICATION.md`](docs/QUICKSTART-TEST-CLASSIFICATION.md)
+for the offline and deployment test boundaries. CI uses curated gate/coverage
+selections rather than this entire suite. Provider keys, when needed, come
+only from your local environment or secret store — never commit them.
+`.env.example` lists the variable names the code looks for, with placeholders.
 
 Useful entry points:
 

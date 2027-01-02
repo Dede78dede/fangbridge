@@ -91,7 +91,9 @@ class WasmEmbedder:
 
         # Hash-based fallback (0 deps, instant)
         h = hashlib.sha256(text.encode()).digest()
-        vec = np.frombuffer(h * (MODEL_DIM // 32 + 1), dtype=np.float32)[:MODEL_DIM]
+        bytes_per_float = np.dtype(np.float32).itemsize
+        repeats = (MODEL_DIM * bytes_per_float + len(h) - 1) // len(h)
+        vec = np.frombuffer(h * repeats, dtype=np.float32)[:MODEL_DIM]
         vec = (vec / (np.linalg.norm(vec) + 1e-8)).tolist()
         return {"vec": vec, "dim": MODEL_DIM, "method": "hash_fallback", "cost": 0}
 

@@ -15,9 +15,9 @@ I registri rappresentano inventari separati. I conteggi delle due fonti non sono
 |---|---:|---:|
 | Totale | 129 | 110 |
 | `live` | 21 | 18 |
-| `opt_in` | 33 | 16 |
+| `opt_in` | 32 | 15 |
 | `shadow` | 61 | 60 |
-| `blocked` | 10 | 11 |
+| `blocked` | 11 | 12 |
 | `excluded` | 4 | 5 |
 
 Questi numeri sono conteggi di voci nei registri, non conteggi di processi attivi, installazioni, server raggiungibili o capacità disponibili in ogni ambiente. Aggiornare i valori pubblicati nello stesso diff quando cambiano i registri; il test anti-drift fallisce se non coincidono.

@@ -148,6 +148,7 @@
       "id": "jscpd",
       "data_class": "internal",
       "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "example": "docs/133-fase95-retrieval-voice-code.md",
       "form": "CLI opt-in isolata scripts/fang-jscpd",
       "gate": "clone sintetico RSS49MB; valore repo da outcome",
       "kill": "daemon/core/default",
@@ -161,6 +162,7 @@
       "id": "markitdown",
       "data_class": "internal",
       "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "example": "docs/133-fase95-retrieval-voice-code.md",
       "form": "CLI opt-in isolata scripts/fang-markitdown file locale",
       "gate": "HTML sintetico RSS106MB venv206MB; mai URL/login",
       "kill": "cloud/daemon/core",
@@ -174,17 +176,18 @@
       "id": "freelm",
       "data_class": "public",
       "doc": "docs/133-fase95-retrieval-voice-code.md",
+      "example": "docs/133-fase95-retrieval-voice-code.md",
       "form": "CLI/serve loopback opt-in scripts/fang-freelm FREELM_KEYLESS=0",
-      "gate": "install pin/hash help ok; benchmark live PUBLIC vs free-pool pending",
+      "gate": "BLOCKED: benchmark PUBLIC A/B vs free-pool pending; no versioned public comparison result",
       "kill": "keyless anonimo, INTERNAL/SECRET, secondo router live senza A/B",
       "license": "MIT",
       "pin_version": "0.7.6",
-      "status": "opt_in",
+      "status": "blocked",
       "task": "freelm-benchmark",
-      "verdict": "shadow_benchmark"
+      "verdict": "blocked_pending_public_evidence"
     }
   ],
   "date": "2026-12-25",
-  "policy": "Fase95 jscpd/markitdown/freelm opt-in isolati pin/hash; DiffCI/Serena/Kokoro blocked motivati; embed PUBLIC shadow FTS5 INTERNAL",
+  "policy": "Fase95 jscpd/markitdown opt-in isolati pin/hash; freelm blocked; DiffCI/Serena/Kokoro blocked motivati; embed PUBLIC shadow FTS5 INTERNAL",
   "schema": "fangbridge.p1-gate-registry/1"
 }

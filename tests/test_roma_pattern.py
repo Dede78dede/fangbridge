@@ -1,7 +1,10 @@
 """Tests for ROMA (Recursive Open Meta-Agent) pattern."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 from fangbridge.patterns.roma import ROMAChain, TaskNode
+
+_PROVIDER_ENABLED = os.environ.get("FANGBRIDGE_RUN_PROVIDER_INTEGRATION") == "1"
+_PROVIDER_SKIP_REASON = "requires FANGBRIDGE_RUN_PROVIDER_INTEGRATION=1; owner: Andrea; remedy: run only in the approved provider-integration profile"
 
 class TestTaskNode:
     def test_init(self):
@@ -94,6 +97,7 @@ class TestROMASplitTask:
         assert "Phase" in parts[0]
 
 class TestROMAChain:
+    @pytest.mark.skipif(not _PROVIDER_ENABLED, reason=_PROVIDER_SKIP_REASON)
     def test_simple_task_runs(self):
         chain = ROMAChain()
         result = asyncio.run(chain.run("hello"))
@@ -102,6 +106,7 @@ class TestROMAChain:
         assert "history" in result
         assert "roles_used" in result
     
+    @pytest.mark.skipif(not _PROVIDER_ENABLED, reason=_PROVIDER_SKIP_REASON)
     def test_complex_task_decomposes(self):
         chain = ROMAChain()
         result = asyncio.run(chain.run("compare Python vs Rust"))
@@ -113,6 +118,7 @@ class TestROMAChain:
         chain = roma_chain()
         assert isinstance(chain, ROMAChain)
 
+    @pytest.mark.skipif(not _PROVIDER_ENABLED, reason=_PROVIDER_SKIP_REASON)
     def test_roma_depth_increases(self):
         """L92: depth + 1 should increase with recursion."""
         import asyncio

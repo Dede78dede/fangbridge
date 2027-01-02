@@ -35,6 +35,24 @@ class TestEmbeddingProperty:
         s = cosine_sim(v1, v2)
         assert -1.0 <= s <= 1.0
 
+    def test_cosine_same_vector_is_one(self):
+        """Finite rounding must not push identical-vector cosine above one."""
+        from fangbridge.utils.embedding import cosine_sim
+        vector = [1.0, 0.1, -0.2, 0.7] * 96
+        assert cosine_sim(vector, vector) == 1.0
+
+_ENGRAM_INTEGRATION_ENABLED = (
+    os.environ.get("FANGBRIDGE_RUN_NETWORK_INTEGRATION") == "1"
+    and os.environ.get("FANG_ENGRAM_BRIDGE_FULL") == "1"
+)
+_ENGRAM_INTEGRATION_SKIP_REASON = (
+    "writes and searches through the hard-coded Engram binary; owner: Andrea; remedy: "
+    "use a separately approved Engram integration profile with "
+    "FANGBRIDGE_RUN_NETWORK_INTEGRATION=1 and FANG_ENGRAM_BRIDGE_FULL=1"
+)
+
+
+@pytest.mark.skipif(not _ENGRAM_INTEGRATION_ENABLED, reason=_ENGRAM_INTEGRATION_SKIP_REASON)
 class TestEngramProperty:
     @settings(max_examples=10)
     @given(st.text(min_size=1, max_size=50))

@@ -251,14 +251,18 @@ class TestExaFirecrawl(unittest.TestCase):
             self.assertEqual(by_id[cid]["doc"],
                              "docs/106-fase81-arxiv-exa-firecrawl.md")
             self.assertTrue(by_id[cid]["license"], cid)
-        self.assertEqual(by_id["kokoro"]["status"], "not_installed")
+        self.assertEqual(by_id["kokoro"]["status"], "blocked")
+        self.assertIn("Python<3.14", by_id["kokoro"]["gate"])
         state = json.loads(
             (ROOT / "config/component-state.json").read_text())
         comp = {c["id"]: c["state"] for c in state["components"]}
+        self.assertEqual(comp["kokoro"], "blocked")
         for cid in ("arxiv-subset", "exa-public",
                     "firecrawl-public"):
             self.assertIn(comp[cid], ("opt_in", "blocked"), cid)
         pins = json.loads((ROOT / "config/p1-pins.json").read_text())
+        self.assertEqual(pins["kokoro"]["status"], "blocked")
+        self.assertEqual(pins["kokoro"]["requires_python"], "<3.14,>=3.10")
         for key in ("arxiv", "exa-mcp-hosted",
                     "firecrawl-mcp-hosted"):
             self.assertIn(key, pins)

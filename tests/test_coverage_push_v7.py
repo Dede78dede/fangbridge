@@ -1,8 +1,23 @@
 """V7.0.0: Coverage push for new modules — target 80%+."""
 import sys, os, asyncio, json, time, pytest, tempfile
+import threading
 sys.path.insert(0, "src")
 
+_PROVIDER_ENABLED = os.environ.get("FANGBRIDGE_RUN_PROVIDER_INTEGRATION") == "1"
+_PROVIDER_SKIP_REASON = "requires FANGBRIDGE_RUN_PROVIDER_INTEGRATION=1; owner: Andrea; remedy: run only in the approved provider-integration profile"
+
+
+@pytest.fixture
+def isolated_sync_dir(tmp_path, monkeypatch):
+    from fangbridge.core import memory_sync
+
+    sync_dir = tmp_path / "sync"
+    monkeypatch.setattr(memory_sync, "SYNC_DIR", str(sync_dir))
+    return sync_dir
+
+
 class TestDebateCoverage:
+    @pytest.mark.skipif(not _PROVIDER_ENABLED, reason=_PROVIDER_SKIP_REASON)
     def test_debate_agent_argue_fallback(self):
         """Debate agent argument without LLM (heuristic fallback)."""
         from fangbridge.patterns.debate import DebateAgent
@@ -22,26 +37,51 @@ class TestDebateCoverage:
         assert chain.moderator is not None
 
 class TestMemorySyncCoverage:
-    def test_sync_file_write_read(self):
-        """Full pub/sub cycle with file backend."""
+    def test_sync_file_write_read(self, isolated_sync_dir):
+        """Persist the publish envelope as one JSONL record."""
         from fangbridge.core.memory_sync import MemorySync
         s1 = MemorySync(node_id="writer")
-        s2 = MemorySync(node_id="reader")
         s1.publish("test_ch", {"msg": "hello"})
-        # Verify file exists
-        fpath = os.path.join(os.environ.get("FB_SYNC_DIR", os.path.expanduser("~/.deepseek/data/sync")), "test_ch.jsonl")
-        assert os.path.exists(fpath)
+        fpath = isolated_sync_dir / "test_ch.jsonl"
+        assert fpath.is_file()
+        entry = json.loads(fpath.read_text(encoding="utf-8").splitlines()[0])
+        assert entry["channel"] == "test_ch"
+        assert entry["data"] == {"msg": "hello"}
+
+    def test_publish_reaches_subscriber_on_second_instance(self, isolated_sync_dir, monkeypatch):
+        """Two file-backend instances deliver one published payload to a subscriber."""
+        from fangbridge.core import memory_sync
+
+        monkeypatch.setattr(memory_sync, "SYNC_INTERVAL_SEC", 0.01)
+        writer = memory_sync.MemorySync(node_id="writer")
+        reader = memory_sync.MemorySync(node_id="reader")
+        received = []
+        arrived = threading.Event()
+
+        def on_message(payload):
+            received.append(payload)
+            arrived.set()
+
+        reader.subscribe("events", on_message)
+        reader.start()
+        try:
+            writer.publish("events", {"kind": "synthetic", "value": 7})
+            assert arrived.wait(timeout=2.0), "reader did not observe the published JSONL record"
+        finally:
+            reader.stop()
+
+        assert received == [{"kind": "synthetic", "value": 7}]
     
-    def test_sync_multiple_channels(self):
+    def test_sync_multiple_channels(self, isolated_sync_dir):
         """Multiple channels independently."""
         from fangbridge.core.memory_sync import MemorySync
         s = MemorySync(node_id="multi")
         s.publish("ch1", {"data": 1})
         s.publish("ch2", {"data": 2})
-        assert os.path.exists(os.path.join(os.environ.get("FB_SYNC_DIR", os.path.expanduser("~/.deepseek/data/sync")), "ch1.jsonl"))
-        assert os.path.exists(os.path.join(os.environ.get("FB_SYNC_DIR", os.path.expanduser("~/.deepseek/data/sync")), "ch2.jsonl"))
+        assert (isolated_sync_dir / "ch1.jsonl").is_file()
+        assert (isolated_sync_dir / "ch2.jsonl").is_file()
     
-    def test_sync_dispatch_to_listeners(self):
+    def test_sync_dispatch_to_listeners(self, isolated_sync_dir):
         """Dispatch calls registered listeners."""
         from fangbridge.core.memory_sync import MemorySync
         s = MemorySync(node_id="dispatch")

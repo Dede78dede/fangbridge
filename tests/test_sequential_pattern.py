@@ -1,7 +1,10 @@
 """Tests for Sequential Collaboration Pattern."""
 import sys, os, asyncio, pytest
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 from fangbridge.patterns.sequential import SequentialChain, SharedContext, standard_chain
+
+_PROVIDER_ENABLED = os.environ.get("FANGBRIDGE_RUN_PROVIDER_INTEGRATION") == "1"
+_PROVIDER_SKIP_REASON = "requires FANGBRIDGE_RUN_PROVIDER_INTEGRATION=1; owner: Andrea; remedy: run only in the approved provider-integration profile"
 
 class TestSharedContext:
     def test_init(self):
@@ -65,6 +68,7 @@ class TestSequentialChain:
         assert ctx.stop_reason.startswith("error at bad")
 
 class TestStandardChain:
+    @pytest.mark.skipif(not _PROVIDER_ENABLED, reason=_PROVIDER_SKIP_REASON)
     def test_router_step(self):
         chain = standard_chain()
         ctx = asyncio.run(chain.run("Python code question"))

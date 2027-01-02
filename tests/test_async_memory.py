@@ -1,14 +1,19 @@
 """Import-based tests for async MemoryStore — with real coverage."""
 import sys, os, pytest, asyncio, time
+from pathlib import Path
 
-sys.path.insert(0, os.path.expanduser("~/.deepseek/src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fangbridge.core.memory import MemoryStore, get_memory
 
 @pytest.fixture
-def store():
-    """Create a MemoryStore with temp in-memory DB."""
+def store(tmp_path, monkeypatch):
+    """Use a default-confined SQLite connection inside each real worker call."""
     import sqlite3
-    conn = sqlite3.connect(":memory:")
+    import threading
+    from fangbridge.core import memory as memory_module
+
+    db_path = tmp_path / "memory-test.sqlite"
+    conn = sqlite3.connect(db_path)
     conn.execute("""CREATE TABLE IF NOT EXISTS memories(
         id TEXT PRIMARY KEY, content TEXT, embedding TEXT,
         confidence REAL DEFAULT 1.0, collection TEXT DEFAULT 'observation',
@@ -18,17 +23,46 @@ def store():
         consolidation_count INTEGER DEFAULT 0
     )""")
     conn.commit()
+    conn.close()
     
     ms = MemoryStore.__new__(MemoryStore)
-    ms.conn = conn
-    ms._lock = __import__('threading').Lock()
-    return ms
+    ms.db_path = str(db_path)
+    ms.conn = None
+    ms._lock = threading.Lock()
+    ms._test_worker_thread_ids = []
+    real_to_thread = memory_module.asyncio.to_thread
+
+    def run_with_worker_connection(func, *args, **kwargs):
+        worker_conn = sqlite3.connect(db_path)
+        ms.conn = worker_conn
+        ms._test_worker_thread_ids.append(threading.get_ident())
+        try:
+            return func(*args, **kwargs)
+        finally:
+            ms.conn = None
+            worker_conn.close()
+
+    async def run_in_real_worker(func, *args, **kwargs):
+        return await real_to_thread(run_with_worker_connection, func, *args, **kwargs)
+
+    # Preserve the actual asyncio.to_thread handoff; each worker owns and closes
+    # its default-confined connection to the same temporary file-backed fixture.
+    monkeypatch.setattr(memory_module.asyncio, "to_thread", run_in_real_worker)
+    try:
+        yield ms
+    finally:
+        ms.close()
 
 class TestAsyncMemoryStore:
     def test_store_returns_id(self, store):
+        import threading
+        owner_thread_id = threading.get_ident()
         mid = asyncio.run(store.store("hello world"))
         assert mid is not None
         assert len(mid) == 16
+        assert store._test_worker_thread_ids
+        assert all(thread_id != owner_thread_id
+                   for thread_id in store._test_worker_thread_ids)
     
     def test_search_returns_list(self, store):
         asyncio.run(store.store("pytest search test"))
@@ -74,7 +108,11 @@ class TestAsyncMemoryStore:
         result = asyncio.run(store.consolidate())
         assert result["hippocampal_to_neocortical"] == 0
 
-    def test_singleton(self):
+    def test_singleton(self, tmp_path, monkeypatch):
+        from fangbridge.core import memory as memory_module
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setattr(memory_module, "_memory_store", None)
         mem1 = get_memory()
         mem2 = get_memory()
         assert mem1 is mem2  # Same instance
+        mem1.close()

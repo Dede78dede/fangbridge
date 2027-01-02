@@ -123,6 +123,42 @@ def test_readme_shadow_component_claims_match_canonical_registry() -> None:
         assert canonical[component_id] == "shadow"
 
 
+def test_readme_quickstart_matches_commands_and_offline_profile_boundaries() -> None:
+    readme = README.read_text(encoding="utf-8")
+    section = re.search(
+        r"^## Quick start\s*$\n(?P<body>.*?)(?=^## |\Z)",
+        readme,
+        re.MULTILINE | re.DOTALL,
+    )
+    assert section is not None
+    body = section.group("body")
+    command_block = re.search(r"```bash\s*\n(?P<commands>.*?)\n```", body, re.DOTALL)
+    assert command_block is not None
+    commands = command_block.group("commands")
+    assert "Requires Python 3.12+" in body
+    for command in (
+        "python -m pip install -e .",
+        "python -m pip install -r requirements-dev.lock",
+        "PYTHONPATH=src:mcp-servers:hooks python -m pytest tests/ -q -rxX -p no:cacheprovider",
+    ):
+        assert command in commands
+    assert 'unset FANGBRIDGE_RUN_NETWORK_INTEGRATION FANGBRIDGE_RUN_PROVIDER_INTEGRATION FANG_ENGRAM_BRIDGE_FULL' in commands
+    assert 'HOME="$tmp_home"' in commands
+    assert "FANGBRIDGE_RUN_NETWORK_INTEGRATION=1" not in commands
+    assert "FANGBRIDGE_RUN_PROVIDER_INTEGRATION=1" not in commands
+    assert "--ignore" not in commands
+    normalized = " ".join(body.split()).lower()
+    assert "from the repository root" in normalized
+    assert "this runs the complete public test tree" in normalized
+    assert "tests requiring local deployment resources skip with an explicit reason" in normalized
+    assert "network and provider gateway checks are separated" in normalized
+    assert "they are excluded unless their respective" in normalized
+    assert "fangbridge_run_network_integration=1" in normalized
+    assert "fangbridge_run_provider_integration=1" in normalized
+    assert "ci uses curated gate/coverage selections rather than this entire suite" in normalized
+    assert "the wheel contains the core `fangbridge` python package" in normalized
+
+
 def test_documented_markdown_links_resolve_to_files() -> None:
     for doc in (
         README,

@@ -1,53 +1,102 @@
-"""FASE G: Jules + Modello locale ONNX tests."""
-import sys, os, pytest, json, subprocess
-sys.path.insert(0, "src")
-DEEPSEEK = os.path.expanduser("~/.deepseek")
+"""FASE G: Jules and local ONNX tests."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "mcp-servers"))
+MCP_SERVERS = ROOT / "mcp-servers"
+
+
+@pytest.fixture(autouse=True)
+def offline_hash_model(monkeypatch, tmp_path):
+    from fangbridge.utils import embedding
+
+    monkeypatch.setattr(embedding, "MODEL_PATH", str(tmp_path / "missing-model.onnx"))
+    monkeypatch.setattr(embedding, "_onnx_session", None)
+    monkeypatch.setattr(embedding, "_onnx_loaded", False)
+
 
 class TestONNXModel:
-    def test_onnx_model_exists(self):
-        """G2: ONNX model file exists or fallback works."""
-        from fangbridge.utils.embedding import MODEL_PATH, _ensure_onnx
-        _ensure_onnx()
-        from fangbridge.utils.embedding import _onnx_session
-        if _onnx_session is not None:
-            assert True  # Model loaded
-        else:
-            # Fallback: hash-based embedding should work
-            from fangbridge.utils.embedding import embed
-            v = embed("test")
-            assert len(v) == 384
-    
-    def test_batch_embed_performance(self):
-        """G2: batch_embed handles multiple texts."""
-        from fangbridge.utils.embedding import batch_embed
+    def test_hash_fallback_is_used_without_onnx_model(self):
+        """A missing temporary model selects the deterministic local hash fallback."""
+        import fangbridge.utils.embedding as embedding
+
+        embedding._ensure_onnx()
+        assert embedding._onnx_session is None
+        vector = embedding.embed("offline embedding check")
+        assert len(vector) == 384
+        assert vector == embedding._hash_embed("offline embedding check")
+
+    def test_batch_embed_returns_deterministic_vectors(self):
+        from fangbridge.utils.embedding import batch_embed, embed
+
         texts = ["hello", "world", "test", "python", "code"]
         vectors = batch_embed(texts)
         assert len(vectors) == len(texts)
-        for v in vectors:
-            assert len(v) == 384
-    
+        assert all(len(vector) == 384 for vector in vectors)
+        assert vectors == [embed(text) for text in texts]
+
     def test_embedding_cache_persist(self):
-        """G2: embedding cache can be persisted."""
-        import tempfile
-        from fangbridge.utils.embedding import embed, cosine_sim
-        v1 = embed("cache test A")
-        v2 = embed("cache test A")  # Should hit cache
-        assert cosine_sim(v1, v2) > 0.999
+        from fangbridge.utils.embedding import cosine_sim, embed
+
+        first = embed("cache test A")
+        second = embed("cache test A")
+        assert cosine_sim(first, second) > 0.999
+
 
 class TestJulesIntegration:
-    def test_jules_server_available(self):
-        """G1: Jules MCP server responds."""
-        server = f"{DEEPSEEK}/mcp-servers/fangbridge_writer.py"
-        req = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"code_jules_submit","arguments":{"task":"test","repo":"test"}}}\n'
-        r = subprocess.run(['python3', server], input=req,
-                          capture_output=True, text=True, timeout=30)
-        # Jules might not be configured — check for any response
-        assert '"result"' in r.stdout or '"error"' in r.stdout
-    
-    def test_code_generate_fallback(self):
-        """G1: code_generate falls back to local provider."""
-        server = f"{DEEPSEEK}/mcp-servers/fangbridge_writer.py"
-        req = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"code_generate","arguments":{"description":"sort list","language":"python","provider":"auto"}}}\n'
-        r = subprocess.run(['python3', server], input=req,
-                          capture_output=True, text=True, timeout=60)
-        assert '"result"' in r.stdout or '"error"' in r.stdout
+    @staticmethod
+    def _payload(response):
+        assert response.get("jsonrpc") == "2.0"
+        assert response.get("id") == 1
+        assert "error" not in response
+        assert "result" in response
+        return json.loads(response["result"]["content"][0]["text"])
+
+    def test_jules_submit_without_key_returns_explicit_offline_error(self, monkeypatch):
+        import fangbridge_writer as writer
+
+        monkeypatch.setattr(writer, "JULES_KEY", "")
+        response = writer.handle({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "code_jules_submit",
+                "arguments": {"task": "synthetic offline test", "repo": "public-fixture"},
+            },
+        })
+        payload = self._payload(response)
+        assert payload["error"] == "JULES_API_KEY not configured"
+
+    def test_code_generate_uses_stubbed_gateway(self, monkeypatch):
+        import fangbridge_writer as writer
+
+        calls = []
+
+        def offline_gateway(prompt, provider=None):
+            calls.append(provider)
+            return {"text": "def sort_items(items):\n    return sorted(items)", "provider": provider}
+
+        monkeypatch.setattr(writer, "_gateway", offline_gateway)
+        response = writer.handle({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "code_generate",
+                "arguments": {
+                    "description": "sort a list",
+                    "language": "python",
+                    "provider": "auto",
+                },
+            },
+        })
+        payload = self._payload(response)
+        assert payload["code"] == "def sort_items(items):\n    return sorted(items)"
+        assert payload["provider"] == "deepseek"
+        assert calls == ["deepseek"]

@@ -6,5 +6,8 @@
 {"id": "vet-query", "candidate": "safedep", "task": "lockfile sintetico pulito + noto-malicious di test", "gate": "nessuna chiave, host egress dichiarati"}
 {"id": "exa-vs-tavily", "candidate": "exa", "task": "20 query PUBLIC pre-registrate confronto cieco", "gate": "hit top5/token migliori di Tavily o scarto"}
 {"id": "firecrawl-scrape", "candidate": "firecrawl", "task": "5 URL public JS difficili vs Tavily", "gate": "solo se gap reale, zero parse/upload"}
+{"id": "freelm-benchmark", "candidate": "freelm", "task": "A/B PUBLIC vs free-pool", "gate": "BLOCKED: risultato comparativo pubblico non presente in evidenza versionata; nessuna chiamata provider/rete effettuata"}
+{"id": "jscpd-clones", "candidate": "jscpd", "task": "clone sintetico isolato; CLI opt-in senza daemon/core/default", "gate": "clone sintetico rilevato; RSS49MB e 0.11s documentati in docs/133; nessun benchmark del repository dichiarato"}
+{"id": "markitdown-local", "candidate": "markitdown", "task": "conversione HTML sintetico locale; nessun URL/login", "gate": "conversione riuscita; RSS106MB, 1.48s e venv206MB documentati in docs/133"}
 {"id": "arxiv-10", "candidate": "arxiv", "task": "10 ricerche reali subset LaTeX/BibTeX", "gate": "limiter 3s dai log, cap storage, token/task dichiarati"}
 {"id": "kokoro-it-10", "candidate": "kokoro", "task": "10 frasi italiane, giudizio operator", "gate": "RTF<=1.0, RSS<=600MB, zero cloud/log testo"}

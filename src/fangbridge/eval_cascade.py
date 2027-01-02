@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import resource
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -91,6 +92,23 @@ def compile_context(prompt: str, tool_outputs: list[str], *,
     }
 
 
+def _peak_rss_mb() -> float:
+    """Read this process's peak RSS without inheriting an exec parent's high-water mark."""
+    try:
+        status = Path("/proc/self/status").read_text(encoding="ascii")
+        hwm = next(line for line in status.splitlines() if line.startswith("VmHWM:"))
+        return int(hwm.split()[1]) / 1024
+    except (OSError, StopIteration, ValueError, IndexError):
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return _ru_maxrss_to_mb(peak, sys.platform)
+
+
+def _ru_maxrss_to_mb(value: float, platform: str) -> float:
+    """Convert ru_maxrss: bytes on macOS, KiB on Linux/BSD."""
+    divisor = 1024 * 1024 if platform == "darwin" else 1024
+    return value / divisor
+
+
 def run_baseline(tasks: list[EvalTask]) -> dict[str, Any]:
     started = time.perf_counter()
     rows = []
@@ -106,7 +124,7 @@ def run_baseline(tasks: list[EvalTask]) -> dict[str, Any]:
             "context_saved_pct_est": ctx["saved_pct_est"],
             "exact_retrieval": ctx["exact_retrieval"],
         })
-    rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    rss_mb = _peak_rss_mb()
     route_acc = sum(r["route_ok"] for r in rows) / max(1, len(rows))
     gates = {
         "tasks>=30": len(tasks) >= 30,
