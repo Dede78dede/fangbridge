@@ -74,6 +74,24 @@ ALIASES = {
     "novai-free": "novai",
 }
 
+PUBLIC_API_PATH_SCOPED_NAMES = {
+    "answerline", "cloudmersive validate", "mapbox",
+}
+PUBLIC_API_ALIAS_OF = {
+    "public-api-answerline-answerline-dev-docs":
+        "public-api-answerline-answerline-dev",
+}
+PUBLIC_API_IDENTITY_NOTES = {
+    "public-api-answerline-answerline-dev":
+        "servizio AnswerLine; homepage del prodotto",
+    "public-api-answerline-answerline-dev-docs":
+        "documentazione API dello stesso servizio AnswerLine",
+    "public-api-mapbox-docs-mapbox-com":
+        "indice generale Mapbox: SDK, guide e riferimenti di più prodotti",
+    "public-api-mapbox-docs-mapbox-com-api":
+        "catalogo Web Services APIs: Maps, Navigation, Search e Accounts",
+}
+
 
 def slug(value: str) -> str:
     value = value.lower().replace("&", " and ")
@@ -206,6 +224,15 @@ def _add(entries: dict[str, dict[str, Any]], entry: dict[str, Any]) -> None:
 
 def _urls(text: str) -> list[str]:
     return sorted(set(re.findall(r"https://[^\s)\]|]+", text)))
+
+
+def _public_api_id(item: Any) -> str:
+    parts = urlparse(item.url)
+    base = "public-api-" + slug(item.name + "-" + (parts.hostname or ""))
+    path = parts.path.strip("/")
+    if item.name.casefold() in PUBLIC_API_PATH_SCOPED_NAMES and path:
+        return f"{base}-{slug(path)}"
+    return base
 
 
 def _privacy(text: str) -> dict[str, str]:
@@ -400,6 +427,8 @@ def build(root: Path | None = None) -> dict[str, Any]:
     if not mcp_path.exists():
         mcp_path = base / "config/examples/mcp-catalog.json"
     mcp = json.loads(mcp_path.read_text())["servers"]
+    core_lite_path = base / "config/examples/mcp-profiles/core-lite.json"
+    core_lite_servers = set(json.loads(core_lite_path.read_text())["servers"])
     inventory["mcp_catalog_source"] = str(mcp_path.relative_to(base))
     inventory["mcp_servers"] = len(mcp)
     for mid, cfg in mcp.items():
@@ -409,6 +438,12 @@ def build(root: Path | None = None) -> dict[str, Any]:
                  cfg.get("_profile") == "escluso" else
                  "live" if cfg.get("enabled") and not cfg.get("disabled")
                  else "shadow")
+        # The owner's Sprint 1 decision makes the public core-lite profile
+        # canonical for fangbridge-contract's declared state. Keep the
+        # catalog's enabled/disabled fields unchanged; they are activation
+        # metadata and are not the status source for this profile entry.
+        if mid == "fangbridge-contract" and mid in core_lite_servers:
+            state = "live"
         _add(entries, _entry(mid, mid, "mcp", state, "mcp-catalog.json",
                              detail, models_tools=[str(cfg.get("command", ""))],
                              egress=[cfg["url"]] if cfg.get("url") else ["local stdio"],
@@ -570,9 +605,9 @@ def build(root: Path | None = None) -> dict[str, Any]:
     inventory["public_apis_manifest"] = manifest["counts"]
     public_apis = []
     for item in public_entries:
-        public_apis.append({
-            "id": "public-api-" + slug(item.name + "-" +
-                                        (urlparse(item.url).hostname or "")),
+        api_id = _public_api_id(item)
+        public_api = {
+            "id": api_id,
             "name": item.name, "kind": "public_api", "state": "quarantine",
             "risk": "high" if item.marketplace or item.auth not in {"No", ""}
             else "medium",
@@ -598,7 +633,12 @@ def build(root: Path | None = None) -> dict[str, Any]:
             "aliases": [], "detail": item.description,
             "auth": item.auth, "https": item.https, "cors": item.cors,
             "marketplace": item.marketplace, "occurrences": item.occurrences,
-        })
+        }
+        if api_id in PUBLIC_API_ALIAS_OF:
+            public_api["alias_of"] = PUBLIC_API_ALIAS_OF[api_id]
+        if api_id in PUBLIC_API_IDENTITY_NOTES:
+            public_api["identity_note"] = PUBLIC_API_IDENTITY_NOTES[api_id]
+        public_apis.append(public_api)
 
     canonical = sorted(entries.values(), key=lambda e: (e["state"], e["kind"],
                                                         e["id"]))
@@ -644,12 +684,26 @@ def validate(matrix: dict[str, Any]) -> list[str]:
     if matrix.get("schema") != SCHEMA:
         findings.append("schema errato")
     entries = matrix.get("entries", []) + matrix.get("public_apis", [])
-    ids = [e.get("id") for e in entries]
-    # Public API id puo collidere nome+host: unicita richiesta canonica,
-    # collisioni public dichiarate come duplicati da riconciliare.
     canonical_ids = [e.get("id") for e in matrix.get("entries", [])]
     if len(canonical_ids) != len(set(canonical_ids)):
         findings.append("id canonici duplicati")
+    public_apis = matrix.get("public_apis", [])
+    public_api_ids = [entry.get("id") for entry in public_apis]
+    if len(public_api_ids) != len(set(public_api_ids)):
+        findings.append("ID public API duplicati")
+    public_api_by_id = {entry.get("id"): entry for entry in public_apis}
+    for entry in public_apis:
+        alias_target = entry.get("alias_of")
+        if alias_target is None:
+            continue
+        if not isinstance(alias_target, str) or not alias_target:
+            findings.append(f"{entry.get('id')}: alias_of non valido")
+        elif alias_target not in public_api_by_id:
+            findings.append(f"{entry.get('id')}: alias_of target mancante")
+        elif alias_target == entry.get("id"):
+            findings.append(f"{entry.get('id')}: alias_of autoriferito")
+        elif public_api_by_id[alias_target].get("alias_of"):
+            findings.append(f"{entry.get('id')}: catena alias non supportata")
     for entry in entries:
         missing = [f for f in REQUIRED if f not in entry]
         if missing:
@@ -685,6 +739,15 @@ def _cell(value: Any, limit: int = 180) -> str:
         value, (dict, list)) else str(value)
     text = text.replace("|", "/").replace("\n", " ")
     return text[:limit] + ("…" if len(text) > limit else "")
+
+
+def _duplicate_public_api_ids(
+        rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    grouped: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for row in rows:
+        grouped[row["id"]].append(row)
+    return {entry_id: items for entry_id, items in grouped.items()
+            if len(items) > 1}
 
 
 def render_md(matrix: dict[str, Any]) -> str:
@@ -730,6 +793,40 @@ def render_md(matrix: dict[str, Any]) -> str:
         f"{inv['free_pool_alias_targets_missing'] or 'nessuno'}",
         "",
     ]
+    api_id_collisions = _duplicate_public_api_ids(matrix["public_apis"])
+    api_identity_rows = sorted(
+        (entry for entry in matrix["public_apis"]
+         if entry.get("alias_of") or entry.get("identity_note")),
+        key=lambda entry: entry["id"])
+    lines += [
+        "## Identità public API", "",
+        "Record e URL di origine restano preservati. Gli alias mantengono un "
+        "ID proprio e puntano all'ID canonico; gli ambiti distinti restano "
+        "separati.", "",
+        "| ID | URL ufficiali | Relazione/perimetro |",
+        "|---|---|---|",
+    ]
+    if api_identity_rows:
+        for entry in api_identity_rows:
+            relation = entry.get("identity_note", "")
+            if entry.get("alias_of"):
+                relation = f"alias di `{entry['alias_of']}`; {relation}"
+            lines.append(
+                f"| `{entry['id']}` | "
+                f"{_cell(entry.get('official_links', []), 700)} | "
+                f"{_cell(relation, 700)} |")
+    else:
+        lines.append("| Nessuna relazione esplicita | — | — |")
+    lines += ["", "### Collisioni ID public API non risolte", ""]
+    if api_id_collisions:
+        lines += ["| ID | URL ufficiali |", "|---|---|"]
+        for entry_id, rows in sorted(api_id_collisions.items()):
+            urls = sorted({url for row in rows
+                           for url in row.get("official_links", [])})
+            lines.append(f"| `{entry_id}` | {_cell(urls, 700)} |")
+    else:
+        lines.append("Nessuna.")
+    lines.append("")
     for title, key in (("Stato", "by_state"), ("Tipo", "by_kind"),
                        ("Rischio", "by_risk"), ("Classe dati", "by_data_class"),
                        ("Owner", "by_owner")):

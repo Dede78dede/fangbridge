@@ -45,6 +45,21 @@ Alias dichiarati: `{"agnes-free": "agnes-ai", "baseten-credits": "baseten", "blo
 
 Target alias free-pool mancanti: nessuno
 
+## Identità public API
+
+Record e URL di origine restano preservati. Gli alias mantengono un ID proprio e puntano all'ID canonico; gli ambiti distinti restano separati.
+
+| ID | URL ufficiali | Relazione/perimetro |
+|---|---|---|
+| `public-api-answerline-answerline-dev` | ["https://answerline.dev/"] | servizio AnswerLine; homepage del prodotto |
+| `public-api-answerline-answerline-dev-docs` | ["https://answerline.dev/docs"] | alias di `public-api-answerline-answerline-dev`; documentazione API dello stesso servizio AnswerLine |
+| `public-api-mapbox-docs-mapbox-com` | ["https://docs.mapbox.com/"] | indice generale Mapbox: SDK, guide e riferimenti di più prodotti |
+| `public-api-mapbox-docs-mapbox-com-api` | ["https://docs.mapbox.com/api"] | catalogo Web Services APIs: Maps, Navigation, Search e Accounts |
+
+### Collisioni ID public API non risolte
+
+Nessuna.
+
 ## Vista gerarchica per stato
 
 | Gruppo | Conteggio | ID |
@@ -54,11 +69,11 @@ Target alias free-pool mancanti: nessuno
 | excluded | 25 | apinex-provider, fake-key, fang-llm-dummy-token, fang-test-api-key, fang-test-secret, fangbridge-auto-debug, fangbridge-code-agent, fangbridge-compose, fangbridge-decide, fangbridge-doctor, fangbridge-embed-onnx, fangbridge-memory-extractor, fangbridge-playbooks, fangbridge-rag, fangbridge-wikillm-bridge, fangbridge-writer, fb-test-key, github-backup, mcpproxy-go, mforege-agent, ollama-local, openfang, purity-test-key, telegram-bot, webui |
 | inventory | 97 | ai21-api-key, aimlapi-key, anthropic-api-key, api-key, app-db-key, axle-api-key, bluesminds-api-key, browser-key, bytez-api-key, cerebras-api-key, cloudflare, cloudflare-account-id, codewhale-runtime-token, context7-api-key, deepseek-api-key, django-secret-key, evals-provider-py, exa-api-key, fal-key, fangbridge-github-token, fb-deepseek-api-key, fb-gemini-api-key, fb-openrouter-api-key, feishu-app-secret, feishu-webhook-secret, firebase-browser-key, firecrawl-api-key, freelm-server-key, gem-key… |
 | key_missing | 10 | agnes-ai, freeinference-harvard, krafton-raon, merkium, mixlayer, novai, opentyphoon, plugsky, regolo-ai-italia-seeweb, zhipu-bigmodel |
-| live | 54 | budget-policy, claw-dbus, cloudflare-workers-ai, codebase-memory, codewhale-0-10-5, cohesion-check, consolidamento-vnext, core-lite, deepseek-v4-pro-codewhale, discoverability, engram-core, fangbridge-autonomy, fangbridge-context-offloader, fangbridge-credentials, fangbridge-enhancements, fangbridge-evo, fangbridge-geocoding, fangbridge-it-en-dict, fangbridge-mcp-generator, fangbridge-ollama-functions, fangbridge-optimizer, fangbridge-ponytail, fangbridge-prompt-opt, fangbridge-prompt-pruner, fa… |
+| live | 55 | budget-policy, claw-dbus, cloudflare-workers-ai, codebase-memory, codewhale-0-10-5, cohesion-check, consolidamento-vnext, core-lite, deepseek-v4-pro-codewhale, discoverability, engram-core, fangbridge-autonomy, fangbridge-context-offloader, fangbridge-contract, fangbridge-credentials, fangbridge-enhancements, fangbridge-evo, fangbridge-geocoding, fangbridge-it-en-dict, fangbridge-mcp-generator, fangbridge-ollama-functions, fangbridge-optimizer, fangbridge-ponytail, fangbridge-prompt-opt, fangbri… |
 | observe | 9 | axforge, janus-prometheus-opencode, kaggle, kaggle-mcp-official, kagglehub, llm-kiwi-sea-lion-beatapi-nlp-cloud-siliconflow-intl, meituan-longcat, modelscope-alibaba, timsch11-kaggle-mcp |
 | opt_in | 39 | arxiv-exa-firecrawl-keyless, arxiv-subset, codewhale-web, context7-docs, core-7, dbhub-snapshot, deepseek-v4-pro-flash, discovery-quality, dsh-launcher-headless, exa-public, firecrawl-public, gap-check, git-proposal, jscpd-clones, launcher-dashboard, markitdown-local, mcp-free-router, memory-merge-copy, native-web-search, ollama-locale-tiny, plan-act-structured, playwright-public, profile-coding, profile-matematica, profile-memoria, profile-nicchia, profile-privilegiato, profile-proattivo, profi… |
 | quarantine | 2844 | public-api-0x-docs-0x-org, public-api-10ml-fragrance-index-mcp-10ml-com, public-api-12happy-be-12hpy-com, public-api-17nas-17nas-com, public-api-1club-docs-1club-ai, public-api-1forge-1forge-com, public-api-1inch-business-1inch-com, public-api-1pt-github-com, public-api-221-221-orvlabs-com, public-api-24-pull-requests-24pullrequests-com, public-api-3dtexel-3dtexel-com, public-api-49-gallery-historical-data-api-181649-com, public-api-4chan-github-com, public-api-5dollarfootball-5dollarfootballapi… |
-| shadow | 140 | aci-feedback, aci-plan-git, agnes-provider, api-matrix, axle-lean, baseten, baseten-provider, blockrun, blockrun-provider, browser-use-shadow, capability-atlas, capability-discovery, capability-passport, causal-edges-ledger, ci-safety, claw-ssh, cohere-trial, context-compression, context-settlement, crawl4ai-shadow, deploy-patterns, dsh-agent-acp, dsh-harness, dynamic-need-search, embed-shadow, eval-cascade-context, evening-queue, failure-fix-fts5, fangbridge-android, fangbridge-apt, fangbridge-… |
+| shadow | 139 | aci-feedback, aci-plan-git, agnes-provider, api-matrix, axle-lean, baseten, baseten-provider, blockrun, blockrun-provider, browser-use-shadow, capability-atlas, capability-discovery, capability-passport, causal-edges-ledger, ci-safety, claw-ssh, cohere-trial, context-compression, context-settlement, crawl4ai-shadow, deploy-patterns, dsh-agent-acp, dsh-harness, dynamic-need-search, embed-shadow, eval-cascade-context, evening-queue, failure-fix-fts5, fangbridge-android, fangbridge-apt, fangbridge-… |
 
 ## Vista gerarchica per tipo
 
@@ -542,7 +557,7 @@ Target alias free-pool mancanti: nessuno
 | pollinations | provider | shadow | medium | public_publishable | - / unknown | {"rpm": 1, "rpd": 100, "verified_on": "2026-12-28"} / giornaliero (ora UNKNOWN se non dichiarata) | ["openai-fast", "openai-fast / Nemotron 3.5 Lightning", "scripts/fang-provider-shadow queue --action list; scripts/fang-provider-shadow queue --action enqueue < prompt.txt"] | free | {"log": "unknown", "retention": "unknown", "training": "unknown"} | ["text.pollinations.ai", "pollinations-classic"] | 2026-12-28 | gate operator per attivazione/promozione | Muse: outcome reali appaiati; promozione solo gate operator | ["https://text.pollinations.ai", "docs/233-provider-eu-anonimi-munito-regolo-kilo-pollinations.md"] |
 | aci-feedback | tool | shadow | medium | public,internal | - / unknown | view100 search50 edit-check lint copia feedback limitato token errori / UNKNOWN | ["scripts/fang-aci-plan-git view <file>; scripts/fang-aci-plan-git search <pattern>; scripts/fang-aci-plan-git edit-check <file> --old <old> --new <new>"] | local | {"log": "unknown", "retention": "unknown", "training": "unknown"} | [] | UNKNOWN | shadow A/B outcome reali; file sensibili rifiutati; mai scrive originale | Muse: outcome reali appaiati; promozione solo gate operator | ["docs/152-aci-plan-git.md"] |
 | dsh-agent-acp | tool | shadow | medium | public | - / unknown | codewhale agent dsh acp singolo task public eval / UNKNOWN | ["codewhale --agent dsh exec '<public>' (solo eval Fase149)"] | pay | {"log": "unknown", "retention": "unknown", "training": "unknown"} | [] | UNKNOWN | shadow eval PUBLIC only; promozione outcome gate operator; serve-acp vietato | Muse: outcome reali appaiati; promozione solo gate operator | ["docs/149-dsh-shadow-lazy.md"] |
-| fangbridge-contract | tool | shadow | medium | public,internal,secret | - / unknown | validare payload/comando prima azioni rischiose / UNKNOWN | ["MCP validate_payload/validate_command", "python3"] | local | {"log": "unknown", "retention": "unknown", "training": "unknown"} | ["local stdio", "local"] | UNKNOWN | gate operator per attivazione/promozione | Muse: outcome reali appaiati; promozione solo gate operator | ["docs/95-prepush-capability-3vs7-suite.md"] |
+| fangbridge-contract | tool | live | medium | public,internal,secret | - / unknown | validare payload/comando prima azioni rischiose / UNKNOWN | ["MCP validate_payload/validate_command", "python3"] | local | {"log": "unknown", "retention": "unknown", "training": "unknown"} | ["local stdio", "local"] | UNKNOWN | gate operator per attivazione/promozione | Muse: outcome reali appaiati; promozione solo gate operator | ["docs/95-prepush-capability-3vs7-suite.md"] |
 | sympy-local | tool | shadow | high | public,internal | - / unknown | sympy calcolo simbolico locale simplify factor solve diff integrate series limit matematica / UNKNOWN | ["scripts/fang-math sympy simplify \"<expr>\" --data-class internal"] | local | {"log": "unknown", "retention": "unknown", "training": "unknown"} | ["local"] | UNKNOWN | shadow A/B outcome reali; parser AST bounded niente eval; SECRET negato | Muse: outcome reali appaiati; promozione solo gate operator | ["docs/167-wolfram-axle-sympy.md"] |
 
 ## Dettaglio registrazione/cap/outcome/rollback/scarti
